@@ -1,0 +1,3863 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Windows Embedded CE 6.0 (Build 1937 - Yamazaki) Emulator</title>
+<style>
+  :root {
+    --desktop-bg: #3A6EA5;
+    --ui-face: #D4D0C8;
+    --ui-light: #FFFFFF;
+    --ui-highlight: #F0EFEA;
+    --ui-shadow: #808080;
+    --ui-dark-shadow: #404040;
+    --ui-text: #000000;
+    --ui-disabled: #808080;
+    --title-active-1: #0A246A;
+    --title-active-2: #A6CAF0;
+    --title-active-text: #FFFFFF;
+    --title-inactive-1: #808080;
+    --title-inactive-2: #C0C0C0;
+    --title-inactive-text: #D4D0C8;
+    --selection-bg: #0A246A;
+    --selection-text: #FFFFFF;
+    --window-bg: #FFFFFF;
+    --window-text: #000000;
+    --menu-bg: #D4D0C8;
+    --font-ui: "Tahoma", "MS Sans Serif", "Segoe UI", Arial, sans-serif;
+    --font-mono: "Courier New", "Lucida Console", monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #1B1E23;
+    font-family: var(--font-ui);
+    font-size: 11px;
+    color: var(--ui-text);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Emulator Top Chrome Toolbar */
+  #emu-bar {
+    height: 32px;
+    background: linear-gradient(to bottom, #2C313A, #1E2229);
+    border-bottom: 1px solid #0E1014;
+    color: #E2E8F0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px;
+    font-size: 11px;
+    z-index: 99999;
+    flex-shrink: 0;
+  }
+
+  #emu-bar .emu-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: bold;
+    letter-spacing: 0.2px;
+  }
+
+  #emu-bar .emu-led {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #22C55E;
+    box-shadow: 0 0 6px #22C55E;
+  }
+
+  #emu-bar .emu-led.suspended {
+    background: #F59E0B;
+    box-shadow: 0 0 6px #F59E0B;
+    animation: blinkLed 1.5s infinite;
+  }
+
+  @keyframes blinkLed {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.25; }
+  }
+
+  .emu-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .emu-btn {
+    background: #374151;
+    color: #F3F4F6;
+    border: 1px solid #4B5563;
+    border-radius: 3px;
+    padding: 3px 8px;
+    font-size: 11px;
+    cursor: pointer;
+    font-family: var(--font-ui);
+  }
+
+  .emu-btn:hover {
+    background: #4B5563;
+  }
+
+  .emu-btn.active {
+    background: #2563EB;
+    border-color: #60A5FA;
+    color: #FFFFFF;
+  }
+
+  /* Viewport Host */
+  #emu-viewport-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: radial-gradient(circle at center, #262B34 0%, #14171C 100%);
+    padding: 0;
+  }
+
+  #ce-screen {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background-color: var(--desktop-bg);
+    background-size: cover;
+    background-position: center;
+    overflow: hidden;
+    box-shadow: 0 0 30px rgba(0,0,0,0.75);
+    transition: width 0.2s ease, height 0.2s ease;
+  }
+
+  #ce-screen.res-800 {
+    width: 800px;
+    height: 600px;
+    max-width: 100%;
+    max-height: 100%;
+    border: 4px solid #3C424D;
+    border-radius: 4px;
+  }
+
+  #ce-screen.res-1024 {
+    width: 1024px;
+    height: 768px;
+    max-width: 100%;
+    max-height: 100%;
+    border: 4px solid #3C424D;
+    border-radius: 4px;
+  }
+
+  /* Classic 3D Windows Borders */
+  .win-outset {
+    background: var(--ui-face);
+    border-top: 2px solid var(--ui-light);
+    border-left: 2px solid var(--ui-light);
+    border-right: 2px solid var(--ui-dark-shadow);
+    border-bottom: 2px solid var(--ui-dark-shadow);
+    box-shadow: inset -1px -1px 0 var(--ui-shadow), inset 1px 1px 0 var(--ui-highlight);
+  }
+
+  .win-inset {
+    background: var(--window-bg);
+    border-top: 2px solid var(--ui-shadow);
+    border-left: 2px solid var(--ui-shadow);
+    border-right: 2px solid var(--ui-light);
+    border-bottom: 2px solid var(--ui-light);
+    box-shadow: inset 1px 1px 0 var(--ui-dark-shadow), inset -1px -1px 0 var(--ui-highlight);
+  }
+
+  .win-btn {
+    background: var(--ui-face);
+    color: var(--ui-text);
+    border-top: 1px solid var(--ui-light);
+    border-left: 1px solid var(--ui-light);
+    border-right: 1px solid var(--ui-dark-shadow);
+    border-bottom: 1px solid var(--ui-dark-shadow);
+    box-shadow: inset -1px -1px 0 var(--ui-shadow);
+    padding: 3px 10px;
+    font-family: var(--font-ui);
+    font-size: 11px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 22px;
+  }
+
+  .win-btn:active, .win-btn.pressed {
+    border-top: 1px solid var(--ui-dark-shadow);
+    border-left: 1px solid var(--ui-dark-shadow);
+    border-right: 1px solid var(--ui-light);
+    border-bottom: 1px solid var(--ui-light);
+    box-shadow: inset 1px 1px 0 var(--ui-shadow);
+    padding: 4px 9px 2px 11px;
+  }
+
+  .win-btn:focus {
+    outline: 1px dotted #000000;
+    outline-offset: -3px;
+  }
+
+  .win-input, .win-select, .win-textarea {
+    background: var(--window-bg);
+    color: var(--window-text);
+    border-top: 1px solid var(--ui-shadow);
+    border-left: 1px solid var(--ui-shadow);
+    border-right: 1px solid var(--ui-light);
+    border-bottom: 1px solid var(--ui-light);
+    box-shadow: inset 1px 1px 0 var(--ui-dark-shadow);
+    font-family: var(--font-ui);
+    font-size: 11px;
+    padding: 2px 4px;
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  /* Desktop Banner (Windows Embedded CE 6.0) */
+  #desktop-banner {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -58%);
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 1;
+  }
+
+  .ce-banner-box {
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.08);
+    padding: 14px 26px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.25);
+  }
+
+  .ce-banner-text {
+    color: #FFFFFF;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.6);
+    line-height: 1.15;
+  }
+
+  .ce-banner-text .small-ms {
+    font-size: 12px;
+    font-weight: normal;
+    letter-spacing: 0.5px;
+    opacity: 0.95;
+  }
+
+  .ce-banner-text .main-ce {
+    font-size: 22px;
+    font-weight: bold;
+    letter-spacing: -0.3px;
+  }
+
+  .ce-banner-text .sub-ver {
+    font-size: 11px;
+    opacity: 0.9;
+    margin-top: 2px;
+  }
+
+  /* Desktop Icons */
+  #desktop-icons {
+    position: absolute;
+    inset: 0 0 28px 0;
+    z-index: 2;
+  }
+
+  .desktop-icon {
+    position: absolute;
+    width: 74px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 4px 2px;
+    cursor: pointer;
+    border: 1px solid transparent;
+  }
+
+  .desktop-icon .icon-label {
+    margin-top: 3px;
+    color: #FFFFFF;
+    text-shadow: 1px 1px 1px #000000, -1px -1px 1px #000000;
+    font-size: 11px;
+    line-height: 1.2;
+    padding: 1px 3px;
+    word-break: break-word;
+  }
+
+  .desktop-icon.selected .icon-label {
+    background: var(--selection-bg);
+    color: var(--selection-text);
+    text-shadow: none;
+    outline: 1px dotted #FFFF00;
+  }
+
+  /* Windows & Dialogs */
+  .ce-window {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    background: var(--ui-face);
+    color: var(--ui-text);
+    border-top: 2px solid var(--ui-light);
+    border-left: 2px solid var(--ui-light);
+    border-right: 2px solid var(--ui-dark-shadow);
+    border-bottom: 2px solid var(--ui-dark-shadow);
+    box-shadow: inset -1px -1px 0 var(--ui-shadow), 2px 3px 10px rgba(0, 0, 0, 0.45);
+    min-width: 220px;
+    min-height: 120px;
+  }
+
+  .ce-window.maximized {
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    height: calc(100% - 28px) !important;
+  }
+
+  .ce-titlebar {
+    height: 22px;
+    background: linear-gradient(to right, var(--title-inactive-1), var(--title-inactive-2));
+    color: var(--title-inactive-text);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 3px 0 4px;
+    font-weight: bold;
+    font-size: 11px;
+    cursor: move;
+    flex-shrink: 0;
+  }
+
+  .ce-window.active .ce-titlebar {
+    background: linear-gradient(to right, var(--title-active-1), var(--title-active-2));
+    color: var(--title-active-text);
+  }
+
+  .ce-title-left {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .ce-title-buttons {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+
+  .ce-caption-btn {
+    width: 18px;
+    height: 16px;
+    background: var(--ui-face);
+    color: #000000;
+    border-top: 1px solid var(--ui-light);
+    border-left: 1px solid var(--ui-light);
+    border-right: 1px solid var(--ui-dark-shadow);
+    border-bottom: 1px solid var(--ui-dark-shadow);
+    box-shadow: inset -1px -1px 0 var(--ui-shadow);
+    font-family: var(--font-ui);
+    font-size: 9px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+  }
+
+  .ce-caption-btn.ok-btn {
+    width: 22px;
+    font-size: 9px;
+    letter-spacing: -0.3px;
+  }
+
+  .ce-caption-btn:active {
+    border-top: 1px solid var(--ui-dark-shadow);
+    border-left: 1px solid var(--ui-dark-shadow);
+    border-right: 1px solid var(--ui-light);
+    border-bottom: 1px solid var(--ui-light);
+  }
+
+  .ce-window-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Resize Handle */
+  .ce-resize-handle {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 12px;
+    height: 12px;
+    cursor: nwse-resize;
+    z-index: 10;
+    background: linear-gradient(135deg, transparent 50%, var(--ui-shadow) 50%, var(--ui-shadow) 60%, transparent 60%, transparent 75%, var(--ui-shadow) 75%);
+  }
+
+  /* Taskbar */
+  #ce-taskbar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 28px;
+    background: var(--ui-face);
+    border-top: 2px solid var(--ui-light);
+    display: flex;
+    align-items: center;
+    padding: 2px 3px;
+    gap: 3px;
+    z-index: 9000;
+    transition: transform 0.15s ease;
+  }
+
+  #ce-taskbar.auto-hide {
+    transform: translateY(24px);
+  }
+
+  #ce-taskbar.auto-hide:hover {
+    transform: translateY(0);
+  }
+
+  #start-btn {
+    height: 22px;
+    padding: 0 7px;
+    font-weight: bold;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  #taskbar-divider {
+    width: 2px;
+    height: 18px;
+    border-left: 1px solid var(--ui-shadow);
+    border-right: 1px solid var(--ui-light);
+    margin: 0 1px;
+  }
+
+  #taskbar-tasks {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    overflow: hidden;
+  }
+
+  .task-item {
+    height: 22px;
+    min-width: 90px;
+    max-width: 155px;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 6px;
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    justify-content: flex-start;
+  }
+
+  .task-item.active {
+    background: var(--ui-highlight);
+    font-weight: bold;
+    border-top: 1px solid var(--ui-dark-shadow);
+    border-left: 1px solid var(--ui-dark-shadow);
+    border-right: 1px solid var(--ui-light);
+    border-bottom: 1px solid var(--ui-light);
+    box-shadow: inset 1px 1px 0 var(--ui-shadow);
+  }
+
+  #system-tray {
+    height: 22px;
+    border-top: 1px solid var(--ui-shadow);
+    border-left: 1px solid var(--ui-shadow);
+    border-right: 1px solid var(--ui-light);
+    border-bottom: 1px solid var(--ui-light);
+    display: flex;
+    align-items: center;
+    padding: 0 5px;
+    gap: 5px;
+    flex-shrink: 0;
+    background: var(--ui-face);
+  }
+
+  .tray-icon-btn {
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: 1px solid transparent;
+    padding: 0;
+    background: transparent;
+  }
+
+  .tray-icon-btn:hover {
+    border-top: 1px solid var(--ui-light);
+    border-left: 1px solid var(--ui-light);
+    border-right: 1px solid var(--ui-shadow);
+    border-bottom: 1px solid var(--ui-shadow);
+  }
+
+  .tray-icon-btn.active {
+    border-top: 1px solid var(--ui-shadow);
+    border-left: 1px solid var(--ui-shadow);
+    border-right: 1px solid var(--ui-light);
+    border-bottom: 1px solid var(--ui-light);
+    background: var(--ui-highlight);
+  }
+
+  #tray-clock {
+    font-size: 11px;
+    padding: 0 3px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  /* Start Menu */
+  #start-menu {
+    position: absolute;
+    left: 2px;
+    bottom: 28px;
+    width: 210px;
+    background: var(--ui-face);
+    border-top: 2px solid var(--ui-light);
+    border-left: 2px solid var(--ui-light);
+    border-right: 2px solid var(--ui-dark-shadow);
+    border-bottom: 2px solid var(--ui-dark-shadow);
+    box-shadow: 3px 3px 8px rgba(0, 0, 0, 0.45);
+    display: none;
+    z-index: 9500;
+  }
+
+  #start-menu.open {
+    display: flex;
+  }
+
+  .start-sidebar {
+    width: 24px;
+    background: linear-gradient(to top, #0A246A, #3A6EA5);
+    color: #FFFFFF;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 8px;
+  }
+
+  .start-sidebar span {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-weight: bold;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+
+  .start-items {
+    flex: 1;
+    padding: 2px 0;
+  }
+
+  .start-item {
+    position: relative;
+    height: 28px;
+    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 11px;
+  }
+
+  .start-item-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .start-item:hover {
+    background: var(--selection-bg);
+    color: var(--selection-text);
+  }
+
+  .start-sep {
+    height: 1px;
+    background: var(--ui-shadow);
+    border-bottom: 1px solid var(--ui-light);
+    margin: 3px 4px;
+  }
+
+  .start-submenu {
+    position: absolute;
+    left: 100%;
+    top: -2px;
+    width: 195px;
+    background: var(--ui-face);
+    color: var(--ui-text);
+    border-top: 2px solid var(--ui-light);
+    border-left: 2px solid var(--ui-light);
+    border-right: 2px solid var(--ui-dark-shadow);
+    border-bottom: 2px solid var(--ui-dark-shadow);
+    box-shadow: 3px 3px 8px rgba(0, 0, 0, 0.45);
+    display: none;
+    padding: 2px 0;
+    z-index: 9600;
+  }
+
+  .start-item:hover > .start-submenu {
+    display: block;
+  }
+
+  /* Virtual On-Screen Keyboard (Input Panel) */
+  #input-panel {
+    position: absolute;
+    right: 8px;
+    bottom: 32px;
+    width: 440px;
+    max-width: calc(100% - 16px);
+    background: var(--ui-face);
+    border-top: 2px solid var(--ui-light);
+    border-left: 2px solid var(--ui-light);
+    border-right: 2px solid var(--ui-dark-shadow);
+    border-bottom: 2px solid var(--ui-dark-shadow);
+    box-shadow: 2px 3px 10px rgba(0, 0, 0, 0.5);
+    z-index: 9400;
+    display: none;
+    flex-direction: column;
+  }
+
+  #input-panel.open {
+    display: flex;
+  }
+
+  .sip-header {
+    height: 18px;
+    background: linear-gradient(to right, var(--title-active-1), var(--title-active-2));
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: bold;
+    padding: 0 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: move;
+  }
+
+  .sip-keys {
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .sip-row {
+    display: flex;
+    gap: 2px;
+    justify-content: center;
+  }
+
+  .sip-key {
+    flex: 1;
+    height: 22px;
+    min-width: 22px;
+    background: var(--ui-face);
+    border-top: 1px solid var(--ui-light);
+    border-left: 1px solid var(--ui-light);
+    border-right: 1px solid var(--ui-dark-shadow);
+    border-bottom: 1px solid var(--ui-dark-shadow);
+    font-size: 10px;
+    font-family: var(--font-ui);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 2px;
+  }
+
+  .sip-key:active, .sip-key.active {
+    border-top: 1px solid var(--ui-dark-shadow);
+    border-left: 1px solid var(--ui-dark-shadow);
+    border-right: 1px solid var(--ui-light);
+    border-bottom: 1px solid var(--ui-light);
+    background: var(--ui-highlight);
+  }
+
+  /* Tabs (Windows CE Property Sheets) */
+  .ce-tabs {
+    display: flex;
+    padding: 6px 6px 0 6px;
+    gap: 2px;
+    border-bottom: 1px solid var(--ui-light);
+  }
+
+  .ce-tab {
+    padding: 4px 10px;
+    background: var(--ui-face);
+    border-top: 1px solid var(--ui-light);
+    border-left: 1px solid var(--ui-light);
+    border-right: 1px solid var(--ui-dark-shadow);
+    border-radius: 3px 3px 0 0;
+    cursor: pointer;
+    font-size: 11px;
+    position: relative;
+    top: 1px;
+  }
+
+  .ce-tab.active {
+    font-weight: bold;
+    border-bottom: 1px solid var(--ui-face);
+    padding-bottom: 5px;
+    top: 0;
+  }
+
+  .ce-tab-panel {
+    flex: 1;
+    margin: 0 6px 6px 6px;
+    padding: 10px;
+    border-left: 1px solid var(--ui-light);
+    border-right: 1px solid var(--ui-dark-shadow);
+    border-bottom: 1px solid var(--ui-dark-shadow);
+    background: var(--ui-face);
+    overflow-y: auto;
+  }
+
+  .ce-groupbox {
+    border: 1px solid var(--ui-shadow);
+    box-shadow: 1px 1px 0 var(--ui-light);
+    padding: 10px 8px 8px 8px;
+    margin-bottom: 10px;
+    position: relative;
+  }
+
+  .ce-groupbox-title {
+    position: absolute;
+    top: -7px;
+    left: 8px;
+    background: var(--ui-face);
+    padding: 0 4px;
+    font-size: 11px;
+  }
+
+  /* Explorer Styles */
+  .menubar {
+    display: flex;
+    background: var(--ui-face);
+    border-bottom: 1px solid var(--ui-shadow);
+    padding: 1px 4px;
+    gap: 2px;
+    position: relative;
+  }
+
+  .menu-item {
+    padding: 2px 7px;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .menu-item:hover, .menu-item.open {
+    background: var(--selection-bg);
+    color: var(--selection-text);
+  }
+
+  .menu-dropdown {
+    position: absolute;
+    left: 0;
+    top: 100%;
+    min-width: 150px;
+    background: var(--ui-face);
+    color: var(--ui-text);
+    border-top: 2px solid var(--ui-light);
+    border-left: 2px solid var(--ui-light);
+    border-right: 2px solid var(--ui-dark-shadow);
+    border-bottom: 2px solid var(--ui-dark-shadow);
+    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.35);
+    z-index: 500;
+    display: none;
+    padding: 2px 0;
+  }
+
+  .menu-item.open .menu-dropdown {
+    display: block;
+  }
+
+  .menu-drop-item {
+    padding: 4px 14px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .menu-drop-item:hover {
+    background: var(--selection-bg);
+    color: var(--selection-text);
+  }
+
+  .toolbar-row {
+    display: flex;
+    align-items: center;
+    padding: 3px 5px;
+    gap: 4px;
+    border-bottom: 1px solid var(--ui-shadow);
+    background: var(--ui-face);
+  }
+
+  .explorer-grid {
+    flex: 1;
+    background: var(--window-bg);
+    color: var(--window-text);
+    padding: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 10px;
+    overflow-y: auto;
+  }
+
+  .explorer-item {
+    width: 82px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 4px;
+    cursor: pointer;
+    border: 1px solid transparent;
+  }
+
+  .explorer-item.selected {
+    background: var(--selection-bg);
+    color: var(--selection-text);
+    outline: 1px dotted #FFFF00;
+  }
+
+  .explorer-item span {
+    margin-top: 4px;
+    font-size: 11px;
+    word-break: break-word;
+    line-height: 1.15;
+  }
+
+  .explorer-list {
+    flex: 1;
+    background: var(--window-bg);
+    color: var(--window-text);
+    overflow-y: auto;
+  }
+
+  .explorer-list table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+  }
+
+  .explorer-list th {
+    background: var(--ui-face);
+    color: var(--ui-text);
+    text-align: left;
+    padding: 3px 6px;
+    border-right: 1px solid var(--ui-shadow);
+    border-bottom: 1px solid var(--ui-shadow);
+  }
+
+  .explorer-list td {
+    padding: 3px 6px;
+    cursor: pointer;
+  }
+
+  .explorer-list tr.selected td {
+    background: var(--selection-bg);
+    color: var(--selection-text);
+  }
+
+  .statusbar {
+    height: 20px;
+    border-top: 1px solid var(--ui-shadow);
+    background: var(--ui-face);
+    display: flex;
+    align-items: center;
+    padding: 0 6px;
+    font-size: 11px;
+    justify-content: space-between;
+  }
+
+  /* Boot & Suspend Overlays */
+  #boot-overlay, #suspend-overlay, #calibration-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 9800;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #boot-overlay {
+    background: #3A6EA5;
+  }
+
+  #suspend-overlay {
+    background: #000000;
+    color: #94A3B8;
+    display: none;
+    cursor: pointer;
+    text-align: center;
+    gap: 12px;
+  }
+
+  #calibration-overlay {
+    background: #FFFFFF;
+    color: #000000;
+    display: none;
+    cursor: crosshair;
+  }
+
+  .cal-target {
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  /* Context Menu */
+  #context-menu {
+    position: absolute;
+    min-width: 140px;
+    background: var(--ui-face);
+    border-top: 2px solid var(--ui-light);
+    border-left: 2px solid var(--ui-light);
+    border-right: 2px solid var(--ui-dark-shadow);
+    border-bottom: 2px solid var(--ui-dark-shadow);
+    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.4);
+    z-index: 9700;
+    display: none;
+    padding: 2px 0;
+  }
+
+  /* WordPad Editable Area */
+  .wordpad-editor {
+    flex: 1;
+    background: #FFFFFF;
+    color: #000000;
+    padding: 10px;
+    font-family: Tahoma, sans-serif;
+    font-size: 12px;
+    outline: none;
+    overflow-y: auto;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  /* AI Assistant Terminal */
+  .ai-log {
+    flex: 1;
+    background: #0B1016;
+    color: #38BDF8;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 8px;
+    overflow-y: auto;
+    user-select: text;
+    -webkit-user-select: text;
+    line-height: 1.4;
+  }
+
+  .ai-msg-user {
+    color: #FDE047;
+    margin-bottom: 6px;
+  }
+
+  .ai-msg-bot {
+    color: #A7F3D0;
+    margin-bottom: 10px;
+    white-space: pre-wrap;
+  }
+
+  .ai-msg-sys {
+    color: #94A3B8;
+    margin-bottom: 6px;
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Top Emulator Control Chrome -->
+  <div id="emu-bar">
+    <div class="emu-title">
+      <span class="emu-led" id="emu-led"></span>
+      <span>Microsoft Device Emulator — Windows Embedded CE 6.0 (Build 1937 "Yamazaki" ARM920)</span>
+    </div>
+    <div class="emu-controls">
+      <span style="color:#9CA3AF;">Display:</span>
+      <button class="emu-btn" data-res="800" onclick="setEmuResolution('800')">800×600</button>
+      <button class="emu-btn" data-res="1024" onclick="setEmuResolution('1024')">1024×768</button>
+      <button class="emu-btn active" data-res="full" onclick="setEmuResolution('full')">Full Window</button>
+      <span style="color:#4B5563;">|</span>
+      <button class="emu-btn" onclick="triggerSuspend()">Suspend</button>
+      <button class="emu-btn" onclick="resetEmulator()">Soft Reset</button>
+    </div>
+  </div>
+
+  <!-- Main Virtual Screen Container -->
+  <div id="emu-viewport-wrap">
+    <div id="ce-screen">
+
+      <!-- Desktop Center Watermark Banner -->
+      <div id="desktop-banner">
+        <div class="ce-banner-box">
+          <svg width="46" height="40" viewBox="0 0 46 40">
+            <path d="M2 5 C10 2, 16 4, 21 6 L19 18 C14 16, 8 15, 0 18 Z" fill="#F25022"/>
+            <path d="M24 6 C31 8, 37 7, 44 4 L42 16 C35 19, 29 20, 22 18 Z" fill="#7FBA00"/>
+            <path d="M0 21 C8 18, 14 19, 19 21 L17 34 C12 32, 6 31, -2 34 Z" fill="#00A4EF"/>
+            <path d="M22 21 C29 23, 35 22, 42 19 L40 32 C33 35, 27 36, 20 34 Z" fill="#FFB900"/>
+          </svg>
+          <div class="ce-banner-text">
+            <div class="small-ms">Microsoft®</div>
+            <div class="main-ce">Windows Embedded CE 6.0</div>
+            <div class="sub-ver">Build 1937 (Yamazaki) • ARM920T Evaluation Image</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Desktop Icons Layer -->
+      <div id="desktop-icons" oncontextmenu="showDesktopContextMenu(event)"></div>
+
+      <!-- Windows Layer -->
+      <div id="windows-layer"></div>
+
+      <!-- Virtual Input Panel (QWERTY Keyboard) -->
+      <div id="input-panel">
+        <div class="sip-header" id="sip-drag-handle">
+          <span>Input Panel — Standard QWERTY</span>
+          <button class="ce-caption-btn" style="width:14px;height:14px;font-size:8px;" onclick="toggleInputPanel(false)">X</button>
+        </div>
+        <div class="sip-keys" id="sip-keys-container"></div>
+      </div>
+
+      <!-- Start Menu -->
+      <div id="start-menu">
+        <div class="start-sidebar">
+          <span>Windows CE 6.0</span>
+        </div>
+        <div class="start-items" id="start-menu-items"></div>
+      </div>
+
+      <!-- Context Menu -->
+      <div id="context-menu"></div>
+
+      <!-- Bottom Taskbar -->
+      <div id="ce-taskbar">
+        <button id="start-btn" class="win-btn" onclick="toggleStartMenu(event)">
+          <svg width="14" height="14" viewBox="0 0 24 24">
+            <path d="M2 4 L11 3 L11 11 L2 11 Z" fill="#F25022"/>
+            <path d="M12 3 L22 2 L22 11 L12 11 Z" fill="#7FBA00"/>
+            <path d="M2 12 L11 12 L11 20 L2 19 Z" fill="#00A4EF"/>
+            <path d="M12 12 L22 12 L22 21 L12 20 Z" fill="#FFB900"/>
+          </svg>
+          <span>Start</span>
+        </button>
+        <div id="taskbar-divider"></div>
+        <div id="taskbar-tasks"></div>
+        <div id="system-tray">
+          <button class="tray-icon-btn" title="Show Desktop" onclick="toggleShowDesktop()">
+            <svg width="14" height="14" viewBox="0 0 16 16">
+              <rect x="1" y="2" width="14" height="11" fill="#3A6EA5" stroke="#000" stroke-width="1"/>
+              <rect x="2" y="10" width="12" height="2" fill="#D4D0C8"/>
+              <path d="M10 1 L15 6 L12 6 L12 9 L10 9 Z" fill="#FACC15" stroke="#000" stroke-width="0.7"/>
+            </svg>
+          </button>
+          <button class="tray-icon-btn" id="tray-sip-btn" title="Input Panel (Virtual Keyboard)" onclick="toggleInputPanel()">
+            <svg width="15" height="14" viewBox="0 0 16 14">
+              <rect x="1" y="2" width="14" height="10" fill="#FFFFFF" stroke="#000" stroke-width="1"/>
+              <line x1="3" y1="5" x2="13" y2="5" stroke="#000" stroke-width="1" stroke-dasharray="1,1"/>
+              <line x1="3" y1="7" x2="13" y2="7" stroke="#000" stroke-width="1" stroke-dasharray="1,1"/>
+              <line x1="5" y1="9" x2="11" y2="9" stroke="#000" stroke-width="1"/>
+            </svg>
+          </button>
+          <div id="tray-clock" ondblclick="openApp('datetime')" title="Double-click for Date/Time Properties">8:53 PM</div>
+        </div>
+      </div>
+
+      <!-- Boot & Memory Selector Overlay -->
+      <div id="boot-overlay">
+        <!-- Memory Selector Dialog -->
+        <div id="memory-dialog" class="ce-window active" style="position:relative; width:310px; min-height:auto;">
+          <div class="ce-titlebar" style="cursor:default;">
+            <div class="ce-title-left">
+              <span>Select Memory Size...</span>
+            </div>
+            <div class="ce-title-buttons">
+              <button class="ce-caption-btn ok-btn" onclick="confirmBootMemory()">OK</button>
+              <button class="ce-caption-btn" onclick="cancelBootMemory()">X</button>
+            </div>
+          </div>
+          <div style="padding:14px;">
+            <div style="display:flex; align-items:flex-start; gap:12px; margin-bottom:12px;">
+              <svg width="32" height="32" viewBox="0 0 32 32" style="flex-shrink:0;">
+                <rect x="4" y="8" width="24" height="14" fill="#1E7E34" stroke="#000" stroke-width="1.5"/>
+                <rect x="7" y="11" width="4" height="6" fill="#111"/>
+                <rect x="14" y="11" width="4" height="6" fill="#111"/>
+                <rect x="21" y="11" width="4" height="6" fill="#111"/>
+                <path d="M6 22 v3 M10 22 v3 M14 22 v3 M18 22 v3 M22 22 v3 M26 22 v3" stroke="#EAB308" stroke-width="1.5"/>
+              </svg>
+              <div>
+                <div style="font-weight:bold; margin-bottom:4px;">Windows CE 6.0 Device Emulator</div>
+                <div style="line-height:1.35;">Select the amount of physical RAM allocated to the ARM920 virtual machine:</div>
+              </div>
+            </div>
+            <div class="ce-groupbox" style="margin-bottom:12px;">
+              <span class="ce-groupbox-title">RAM Configuration</span>
+              <div style="display:flex; justify-content:space-around; padding:4px 0;">
+                <label style="cursor:pointer; display:flex; align-items:center; gap:4px;">
+                  <input type="radio" name="boot-ram" value="64"> 64MB
+                </label>
+                <label style="cursor:pointer; display:flex; align-items:center; gap:4px;">
+                  <input type="radio" name="boot-ram" value="128"> 128MB
+                </label>
+                <label style="cursor:pointer; display:flex; align-items:center; gap:4px;">
+                  <input type="radio" name="boot-ram" value="256" checked> 256MB
+                </label>
+              </div>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:8px;">
+              <button class="win-btn" style="min-width:72px; font-weight:bold;" onclick="confirmBootMemory()">OK</button>
+              <button class="win-btn" style="min-width:72px;" onclick="cancelBootMemory()">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Boot Splash Progress -->
+        <div id="boot-splash" style="display:none; flex-direction:column; align-items:center; gap:14px;">
+          <div class="ce-banner-box" style="background:rgba(10,36,106,0.45);">
+            <svg width="46" height="40" viewBox="0 0 46 40">
+              <path d="M2 5 C10 2, 16 4, 21 6 L19 18 C14 16, 8 15, 0 18 Z" fill="#F25022"/>
+              <path d="M24 6 C31 8, 37 7, 44 4 L42 16 C35 19, 29 20, 22 18 Z" fill="#7FBA00"/>
+              <path d="M0 21 C8 18, 14 19, 19 21 L17 34 C12 32, 6 31, -2 34 Z" fill="#00A4EF"/>
+              <path d="M22 21 C29 23, 35 22, 42 19 L40 32 C33 35, 27 36, 20 34 Z" fill="#FFB900"/>
+            </svg>
+            <div class="ce-banner-text">
+              <div class="small-ms">Microsoft®</div>
+              <div class="main-ce">Windows Embedded CE 6.0</div>
+              <div class="sub-ver" id="boot-ram-label">Initializing Kernel (NK.EXE) — 256 MB RAM...</div>
+            </div>
+          </div>
+          <div class="win-inset" style="width:280px; height:18px; padding:2px; background:#D4D0C8;">
+            <div id="boot-progress-bar" style="width:0%; height:100%; background:#0A246A; transition:width 0.15s linear;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Suspend Overlay -->
+      <div id="suspend-overlay" onclick="wakeFromSuspend()">
+        <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="1.8">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <div style="font-size:15px; font-weight:bold; color:#E2E8F0;">Device Suspended (Low-Power Standby)</div>
+        <div style="font-size:12px;">Click anywhere on the screen or press any key to resume Windows Embedded CE 6.0</div>
+      </div>
+
+      <!-- Stylus Calibration Fullscreen Overlay -->
+      <div id="calibration-overlay" onclick="handleCalibrationClick(event)">
+        <div style="position:absolute; top:22%; left:50%; transform:translateX(-50%); text-align:center; max-width:380px; pointer-events:none;">
+          <div style="font-size:13px; font-weight:bold; margin-bottom:6px;">Stylus Calibration</div>
+          <div style="font-size:11px; line-height:1.4;">
+            Carefully press and briefly hold stylus on the center of the target.<br>
+            Repeat as the target moves around the screen.<br>
+            Press the <b>Esc</b> key to cancel.
+          </div>
+          <div id="cal-step-info" style="margin-top:8px; font-weight:bold; color:#0A246A;">Target 1 of 5 (Center)</div>
+        </div>
+        <svg id="cal-target" class="cal-target" viewBox="0 0 28 28">
+          <line x1="14" y1="0" x2="14" y2="28" stroke="#000000" stroke-width="2"/>
+          <line x1="0" y1="14" x2="28" y2="14" stroke="#000000" stroke-width="2"/>
+          <circle cx="14" cy="14" r="4" fill="none" stroke="#DC2626" stroke-width="1.5"/>
+        </svg>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+/* ============================================================================
+   1. WEB AUDIO API RETRO SYNTHESIZER (WINDOWS CE 6.0 SYSTEM SOUNDS & GAMES)
+   ============================================================================ */
+const CEAudio = (() => {
+  let ctx = null;
+  let muted = false;
+
+  function ensureCtx() {
+    if (!ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) ctx = new AudioCtx();
+    }
+    if (ctx && ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+    return ctx;
+  }
+
+  function playTone(freq, duration, type = 'sine', gainVal = 0.14, delay = 0) {
+    if (muted) return;
+    const ac = ensureCtx();
+    if (!ac) return;
+    const now = ac.currentTime + delay;
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain);
+    gain.connect(ac.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  function playEvent(name) {
+    if (muted) return;
+    switch (name) {
+      case 'Start Up':
+        // Authentic bright PDA / Windows CE 6.0 ascending chord chime
+        playTone(523.25, 0.28, 'triangle', 0.15, 0.00); // C5
+        playTone(659.25, 0.28, 'triangle', 0.14, 0.11); // E5
+        playTone(783.99, 0.34, 'triangle', 0.15, 0.22); // G5
+        playTone(1046.50, 0.55, 'sine',    0.18, 0.34); // C6
+        playTone(523.25, 0.55, 'sine',     0.08, 0.34); // C5 pad
+        break;
+      case 'Asterisk':
+        playTone(880, 0.12, 'triangle', 0.15, 0.00);
+        playTone(1174.66, 0.22, 'triangle', 0.14, 0.09);
+        break;
+      case 'Critical Stop':
+        playTone(185, 0.16, 'sawtooth', 0.16, 0.00);
+        playTone(146.83, 0.28, 'sawtooth', 0.16, 0.13);
+        break;
+      case 'Question':
+        playTone(587.33, 0.12, 'sine', 0.15, 0.00);
+        playTone(783.99, 0.20, 'sine', 0.15, 0.10);
+        break;
+      case 'Close Program':
+        playTone(659.25, 0.10, 'triangle', 0.12, 0.00);
+        playTone(440.00, 0.18, 'triangle', 0.12, 0.08);
+        break;
+      case 'Window Maximize':
+        playTone(440.00, 0.08, 'sine', 0.10, 0.00);
+        playTone(659.25, 0.12, 'sine', 0.10, 0.06);
+        break;
+      case 'Click':
+        playTone(1200, 0.025, 'square', 0.05, 0.00);
+        break;
+      default:
+        playTone(660, 0.14, 'triangle', 0.12, 0);
+    }
+  }
+
+  return {
+    playEvent,
+    playTone,
+    setMuted(m) { muted = m; },
+    isMuted() { return muted; }
+  };
+})();
+
+/* ============================================================================
+   2. SVG ICON LIBRARY (CRISP PIXEL-INSPIRED WINDOWS CE 6.0 ICONS)
+   ============================================================================ */
+function getSvgIcon(type, size = 32) {
+  const s = size;
+  const icons = {
+    device: `<svg width="${s}" height="${s}" viewBox="0 0 32 32">
+      <rect x="6" y="2" width="20" height="28" rx="2" fill="#D4D0C8" stroke="#000" stroke-width="1.5"/>
+      <rect x="9" y="5" width="14" height="16" fill="#3A6EA5" stroke="#404040" stroke-width="1"/>
+      <rect x="11" y="7" width="10" height="3" fill="#FFFFFF" opacity="0.85"/>
+      <circle cx="16" cy="25" r="2.2" fill="#808080" stroke="#000" stroke-width="1"/>
+      <rect x="10" y="24" width="2.5" height="2" fill="#404040"/>
+      <rect x="19.5" y="24" width="2.5" height="2" fill="#404040"/>
+    </svg>`,
+    recycle: `<svg width="${s}" height="${s}" viewBox="0 0 32 32">
+      <path d="M8 9 L24 9 L22 28 L10 28 Z" fill="#E5E7EB" stroke="#000" stroke-width="1.5"/>
+      <rect x="6" y="6" width="20" height="3" fill="#9CA3AF" stroke="#000" stroke-width="1.2"/>
+      <rect x="13" y="4" width="6" height="2" fill="#6B7280" stroke="#000" stroke-width="1"/>
+      <path d="M13 15 L16 12 L19 15 M16 12 L16 23" stroke="#16A34A" stroke-width="1.8" fill="none"/>
+    </svg>`,
+    ai: `<svg width="${s}" height="${s}" viewBox="0 0 32 32">
+      <rect x="3" y="4" width="26" height="21" rx="2" fill="#1E293B" stroke="#000" stroke-width="1.5"/>
+      <rect x="6" y="7" width="20" height="14" fill="#0F172A" stroke="#38BDF8" stroke-width="1"/>
+      <circle cx="12" cy="13" r="2" fill="#38BDF8"/>
+      <circle cx="20" cy="13" r="2" fill="#38BDF8"/>
+      <path d="M11 17 Q16 20 21 17" stroke="#22C55E" stroke-width="1.5" fill="none"/>
+      <rect x="11" y="25" width="10" height="3" fill="#9CA3AF" stroke="#000" stroke-width="1"/>
+    </svg>`,
+    folder: `<svg width="${s}" height="${s}" viewBox="0 0 32 32">
+      <path d="M3 8 L12 8 L14 11 L29 11 L29 26 L3 26 Z" fill="#FACC15" stroke="#000" stroke-width="1.4"/>
+      <path d="M3 12 L29 12 L29 26 L3 26 Z" fill="#FDE047" stroke="#000" stroke-width="1.2"/>
+    </svg>`,
+    sdcard: `<svg width="${s}" height="${s}" viewBox="0 0 32 32">
+      <path d="M7 4 L21 4 L26 9 L26 28 L7 28 Z" fill="#2563EB" stroke="#000" stroke-width="1.5"/>
+      <rect x="10" y="13" width="13" height="12" fill="#FFFFFF" stroke="#000" stroke-width="0.8"/>
+      <rect x="10" y="6" width="2" height="4" fill="#FACC15"/>
+      <rect x="14" y="6" width="2" height="4" fill="#FACC15"/>
+      <rect x="18" y="6" width="2" height="4" fill="#FACC15"/>
+    </svg>`,
+    control: `<svg width="${s}" height="${s}" viewBox="0 0 32 32">
+      <rect x="4" y="5" width="24" height="22" fill="#D4D0C8" stroke="#000" stroke-width="1.5"/>
+      <line x1="10" y1="9" x2="10" y2="23" stroke="#404040" stroke-width="2"/>
+      <rect x="7" y="12" width="6" height="4" fill="#2563EB" stroke="#000" stroke-width="1"/>
+      <line x1="22" y1="9" x2="22" y2="23" stroke="#404040" stroke-width="2"/>
+      <rect x="19" y="17" width="6" height="4" fill="#DC2626" stroke="#000" stroke-width="1"/>
+    </svg>`,
+    txt: `<svg width="${s}" height="${s}" viewBox="0 0 32 32">
+      <path d="M6 3 L20 3 L26 9 L26 29 L6 29 Z" fill="#FFFFFF" stroke="#000" stroke-width="1.4"/>
+      <path d="M20 3 L20 9 L26 9" fill="#D4D0C8" stroke="#000" stroke-width="1.2"/>
+      <line x1="9" y1="13" x2="22" y2="13" stroke="#2563EB" stroke-width="1.5"/>
+      <line x1="9" y1="17" x2="22" y2="17" stroke="#404040" stroke-width="1.2"/>
+      <line x1="9" y1="21" x2="19" y2="21" stroke="#404040" stroke-width="1.2"/>
+    </svg>`,
+    exe: `<svg width="${s}" height="${s}" viewBox="0 0 32 32">
+      <rect x="4" y="5" width="24" height="22" fill="#D4D0C8" stroke="#000" stroke-width="1.4"/>
+      <rect x="5" y="6" width="22" height="5" fill="#0A246A"/>
+      <rect x="8" y="14" width="6" height="6" fill="#2563EB"/>
+      <rect x="16" y="14" width="8" height="2" fill="#404040"/>
+      <rect x="16" y="18" width="6" height="2" fill="#404040"/>
+    </svg>`,
+    wordpad: `<svg width="${s}" height="${s}" viewBox="0 0 32 32">
+      <rect x="5" y="4" width="20" height="24" fill="#FFFFFF" stroke="#000" stroke-width="1.4"/>
+      <text x="8" y="17" font-family="Georgia,serif" font-weight="bold" font-size="13" fill="#0A246A">W</text>
+      <path d="M18 24 L27 15 L29 17 L20 26 L17 27 Z" fill="#FACC15" stroke="#000" stroke-width="1"/>
+    </svg>`,
+    calc: `<svg width="${s}" height="${s}" viewBox="0 0 32 32">
+      <rect x="6" y="3" width="20" height="26" rx="1" fill="#9CA3AF" stroke="#000" stroke-width="1.4"/>
+      <rect x="9" y="6" width="14" height="5" fill="#A7F3D0" stroke="#000" stroke-width="1"/>
+      <rect x="9" y="14" width="3" height="3" fill="#FFF"/>
+      <rect x="14" y="14" width="3" height="3" fill="#FFF"/>
+      <rect x="19" y="14" width="4" height="3" fill="#F87171"/>
+      <rect x="9" y="19" width="3" height="3" fill="#FFF"/>
+      <rect x="14" y="19" width="3" height="3" fill="#FFF"/>
+      <rect x="19" y="19" width="4" height="8" fill="#60A5FA"/>
+      <rect x="9" y="24" width="8" height="3" fill="#FFF"/>
+    </svg>`,
+    clock: `<svg width="${s}" height="${s}" viewBox="0 0 32 32">
+      <circle cx="16" cy="16" r="12" fill="#FFFFFF" stroke="#000" stroke-width="1.6"/>
+      <line x1="16" y1="16" x2="16" y2="9" stroke="#000" stroke-width="2"/>
+      <line x1="16" y1="16" x2="22" y2="16" stroke="#DC2626" stroke-width="1.6"/>
+      <circle cx="16" cy="16" r="1.5" fill="#000"/>
+    </svg>`,
+    display: `<svg width="${s}" height="${s}" viewBox="0 0 32 32">
+      <rect x="4" y="4" width="24" height="18" fill="#3A6EA5" stroke="#000" stroke-width="1.5"/>
+      <rect x="7" y="7" width="8" height="6" fill="#FACC15"/>
+      <rect x="17" y="11" width="8" height="8" fill="#EF4444"/>
+      <rect x="11" y="22" width="10" height="3" fill="#808080" stroke="#000" stroke-width="1"/>
+      <rect x="8" y="25" width="16" height="3" fill="#D4D0C8" stroke="#000" stroke-width="1"/>
+    </svg>`,
+    stylus: `<svg width="${s}" height="${s}" viewBox="0 0 32 32">
+      <rect x="4" y="6" width="20" height="20" fill="#E5E7EB" stroke="#000" stroke-width="1.4"/>
+      <line x1="14" y1="9" x2="14" y2="23" stroke="#DC2626" stroke-width="1.5"/>
+      <line x1="7" y1="16" x2="21" y2="16" stroke="#DC2626" stroke-width="1.5"/>
+      <path d="M16 14 L27 3 L29 5 L18 16 Z" fill="#2563EB" stroke="#000" stroke-width="1"/>
+    </svg>`,
+    sound: `<svg width="${s}" height="${s}" viewBox="0 0 32 32">
+      <path d="M5 12 L11 12 L18 6 L18 26 L11 20 L5 20 Z" fill="#FACC15" stroke="#000" stroke-width="1.4"/>
+      <path d="M21 11 Q25 16 21 21" stroke="#2563EB" stroke-width="2" fill="none"/>
+      <path d="M24 8 Q30 16 24 24" stroke="#2563EB" stroke-width="2" fill="none"/>
+    </svg>`,
+    game: `<svg width="${s}" height="${s}" viewBox="0 0 32 32">
+      <rect x="4" y="9" width="24" height="14" rx="4" fill="#D4D0C8" stroke="#000" stroke-width="1.5"/>
+      <path d="M9 13 v6 M6 16 h6" stroke="#000" stroke-width="2"/>
+      <circle cx="21" cy="14" r="1.8" fill="#DC2626"/>
+      <circle cx="24" cy="17" r="1.8" fill="#2563EB"/>
+    </svg>`,
+    doom: `<svg width="${s}" height="${s}" viewBox="0 0 32 32">
+      <rect x="4" y="4" width="24" height="24" fill="#7F1D1D" stroke="#000" stroke-width="1.5"/>
+      <text x="16" y="20" text-anchor="middle" font-family="Impact,sans-serif" font-size="10" fill="#FACC15">DOOM</text>
+      <circle cx="25" cy="7" r="5" fill="#DC2626" stroke="#FFF" stroke-width="1"/>
+      <text x="25" y="10" text-anchor="middle" font-size="8" font-weight="bold" fill="#FFF">!</text>
+    </svg>`,
+    network: `<svg width="${s}" height="${s}" viewBox="0 0 32 32">
+      <rect x="9" y="4" width="14" height="10" fill="#3A6EA5" stroke="#000" stroke-width="1.3"/>
+      <line x1="16" y1="14" x2="16" y2="21" stroke="#000" stroke-width="2"/>
+      <line x1="5" y1="21" x2="27" y2="21" stroke="#16A34A" stroke-width="2.5"/>
+      <rect x="4" y="23" width="8" height="5" fill="#D4D0C8" stroke="#000" stroke-width="1"/>
+      <rect x="20" y="23" width="8" height="5" fill="#D4D0C8" stroke="#000" stroke-width="1"/>
+    </svg>`
+  };
+  return icons[type] || icons.exe;
+}
+
+/* ============================================================================
+   3. GLOBAL SYSTEM STATE, THEMES & VIRTUAL FILE SYSTEM
+   ============================================================================ */
+const CEThemes = {
+  'Windows Standard': {
+    '--desktop-bg': '#3A6EA5',
+    '--ui-face': '#D4D0C8',
+    '--ui-light': '#FFFFFF',
+    '--ui-highlight': '#F0EFEA',
+    '--ui-shadow': '#808080',
+    '--ui-dark-shadow': '#404040',
+    '--ui-text': '#000000',
+    '--title-active-1': '#0A246A',
+    '--title-active-2': '#A6CAF0',
+    '--title-active-text': '#FFFFFF',
+    '--selection-bg': '#0A246A',
+    '--selection-text': '#FFFFFF',
+    '--window-bg': '#FFFFFF',
+    '--window-text': '#000000'
+  },
+  'High Contrast Black': {
+    '--desktop-bg': '#000000',
+    '--ui-face': '#000000',
+    '--ui-light': '#FFFFFF',
+    '--ui-highlight': '#333333',
+    '--ui-shadow': '#808080',
+    '--ui-dark-shadow': '#C0C0C0',
+    '--ui-text': '#FFFFFF',
+    '--title-active-1': '#800080',
+    '--title-active-2': '#008080',
+    '--title-active-text': '#FFFFFF',
+    '--selection-bg': '#008000',
+    '--selection-text': '#FFFFFF',
+    '--window-bg': '#000000',
+    '--window-text': '#00FF00'
+  },
+  'Rose': {
+    '--desktop-bg': '#7A3E54',
+    '--ui-face': '#E6C8D2',
+    '--ui-light': '#FFF0F5',
+    '--ui-highlight': '#F5DCE4',
+    '--ui-shadow': '#9E6B7B',
+    '--ui-dark-shadow': '#59323E',
+    '--ui-text': '#2B0F18',
+    '--title-active-1': '#8B2252',
+    '--title-active-2': '#E69DB8',
+    '--title-active-text': '#FFFFFF',
+    '--selection-bg': '#8B2252',
+    '--selection-text': '#FFFFFF',
+    '--window-bg': '#FFF9FB',
+    '--window-text': '#2B0F18'
+  },
+  'Spruce': {
+    '--desktop-bg': '#2F5A4C',
+    '--ui-face': '#C4D9D0',
+    '--ui-light': '#EAF5F0',
+    '--ui-highlight': '#DCEBE4',
+    '--ui-shadow': '#6C8C7E',
+    '--ui-dark-shadow': '#2D473C',
+    '--ui-text': '#0F261D',
+    '--title-active-1': '#1E5631',
+    '--title-active-2': '#88B89E',
+    '--title-active-text': '#FFFFFF',
+    '--selection-bg': '#1E5631',
+    '--selection-text': '#FFFFFF',
+    '--window-bg': '#F7FCF9',
+    '--window-text': '#0F261D'
+  },
+  'Storm': {
+    '--desktop-bg': '#3B4252',
+    '--ui-face': '#C8CED8',
+    '--ui-light': '#ECEFF4',
+    '--ui-highlight': '#DCE1E8',
+    '--ui-shadow': '#707A8C',
+    '--ui-dark-shadow': '#333A47',
+    '--ui-text': '#111622',
+    '--title-active-1': '#2E3440',
+    '--title-active-2': '#81A1C1',
+    '--title-active-text': '#FFFFFF',
+    '--selection-bg': '#3B4252',
+    '--selection-text': '#FFFFFF',
+    '--window-bg': '#F8FAFC',
+    '--window-text': '#111622'
+  },
+  'Wheat': {
+    '--desktop-bg': '#7C6638',
+    '--ui-face': '#E8DEC3',
+    '--ui-light': '#FCF8EE',
+    '--ui-highlight': '#F3ECDA',
+    '--ui-shadow': '#9C8E6B',
+    '--ui-dark-shadow': '#52472C',
+    '--ui-text': '#261F0E',
+    '--title-active-1': '#7A5901',
+    '--title-active-2': '#D9BE75',
+    '--title-active-text': '#FFFFFF',
+    '--selection-bg': '#7A5901',
+    '--selection-text': '#FFFFFF',
+    '--window-bg': '#FFFCF2',
+    '--window-text': '#261F0E'
+  }
+};
+
+const SystemState = {
+  ramMB: 256,
+  storageRatio: 0.35, // 35% Storage, 65% Program memory
+  deviceName: 'WindowsCE_Yamazaki',
+  deviceDesc: 'Windows Embedded CE 6.0 ARM920T Evaluation Device',
+  theme: 'Windows Standard',
+  wallpaper: 'default',
+  backlightBattery: 75,
+  backlightAC: 100,
+  taskbarAlwaysOnTop: true,
+  taskbarAutoHide: false,
+  taskbarShowClock: true,
+  timezone: '(GMT+02:00) Kyiv, Helsinki, Riga, Tallinn',
+  lastFocusedInput: null,
+  shiftActive: false,
+  capsActive: false,
+  allMinimized: false,
+  aiConfig: {
+    provider: 'local', // 'local' | 'gemini' | 'ollama'
+    geminiKey: '',
+    ollamaUrl: 'http://localhost:11434',
+    ollamaModel: 'llama3'
+  }
+};
+
+/* Virtual File System */
+const VFS = {
+  '\\My Device': [
+    { name: 'Application Data', type: 'folder', icon: 'folder', date: '11/01/2006' },
+    { name: 'Documents and Settings', type: 'folder', icon: 'folder', date: '11/01/2006' },
+    { name: 'My Documents', type: 'folder', icon: 'folder', date: '11/01/2006' },
+    { name: 'Network', type: 'folder', icon: 'network', date: '11/01/2006' },
+    { name: 'Program Files', type: 'folder', icon: 'folder', date: '11/01/2006' },
+    { name: 'Storage Card', type: 'folder', icon: 'sdcard', date: '11/01/2006' },
+    { name: 'Temp', type: 'folder', icon: 'folder', date: '11/01/2006' },
+    { name: 'Windows', type: 'folder', icon: 'folder', date: '11/01/2006' },
+    { name: 'Control Panel', type: 'cpl-folder', icon: 'control', date: '11/01/2006' }
+  ],
+  '\\My Device\\Application Data': [
+    { name: 'Microsoft', type: 'folder', icon: 'folder', date: '11/01/2006' }
+  ],
+  '\\My Device\\Application Data\\Microsoft': [
+    { name: 'Welcome.txt', type: 'txt', icon: 'txt', size: '1 KB', date: '11/01/2006', content: 'Windows Embedded CE 6.0 (Codename Yamazaki)\nBuild 1937 - November 2006\nRedesigned kernel supporting 32,000 concurrent processes and 2GB virtual memory per process.' }
+  ],
+  '\\My Device\\Documents and Settings': [
+    { name: 'default', type: 'folder', icon: 'folder', date: '11/01/2006' }
+  ],
+  '\\My Device\\Documents and Settings\\default': [],
+  '\\My Device\\My Documents': [
+    { name: 'Yamazaki_Notes.txt', type: 'txt', icon: 'txt', size: '2 KB', date: '11/01/2006', content: 'Привіт з Windows Embedded CE 6.0 (Build 1937)!\n\nВи можете редагувати цей файл у Microsoft WordPad або створювати нові нотатки за допомогою вбудованого CE AI Assistant.' },
+    { name: 'Release_Info.txt', type: 'txt', icon: 'txt', size: '1 KB', date: '11/01/2006', content: 'OS: Microsoft Windows Embedded CE 6.00\nBuild: 1937 (Yamazaki)\nArchitecture: ARM920T / x86 / MIPS / SH4' }
+  ],
+  '\\My Device\\Network': [
+    { name: 'DeviceEmulator_DMA', type: 'txt', icon: 'network', size: '1 KB', date: '11/01/2006', content: 'ActiveSync DMA Transport Connected.\nHost IP: 192.168.131.1\nDevice IP: 192.168.131.2' }
+  ],
+  '\\My Device\\Program Files': [
+    { name: 'Windows CE AI Agent', type: 'app', appId: 'ai', icon: 'ai', size: '48 KB', date: '11/01/2006' },
+    { name: 'Pocket WordPad', type: 'app', appId: 'wordpad', icon: 'wordpad', size: '112 KB', date: '11/01/2006' }
+  ],
+  '\\My Device\\Storage Card': [
+    { name: 'Games', type: 'folder', icon: 'folder', date: '11/01/2006' },
+    { name: 'SD_Readme.txt', type: 'txt', icon: 'txt', size: '1 KB', date: '11/01/2006', content: 'Virtual SD / Storage Card mapped to host directory.\nContains portable ARMv4I games and utilities.' }
+  ],
+  '\\My Device\\Storage Card\\Games': [
+    { name: 'Minesweeper', type: 'app', appId: 'minesweeper', icon: 'game', size: '34 KB', date: '11/01/2006' },
+    { name: 'Smart Simon', type: 'app', appId: 'simon', icon: 'game', size: '28 KB', date: '11/01/2006' },
+    { name: 'Aquaball', type: 'app', appId: 'aquaball', icon: 'game', size: '42 KB', date: '11/01/2006' },
+    { name: 'gfDoom_arm', type: 'app', appId: 'gfdoom', icon: 'doom', size: '618 KB', date: '11/01/2006' }
+  ],
+  '\\My Device\\Temp': [],
+  '\\My Device\\Windows': [
+    { name: 'Desktop', type: 'folder', icon: 'folder', date: '11/01/2006' },
+    { name: 'Fonts', type: 'folder', icon: 'folder', date: '11/01/2006' },
+    { name: 'Programs', type: 'folder', icon: 'folder', date: '11/01/2006' },
+    { name: 'ceconfig.h', type: 'txt', icon: 'txt', size: '4 KB', date: '11/01/2006', content: '// Windows CE 6.0 Build 1937 Image Configuration\n#define CE_MODULES_NK 1\n#define CE_MODULES_COREDLL 1\n#define CE_MODULES_GWES 1\n#define CE_MODULES_FILESYS 1\n#define CE_MODULES_EXPLORER 1\n#define CE_MODULES_PWORD 1\n#define CE_MODULES_AIAGENT 1' },
+    { name: 'calc.exe', type: 'app', appId: 'calc', icon: 'calc', size: '26 KB', date: '11/01/2006' },
+    { name: 'pword.exe', type: 'app', appId: 'wordpad', icon: 'wordpad', size: '112 KB', date: '11/01/2006' },
+    { name: 'clock.exe', type: 'app', appId: 'clock', icon: 'clock', size: '18 KB', date: '11/01/2006' }
+  ],
+  '\\My Device\\Windows\\Desktop': [],
+  '\\My Device\\Windows\\Fonts': [
+    { name: 'tahoma.ttf', type: 'txt', icon: 'txt', size: '142 KB', date: '11/01/2006', content: 'TrueType Font: Tahoma (Windows Embedded CE 6.0 System UI Font)' }
+  ],
+  '\\My Device\\Windows\\Programs': [
+    { name: 'Windows Explorer', type: 'app', appId: 'explorer', icon: 'folder', size: '64 KB', date: '11/01/2006' },
+    { name: 'Microsoft WordPad', type: 'app', appId: 'wordpad', icon: 'wordpad', size: '112 KB', date: '11/01/2006' },
+    { name: 'Calculator', type: 'app', appId: 'calc', icon: 'calc', size: '26 KB', date: '11/01/2006' },
+    { name: 'Display Tester', type: 'app', appId: 'displaytester', icon: 'display', size: '16 KB', date: '11/01/2006' },
+    { name: 'Clock', type: 'app', appId: 'clock', icon: 'clock', size: '18 KB', date: '11/01/2006' }
+  ],
+  '\\My Device\\Control Panel': [
+    { name: 'Display', type: 'app', appId: 'cpl_display', icon: 'display', size: 'CPL', date: '11/01/2006' },
+    { name: 'Network and Dial-up', type: 'app', appId: 'cpl_network', icon: 'network', size: 'CPL', date: '11/01/2006' },
+    { name: 'Stylus', type: 'app', appId: 'cpl_stylus', icon: 'stylus', size: 'CPL', date: '11/01/2006' },
+    { name: 'System', type: 'app', appId: 'cpl_system', icon: 'device', size: 'CPL', date: '11/01/2006' },
+    { name: 'Taskbar and Start Menu', type: 'app', appId: 'cpl_taskbar', icon: 'control', size: 'CPL', date: '11/01/2006' },
+    { name: 'Volume & Sounds', type: 'app', appId: 'cpl_sounds', icon: 'sound', size: 'CPL', date: '11/01/2006' },
+    { name: 'Date/Time', type: 'app', appId: 'datetime', icon: 'clock', size: 'CPL', date: '11/01/2006' }
+  ]
+};
+
+function saveFileToVFS(folderPath, fileName, content) {
+  if (!VFS[folderPath]) VFS[folderPath] = [];
+  const existing = VFS[folderPath].find(f => f.name.toLowerCase() === fileName.toLowerCase());
+  const sizeStr = Math.max(1, Math.ceil(content.length / 1024)) + ' KB';
+  const today = new Date().toLocaleDateString('en-US');
+  if (existing) {
+    existing.content = content;
+    existing.size = sizeStr;
+    existing.date = today;
+  } else {
+    VFS[folderPath].push({
+      name: fileName,
+      type: 'txt',
+      icon: 'txt',
+      size: sizeStr,
+      date: today,
+      content: content
+    });
+  }
+  refreshOpenExplorers();
+}
+
+/* ============================================================================
+   4. THEME & EMULATOR DISPLAY CONTROLS
+   ============================================================================ */
+function applyTheme(themeName) {
+  const vars = CEThemes[themeName] || CEThemes['Windows Standard'];
+  SystemState.theme = themeName;
+  const root = document.documentElement;
+  Object.entries(vars).forEach(([k, v]) => {
+    root.style.setProperty(k, v);
+  });
+  applyWallpaper(SystemState.wallpaper);
+}
+
+function applyWallpaper(wp) {
+  SystemState.wallpaper = wp;
+  const screen = document.getElementById('ce-screen');
+  if (wp === 'default') {
+    screen.style.backgroundImage = 'none';
+  } else if (wp === 'grid') {
+    screen.style.backgroundImage = 'radial-gradient(rgba(255,255,255,0.22) 1px, transparent 1px)';
+    screen.style.backgroundSize = '16px 16px';
+  } else if (wp === 'wave') {
+    screen.style.backgroundImage = 'linear-gradient(135deg, rgba(255,255,255,0.08) 25%, transparent 25%), linear-gradient(225deg, rgba(255,255,255,0.08) 25%, transparent 25%)';
+    screen.style.backgroundSize = '32px 32px';
+  } else if (wp === 'circuit') {
+    screen.style.backgroundImage = 'repeating-linear-gradient(0deg, rgba(255,255,255,0.06) 0px, rgba(255,255,255,0.06) 1px, transparent 1px, transparent 24px), repeating-linear-gradient(90deg, rgba(255,255,255,0.06) 0px, rgba(255,255,255,0.06) 1px, transparent 1px, transparent 24px)';
+    screen.style.backgroundSize = '24px 24px';
+  }
+}
+
+function setEmuResolution(res) {
+  const screen = document.getElementById('ce-screen');
+  screen.classList.remove('res-800', 'res-1024');
+  if (res === '800') screen.classList.add('res-800');
+  if (res === '1024') screen.classList.add('res-1024');
+
+  document.querySelectorAll('#emu-bar .emu-btn[data-res]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.res === res);
+  });
+}
+
+function triggerSuspend() {
+  closeStartMenu();
+  document.getElementById('suspend-overlay').style.display = 'flex';
+  document.getElementById('emu-led').classList.add('suspended');
+}
+
+function wakeFromSuspend() {
+  const susp = document.getElementById('suspend-overlay');
+  if (susp.style.display === 'flex') {
+    susp.style.display = 'none';
+    document.getElementById('emu-led').classList.remove('suspended');
+    CEAudio.playEvent('Asterisk');
+  }
+}
+
+function resetEmulator() {
+  // Close all windows and reopen Boot & Memory selector
+  Object.keys(WindowManager.windows).forEach(id => WindowManager.close(id, true));
+  document.getElementById('suspend-overlay').style.display = 'none';
+  document.getElementById('emu-led').classList.remove('suspended');
+  const boot = document.getElementById('boot-overlay');
+  document.getElementById('memory-dialog').style.display = 'flex';
+  document.getElementById('boot-splash').style.display = 'none';
+  document.getElementById('boot-progress-bar').style.width = '0%';
+  boot.style.display = 'flex';
+}
+
+/* ============================================================================
+   5. BOOT SEQUENCE & MEMORY SELECTOR
+   ============================================================================ */
+function confirmBootMemory() {
+  const checked = document.querySelector('input[name="boot-ram"]:checked');
+  SystemState.ramMB = checked ? parseInt(checked.value, 10) : 256;
+
+  document.getElementById('memory-dialog').style.display = 'none';
+  const splash = document.getElementById('boot-splash');
+  splash.style.display = 'flex';
+  document.getElementById('boot-ram-label').textContent = `Initializing Kernel (NK.EXE) — ${SystemState.ramMB} MB RAM...`;
+
+  const bar = document.getElementById('boot-progress-bar');
+  let pct = 0;
+  const timer = setInterval(() => {
+    pct += 20;
+    bar.style.width = pct + '%';
+    if (pct >= 100) {
+      clearInterval(timer);
+      setTimeout(() => {
+        document.getElementById('boot-overlay').style.display = 'none';
+        CEAudio.playEvent('Start Up');
+      }, 180);
+    }
+  }, 140);
+}
+
+function cancelBootMemory() {
+  // Authentic CE emulator behavior: defaults to 256MB if canceled
+  confirmBootMemory();
+}
+
+/* ============================================================================
+   6. DESKTOP ICONS (SELECTABLE, DRAGGABLE, DOUBLE-CLICKABLE)
+   ============================================================================ */
+const DesktopIconsData = [
+  { id: 'ico-device', title: 'My Device', icon: 'device', x: 16, y: 16, action: () => openExplorer('\\My Device') },
+  { id: 'ico-recycle', title: 'Recycle Bin', icon: 'recycle', x: 16, y: 96, action: () => openRecycleBin() },
+  { id: 'ico-ai', title: 'CE AI Assistant', icon: 'ai', x: 16, y: 176, action: () => openApp('ai') }
+];
+
+function renderDesktopIcons() {
+  const container = document.getElementById('desktop-icons');
+  container.innerHTML = '';
+  DesktopIconsData.forEach(item => {
+    const el = document.createElement('div');
+    el.className = 'desktop-icon';
+    el.id = item.id;
+    el.style.left = item.x + 'px';
+    el.style.top = item.y + 'px';
+    el.innerHTML = `${getSvgIcon(item.icon, 32)}<div class="icon-label">${item.title}</div>`;
+
+    el.addEventListener('mousedown', (e) => {
+      e.stopPropagation();
+      closeStartMenu();
+      hideContextMenu();
+      document.querySelectorAll('.desktop-icon').forEach(d => d.classList.remove('selected'));
+      el.classList.add('selected');
+
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const origX = item.x;
+      const origY = item.y;
+
+      function onMove(ev) {
+        const dx = ev.clientX - startX;
+        const dy = ev.clientY - startY;
+        const screen = document.getElementById('ce-screen');
+        item.x = Math.max(0, Math.min(screen.clientWidth - 74, origX + dx));
+        item.y = Math.max(0, Math.min(screen.clientHeight - 95, origY + dy));
+        el.style.left = item.x + 'px';
+        el.style.top = item.y + 'px';
+      }
+
+      function onUp() {
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('mouseup', onUp);
+      }
+
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+    });
+
+    el.addEventListener('dblclick', (e) => {
+      e.stopPropagation();
+      item.action();
+    });
+
+    container.appendChild(el);
+  });
+
+  container.addEventListener('mousedown', () => {
+    document.querySelectorAll('.desktop-icon').forEach(d => d.classList.remove('selected'));
+    closeStartMenu();
+    hideContextMenu();
+  });
+}
+
+function showDesktopContextMenu(e) {
+  e.preventDefault();
+  const cm = document.getElementById('context-menu');
+  const screenRect = document.getElementById('ce-screen').getBoundingClientRect();
+  cm.innerHTML = `
+    <div class="menu-drop-item" onclick="hideContextMenu(); renderDesktopIcons();">Refresh Desktop</div>
+    <div class="menu-drop-item" onclick="hideContextMenu(); openExplorer('\\My Device\\My Documents');">Open My Documents</div>
+    <div class="start-sep"></div>
+    <div class="menu-drop-item" onclick="hideContextMenu(); openApp('ai');">Launch CE AI Assistant</div>
+    <div class="menu-drop-item" onclick="hideContextMenu(); openApp('cpl_display');">Properties (Display)</div>
+  `;
+  cm.style.left = Math.min(screenRect.width - 150, e.clientX - screenRect.left) + 'px';
+  cm.style.top = Math.min(screenRect.height - 130, e.clientY - screenRect.top) + 'px';
+  cm.style.display = 'block';
+}
+
+function hideContextMenu() {
+  document.getElementById('context-menu').style.display = 'none';
+}
+
+/* ============================================================================
+   7. WINDOW MANAGER (AUTHENTIC WINDOWS CE 6.0 [OK] AND [X] TITLE BARS)
+   ============================================================================ */
+const WindowManager = {
+  windows: {},
+  zIndexCounter: 100,
+  activeId: null,
+
+  create({ id, title, icon = 'exe', width = 460, height = 320, x = null, y = null, isDialog = false, resizable = true, onOk = null, onClose = null, contentHtml = '' }) {
+    if (this.windows[id]) {
+      this.focus(id);
+      return this.windows[id];
+    }
+
+    const screen = document.getElementById('ce-screen');
+    const sw = screen.clientWidth || 800;
+    const sh = (screen.clientHeight || 600) - 28;
+    const w = Math.min(width, sw - 16);
+    const h = Math.min(height, sh - 16);
+    const offset = (Object.keys(this.windows).length % 6) * 22;
+    const posX = x !== null ? x : Math.max(8, Math.floor((sw - w) / 2) + offset - 30);
+    const posY = y !== null ? y : Math.max(8, Math.floor((sh - h) / 2) + offset - 20);
+
+    const winEl = document.createElement('div');
+    winEl.className = 'ce-window active';
+    winEl.id = 'win-' + id;
+    winEl.style.width = w + 'px';
+    winEl.style.height = h + 'px';
+    winEl.style.left = posX + 'px';
+    winEl.style.top = posY + 'px';
+    winEl.style.zIndex = ++this.zIndexCounter;
+
+    // Crucial Windows CE 6.0 detail: Dialog windows have square [OK] and [X] buttons side-by-side in top-right!
+    const captionButtonsHtml = isDialog
+      ? `<button class="ce-caption-btn ok-btn" title="OK" data-action="ok">OK</button>
+         <button class="ce-caption-btn" title="Close" data-action="close">X</button>`
+      : `<button class="ce-caption-btn" title="Minimize" data-action="min">_</button>
+         <button class="ce-caption-btn" title="Maximize" data-action="max">□</button>
+         <button class="ce-caption-btn" title="Close" data-action="close">X</button>`;
+
+    winEl.innerHTML = `
+      <div class="ce-titlebar">
+        <div class="ce-title-left">
+          ${getSvgIcon(icon, 14)}
+          <span class="ce-title-text">${title}</span>
+        </div>
+        <div class="ce-title-buttons">
+          ${captionButtonsHtml}
+        </div>
+      </div>
+      <div class="ce-window-body">${contentHtml}</div>
+      ${resizable && !isDialog ? '<div class="ce-resize-handle"></div>' : ''}
+    `;
+
+    document.getElementById('windows-layer').appendChild(winEl);
+
+    const winObj = {
+      id,
+      title,
+      icon,
+      el: winEl,
+      minimized: false,
+      maximized: false,
+      onOk,
+      onClose
+    };
+    this.windows[id] = winObj;
+
+    // Focus on mousedown
+    winEl.addEventListener('mousedown', () => this.focus(id));
+
+    // Caption button actions
+    winEl.querySelectorAll('.ce-caption-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const act = btn.dataset.action;
+        if (act === 'ok') {
+          if (winObj.onOk) winObj.onOk();
+          this.close(id);
+        } else if (act === 'close') {
+          this.close(id);
+        } else if (act === 'min') {
+          this.minimize(id);
+        } else if (act === 'max') {
+          this.toggleMaximize(id);
+        }
+      });
+    });
+
+    // Dragging by titlebar
+    const titlebar = winEl.querySelector('.ce-titlebar');
+    titlebar.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.ce-caption-btn') || winObj.maximized) return;
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const origLeft = winEl.offsetLeft;
+      const origTop = winEl.offsetTop;
+
+      function onDrag(ev) {
+        const s = document.getElementById('ce-screen');
+        const nextL = Math.max(-winEl.offsetWidth + 60, Math.min(s.clientWidth - 60, origLeft + (ev.clientX - startX)));
+        const nextT = Math.max(0, Math.min(s.clientHeight - 50, origTop + (ev.clientY - startY)));
+        winEl.style.left = nextL + 'px';
+        winEl.style.top = nextT + 'px';
+      }
+      function stopDrag() {
+        window.removeEventListener('mousemove', onDrag);
+        window.removeEventListener('mouseup', stopDrag);
+      }
+      window.addEventListener('mousemove', onDrag);
+      window.addEventListener('mouseup', stopDrag);
+    });
+
+    // Resizing
+    const resizer = winEl.querySelector('.ce-resize-handle');
+    if (resizer) {
+      resizer.addEventListener('mousedown', (e) => {
+        e.stopPropagation();
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const origW = winEl.offsetWidth;
+        const origH = winEl.offsetHeight;
+
+        function onResize(ev) {
+          winEl.style.width = Math.max(240, origW + (ev.clientX - startX)) + 'px';
+          winEl.style.height = Math.max(150, origH + (ev.clientY - startY)) + 'px';
+        }
+        function stopResize() {
+          window.removeEventListener('mousemove', onResize);
+          window.removeEventListener('mouseup', stopResize);
+        }
+        window.addEventListener('mousemove', onResize);
+        window.addEventListener('mouseup', stopResize);
+      });
+    }
+
+    this.focus(id);
+    this.renderTaskbar();
+    return winObj;
+  },
+
+  focus(id) {
+    Object.values(this.windows).forEach(w => w.el.classList.remove('active'));
+    const target = this.windows[id];
+    if (!target) return;
+    target.minimized = false;
+    target.el.style.display = 'flex';
+    target.el.classList.add('active');
+    target.el.style.zIndex = ++this.zIndexCounter;
+    this.activeId = id;
+    SystemState.allMinimized = false;
+    this.renderTaskbar();
+  },
+
+  minimize(id) {
+    const target = this.windows[id];
+    if (!target) return;
+    target.minimized = true;
+    target.el.style.display = 'none';
+    target.el.classList.remove('active');
+    if (this.activeId === id) this.activeId = null;
+    this.renderTaskbar();
+  },
+
+  toggleMaximize(id) {
+    const target = this.windows[id];
+    if (!target) return;
+    target.maximized = !target.maximized;
+    target.el.classList.toggle('maximized', target.maximized);
+    CEAudio.playEvent('Window Maximize');
+  },
+
+  close(id, silent = false) {
+    const target = this.windows[id];
+    if (!target) return;
+    if (target.onClose) target.onClose();
+    target.el.remove();
+    delete this.windows[id];
+    if (this.activeId === id) this.activeId = null;
+    if (!silent) CEAudio.playEvent('Close Program');
+    this.renderTaskbar();
+  },
+
+  renderTaskbar() {
+    const container = document.getElementById('taskbar-tasks');
+    container.innerHTML = '';
+    Object.values(this.windows).forEach(w => {
+      const btn = document.createElement('button');
+      btn.className = 'win-btn task-item' + (!w.minimized && this.activeId === w.id ? ' active' : '');
+      btn.innerHTML = `${getSvgIcon(w.icon, 13)}<span style="overflow:hidden;text-overflow:ellipsis;">${w.title}</span>`;
+      btn.onclick = () => {
+        if (!w.minimized && this.activeId === w.id) {
+          this.minimize(w.id);
+        } else {
+          this.focus(w.id);
+        }
+      };
+      container.appendChild(btn);
+    });
+  }
+};
+
+function toggleShowDesktop() {
+  const wins = Object.values(WindowManager.windows);
+  if (wins.length === 0) return;
+  if (!SystemState.allMinimized) {
+    wins.forEach(w => WindowManager.minimize(w.id));
+    SystemState.allMinimized = true;
+  } else {
+    wins.forEach(w => WindowManager.focus(w.id));
+    SystemState.allMinimized = false;
+  }
+}
+
+/* ============================================================================
+   8. SYSTEM DIALOGS (MESSAGEBOX, RUN...)
+   ============================================================================ */
+function showCEDialog({ title = 'Windows CE', message = '', icon = 'asterisk', sound = 'Asterisk', onOk = null }) {
+  CEAudio.playEvent(sound);
+  const dialogId = 'dlg-' + Date.now();
+  const iconSvg = icon === 'error'
+    ? `<svg width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="#DC2626" stroke="#000" stroke-width="1.5"/><path d="M11 11 L21 21 M21 11 L11 21" stroke="#FFF" stroke-width="3"/></svg>`
+    : `<svg width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="#2563EB" stroke="#000" stroke-width="1.5"/><text x="16" y="22" text-anchor="middle" font-size="18" font-weight="bold" fill="#FFF">i</text></svg>`;
+
+  WindowManager.create({
+    id: dialogId,
+    title,
+    icon: icon === 'error' ? 'doom' : 'exe',
+    width: 340,
+    height: 155,
+    isDialog: true,
+    onOk,
+    contentHtml: `
+      <div style="padding:12px; display:flex; flex-direction:column; justify-content:space-between; height:100%;">
+        <div style="display:flex; gap:12px; align-items:flex-start;">
+          <div style="flex-shrink:0;">${iconSvg}</div>
+          <div style="line-height:1.38; font-size:11px; user-select:text;">${message}</div>
+        </div>
+        <div style="display:flex; justify-content:center; margin-top:10px;">
+          <button class="win-btn" style="min-width:74px; font-weight:bold;" onclick="WindowManager.close('${dialogId}')">OK</button>
+        </div>
+      </div>
+    `
+  });
+}
+
+function openRunDialog() {
+  const runCmd = () => {
+    const inp = document.getElementById('run-cmd-input');
+    if (!inp) return;
+    const raw = inp.value.trim().toLowerCase();
+    WindowManager.close('run-dlg');
+    executeRunCommand(raw);
+  };
+
+  WindowManager.create({
+    id: 'run-dlg',
+    title: 'Run',
+    icon: 'exe',
+    width: 330,
+    height: 155,
+    isDialog: true,
+    onOk: runCmd,
+    contentHtml: `
+      <div style="padding:12px; display:flex; flex-direction:column; justify-content:space-between; height:100%;">
+        <div style="display:flex; gap:10px; align-items:center;">
+          ${getSvgIcon('exe', 28)}
+          <div>Type the name of a program, folder, or document, and Windows will open it for you.</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; margin-top:6px;">
+          <label>Open:</label>
+          <input id="run-cmd-input" class="win-input" style="flex:1;" value="ai" onkeydown="if(event.key==='Enter') document.querySelector('#win-run-dlg .ok-btn').click()" />
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:6px; margin-top:8px;">
+          <button class="win-btn" style="min-width:68px; font-weight:bold;" onclick="document.querySelector('#win-run-dlg .ok-btn').click()">OK</button>
+          <button class="win-btn" style="min-width:68px;" onclick="WindowManager.close('run-dlg')">Cancel</button>
+        </div>
+      </div>
+    `
+  });
+  setTimeout(() => {
+    const inp = document.getElementById('run-cmd-input');
+    if (inp) { inp.focus(); inp.select(); }
+  }, 50);
+}
+
+function executeRunCommand(cmd) {
+  if (!cmd) return;
+  if (cmd === 'calc' || cmd === 'calc.exe') openApp('calc');
+  else if (cmd === 'pword' || cmd === 'pword.exe' || cmd === 'wordpad') openApp('wordpad');
+  else if (cmd === 'control' || cmd === 'control.exe') openExplorer('\\My Device\\Control Panel');
+  else if (cmd === 'explorer' || cmd === 'explorer.exe') openExplorer('\\My Device');
+  else if (cmd === 'clock' || cmd === 'clock.exe') openApp('clock');
+  else if (cmd === 'ai' || cmd === 'cmd' || cmd === 'assistant') openApp('ai');
+  else if (cmd === 'games') openExplorer('\\My Device\\Storage Card\\Games');
+  else if (cmd === 'gfdoom' || cmd === 'gfdoom_arm') openApp('gfdoom');
+  else if (cmd === 'help') {
+    showCEDialog({
+      title: 'Run Commands Help',
+      message: 'Available commands: <b>ai</b>, <b>cmd</b>, <b>calc</b>, <b>pword</b>, <b>control</b>, <b>explorer</b>, <b>clock</b>, <b>games</b>, <b>gfdoom</b>.'
+    });
+  } else {
+    showCEDialog({
+      title: 'Cannot find file',
+      icon: 'error',
+      sound: 'Critical Stop',
+      message: `Cannot find '${cmd}' (or one of its components). Make sure the path and filename are correct and that all required libraries are available.`
+    });
+  }
+}
+
+/* ============================================================================
+   9. START MENU & VIRTUAL ON-SCREEN KEYBOARD (INPUT PANEL)
+   ============================================================================ */
+function buildStartMenu() {
+  const container = document.getElementById('start-menu-items');
+  container.innerHTML = `
+    <div class="start-item">
+      <div class="start-item-left">${getSvgIcon('folder', 18)}<span>Programs</span></div>
+      <span>▶</span>
+      <div class="start-submenu">
+        <div class="start-item" onclick="closeStartMenu(); openExplorer('\\My Device')">
+          <div class="start-item-left">${getSvgIcon('folder', 16)}<span>Windows Explorer</span></div>
+        </div>
+        <div class="start-item" onclick="closeStartMenu(); openApp('wordpad')">
+          <div class="start-item-left">${getSvgIcon('wordpad', 16)}<span>Microsoft WordPad</span></div>
+        </div>
+        <div class="start-item" onclick="closeStartMenu(); openApp('calc')">
+          <div class="start-item-left">${getSvgIcon('calc', 16)}<span>Calculator</span></div>
+        </div>
+        <div class="start-item" onclick="closeStartMenu(); openApp('displaytester')">
+          <div class="start-item-left">${getSvgIcon('display', 16)}<span>Display Tester</span></div>
+        </div>
+        <div class="start-item" onclick="closeStartMenu(); openApp('clock')">
+          <div class="start-item-left">${getSvgIcon('clock', 16)}<span>Clock</span></div>
+        </div>
+        <div class="start-item" onclick="closeStartMenu(); openApp('ai')">
+          <div class="start-item-left">${getSvgIcon('ai', 16)}<span>CE AI Assistant</span></div>
+        </div>
+        <div class="start-sep"></div>
+        <div class="start-item" onclick="closeStartMenu(); openExplorer('\\My Device\\Storage Card\\Games')">
+          <div class="start-item-left">${getSvgIcon('game', 16)}<span>Games (Storage Card)</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="start-item">
+      <div class="start-item-left">${getSvgIcon('folder', 18)}<span>Favorites</span></div>
+      <span>▶</span>
+      <div class="start-submenu">
+        <div class="start-item" onclick="closeStartMenu(); openExplorer('\\My Device\\Storage Card')">
+          <div class="start-item-left">${getSvgIcon('sdcard', 16)}<span>Storage Card</span></div>
+        </div>
+        <div class="start-item" onclick="closeStartMenu(); openApp('ai')">
+          <div class="start-item-left">${getSvgIcon('ai', 16)}<span>CE AI Assistant</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="start-item">
+      <div class="start-item-left">${getSvgIcon('txt', 18)}<span>Documents</span></div>
+      <span>▶</span>
+      <div class="start-submenu">
+        <div class="start-item" onclick="closeStartMenu(); openExplorer('\\My Device\\My Documents')">
+          <div class="start-item-left">${getSvgIcon('folder', 16)}<span>My Documents</span></div>
+        </div>
+        <div class="start-item" onclick="closeStartMenu(); openTxtFile('\\My Device\\My Documents', 'Yamazaki_Notes.txt')">
+          <div class="start-item-left">${getSvgIcon('txt', 16)}<span>Yamazaki_Notes.txt</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="start-item">
+      <div class="start-item-left">${getSvgIcon('control', 18)}<span>Settings</span></div>
+      <span>▶</span>
+      <div class="start-submenu">
+        <div class="start-item" onclick="closeStartMenu(); openExplorer('\\My Device\\Control Panel')">
+          <div class="start-item-left">${getSvgIcon('control', 16)}<span>Control Panel</span></div>
+        </div>
+        <div class="start-item" onclick="closeStartMenu(); openApp('cpl_network')">
+          <div class="start-item-left">${getSvgIcon('network', 16)}<span>Network and Dial-up</span></div>
+        </div>
+        <div class="start-item" onclick="closeStartMenu(); openApp('cpl_taskbar')">
+          <div class="start-item-left">${getSvgIcon('control', 16)}<span>Taskbar and Start Menu</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="start-item" onclick="closeStartMenu(); openRunDialog()">
+      <div class="start-item-left">${getSvgIcon('exe', 18)}<span>Run...</span></div>
+    </div>
+
+    <div class="start-sep"></div>
+
+    <div class="start-item" onclick="triggerSuspend()">
+      <div class="start-item-left">${getSvgIcon('device', 18)}<span>Suspend</span></div>
+    </div>
+  `;
+}
+
+function toggleStartMenu(e) {
+  e.stopPropagation();
+  const sm = document.getElementById('start-menu');
+  sm.classList.toggle('open');
+  CEAudio.playEvent('Click');
+}
+
+function closeStartMenu() {
+  document.getElementById('start-menu').classList.remove('open');
+}
+
+/* Virtual QWERTY Input Panel */
+function initInputPanel() {
+  const rows = [
+    ['1','2','3','4','5','6','7','8','9','0','-','=','Bksp'],
+    ['Tab','q','w','e','r','t','y','u','i','o','p','[',']'],
+    ['Caps','a','s','d','f','g','h','j','k','l',';',"'",'Enter'],
+    ['Shift','z','x','c','v','b','n','m',',','.','/','Shift'],
+    ['Space']
+  ];
+  const container = document.getElementById('sip-keys-container');
+
+  function renderKeys() {
+    container.innerHTML = '';
+    const upper = SystemState.shiftActive !== SystemState.capsActive;
+    rows.forEach(r => {
+      const rowDiv = document.createElement('div');
+      rowDiv.className = 'sip-row';
+      r.forEach(k => {
+        const btn = document.createElement('button');
+        btn.className = 'sip-key';
+        let label = k;
+        if (k.length === 1 && /[a-z]/.test(k)) {
+          label = upper ? k.toUpperCase() : k.toLowerCase();
+        }
+        if (k === 'Space') { btn.style.flex = '6'; label = 'Space'; }
+        if (k === 'Bksp' || k === 'Enter' || k === 'Shift' || k === 'Caps') btn.style.flex = '1.6';
+        if ((k === 'Shift' && SystemState.shiftActive) || (k === 'Caps' && SystemState.capsActive)) {
+          btn.classList.add('active');
+        }
+        btn.textContent = label;
+        btn.onmousedown = (e) => {
+          e.preventDefault();
+          handleSipKeyPress(k, label);
+          renderKeys();
+        };
+        rowDiv.appendChild(btn);
+      });
+      container.appendChild(rowDiv);
+    });
+  }
+
+  renderKeys();
+
+  // Track last focused editable target
+  document.addEventListener('focusin', (e) => {
+    if (e.target.matches('input, textarea, [contenteditable="true"]')) {
+      SystemState.lastFocusedInput = e.target;
+    }
+  });
+
+  // Make SIP draggable
+  const handle = document.getElementById('sip-drag-handle');
+  const panel = document.getElementById('input-panel');
+  handle.addEventListener('mousedown', (e) => {
+    if (e.target.tagName === 'BUTTON') return;
+    const sx = e.clientX, sy = e.clientY;
+    const ol = panel.offsetLeft, ot = panel.offsetTop;
+    function move(ev) {
+      panel.style.right = 'auto';
+      panel.style.bottom = 'auto';
+      panel.style.left = Math.max(0, ol + ev.clientX - sx) + 'px';
+      panel.style.top = Math.max(0, ot + ev.clientY - sy) + 'px';
+    }
+    function up() {
+      window.removeEventListener('mousemove', move);
+      window.removeEventListener('mouseup', up);
+    }
+    window.addEventListener('mousemove', move);
+    window.addEventListener('mouseup', up);
+  });
+}
+
+function handleSipKeyPress(rawKey, label) {
+  CEAudio.playEvent('Click');
+  if (rawKey === 'Shift') {
+    SystemState.shiftActive = !SystemState.shiftActive;
+    return;
+  }
+  if (rawKey === 'Caps') {
+    SystemState.capsActive = !SystemState.capsActive;
+    return;
+  }
+
+  const target = SystemState.lastFocusedInput || document.querySelector('.ce-window.active input, .ce-window.active textarea, .ce-window.active [contenteditable="true"]');
+  if (!target) return;
+  target.focus();
+
+  if (target.isContentEditable) {
+    if (rawKey === 'Bksp') document.execCommand('delete');
+    else if (rawKey === 'Enter') document.execCommand('insertParagraph');
+    else if (rawKey === 'Space') document.execCommand('insertText', false, ' ');
+    else if (rawKey === 'Tab') document.execCommand('insertText', false, '    ');
+    else document.execCommand('insertText', false, label);
+  } else {
+    const start = target.selectionStart || 0;
+    const end = target.selectionEnd || 0;
+    const val = target.value;
+    if (rawKey === 'Bksp') {
+      if (start > 0) {
+        target.value = val.slice(0, start - 1) + val.slice(end);
+        target.selectionStart = target.selectionEnd = start - 1;
+      }
+    } else if (rawKey === 'Enter') {
+      if (target.tagName === 'TEXTAREA') {
+        target.value = val.slice(0, start) + '\n' + val.slice(end);
+        target.selectionStart = target.selectionEnd = start + 1;
+      } else {
+        target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      }
+    } else {
+      const ch = rawKey === 'Space' ? ' ' : (rawKey === 'Tab' ? '  ' : label);
+      target.value = val.slice(0, start) + ch + val.slice(end);
+      target.selectionStart = target.selectionEnd = start + ch.length;
+    }
+    target.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  if (SystemState.shiftActive) SystemState.shiftActive = false;
+}
+
+function toggleInputPanel(forceState) {
+  const panel = document.getElementById('input-panel');
+  const btn = document.getElementById('tray-sip-btn');
+  const next = typeof forceState === 'boolean' ? forceState : !panel.classList.contains('open');
+  panel.classList.toggle('open', next);
+  btn.classList.toggle('active', next);
+}
+
+/* ============================================================================
+   10. WINDOWS EXPLORER (VIRTUAL FILE SYSTEM BROWSER)
+   ============================================================================ */
+const ExplorerInstances = {};
+
+function openExplorer(initialPath = '\\My Device') {
+  const winId = 'explorer-' + Date.now();
+  ExplorerInstances[winId] = {
+    currentPath: initialPath,
+    history: [initialPath],
+    historyIdx: 0,
+    viewMode: 'icons', // 'icons' | 'details'
+    selectedName: null
+  };
+
+  WindowManager.create({
+    id: winId,
+    title: initialPath.split('\\').pop() || 'My Device',
+    icon: initialPath.includes('Control Panel') ? 'control' : 'folder',
+    width: 520,
+    height: 360,
+    onClose: () => { delete ExplorerInstances[winId]; },
+    contentHtml: `
+      <div class="menubar">
+        <div class="menu-item" onclick="toggleWinMenu(this)">File
+          <div class="menu-dropdown">
+            <div class="menu-drop-item" onclick="explorerNewFile('${winId}')">New Text Document</div>
+            <div class="menu-drop-item" onclick="explorerDeleteSelected('${winId}')">Delete Selected</div>
+            <div class="start-sep"></div>
+            <div class="menu-drop-item" onclick="WindowManager.close('${winId}')">Close</div>
+          </div>
+        </div>
+        <div class="menu-item" onclick="toggleWinMenu(this)">Edit
+          <div class="menu-dropdown">
+            <div class="menu-drop-item" onclick="explorerSelectAll('${winId}')">Select All</div>
+          </div>
+        </div>
+        <div class="menu-item" onclick="toggleWinMenu(this)">View
+          <div class="menu-dropdown">
+            <div class="menu-drop-item" onclick="setExplorerView('${winId}', 'icons')">Large Icons</div>
+            <div class="menu-drop-item" onclick="setExplorerView('${winId}', 'details')">Details</div>
+            <div class="start-sep"></div>
+            <div class="menu-drop-item" onclick="renderExplorer('${winId}')">Refresh</div>
+          </div>
+        </div>
+        <div class="menu-item" onclick="toggleWinMenu(this)">Go
+          <div class="menu-dropdown">
+            <div class="menu-drop-item" onclick="navigateExplorer('${winId}', '\\My Device')">My Device</div>
+            <div class="menu-drop-item" onclick="navigateExplorer('${winId}', '\\My Device\\My Documents')">My Documents</div>
+            <div class="menu-drop-item" onclick="navigateExplorer('${winId}', '\\My Device\\Storage Card')">Storage Card</div>
+            <div class="menu-drop-item" onclick="navigateExplorer('${winId}', '\\My Device\\Control Panel')">Control Panel</div>
+          </div>
+        </div>
+      </div>
+      <div class="toolbar-row">
+        <button class="win-btn" onclick="explorerBack('${winId}')">◀ Back</button>
+        <button class="win-btn" onclick="explorerUp('${winId}')">▲ Up</button>
+        <span style="margin-left:4px;">Address:</span>
+        <input id="${winId}-addr" class="win-input" style="flex:1;" value="${initialPath}" onkeydown="if(event.key==='Enter') navigateExplorer('${winId}', this.value)" />
+        <button class="win-btn" onclick="navigateExplorer('${winId}', document.getElementById('${winId}-addr').value)">Go</button>
+      </div>
+      <div id="${winId}-content" style="flex:1; display:flex; flex-direction:column; overflow:hidden;"></div>
+      <div class="statusbar">
+        <span id="${winId}-status">0 object(s)</span>
+        <span>Windows CE 6.0 File System</span>
+      </div>
+    `
+  });
+
+  renderExplorer(winId);
+}
+
+function toggleWinMenu(el) {
+  const wasOpen = el.classList.contains('open');
+  document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('open'));
+  if (!wasOpen) el.classList.add('open');
+}
+
+function navigateExplorer(winId, targetPath, pushHistory = true) {
+  const st = ExplorerInstances[winId];
+  if (!st) return;
+  let clean = targetPath.trim();
+  if (!clean.startsWith('\\')) clean = '\\My Device\\' + clean;
+  if (!VFS[clean]) {
+    showCEDialog({
+      title: 'Windows Explorer',
+      icon: 'error',
+      sound: 'Critical Stop',
+      message: `Cannot find '${clean}'. Check the spelling and try again.`
+    });
+    return;
+  }
+  st.currentPath = clean;
+  st.selectedName = null;
+  if (pushHistory) {
+    st.history = st.history.slice(0, st.historyIdx + 1);
+    st.history.push(clean);
+    st.historyIdx = st.history.length - 1;
+  }
+  const winObj = WindowManager.windows[winId];
+  if (winObj) {
+    const folderTitle = clean.split('\\').pop() || 'My Device';
+    winObj.title = folderTitle;
+    winObj.el.querySelector('.ce-title-text').textContent = folderTitle;
+    WindowManager.renderTaskbar();
+  }
+  renderExplorer(winId);
+}
+
+function explorerBack(winId) {
+  const st = ExplorerInstances[winId];
+  if (!st || st.historyIdx <= 0) return;
+  st.historyIdx--;
+  navigateExplorer(winId, st.history[st.historyIdx], false);
+}
+
+function explorerUp(winId) {
+  const st = ExplorerInstances[winId];
+  if (!st || st.currentPath === '\\My Device') return;
+  const parts = st.currentPath.split('\\');
+  parts.pop();
+  const parent = parts.join('\\') || '\\My Device';
+  navigateExplorer(winId, parent, true);
+}
+
+function setExplorerView(winId, mode) {
+  if (!ExplorerInstances[winId]) return;
+  ExplorerInstances[winId].viewMode = mode;
+  renderExplorer(winId);
+}
+
+function explorerNewFile(winId) {
+  const st = ExplorerInstances[winId];
+  if (!st) return;
+  const name = 'Note_' + Math.floor(100 + Math.random() * 900) + '.txt';
+  saveFileToVFS(st.currentPath, name, 'New text document created in Windows Embedded CE 6.0.');
+}
+
+function explorerDeleteSelected(winId) {
+  const st = ExplorerInstances[winId];
+  if (!st || !st.selectedName) return;
+  const list = VFS[st.currentPath] || [];
+  const idx = list.findIndex(x => x.name === st.selectedName);
+  if (idx !== -1) {
+    if (list[idx].type === 'folder' || list[idx].type === 'cpl-folder') {
+      showCEDialog({ title: 'Access Denied', icon: 'error', sound: 'Critical Stop', message: 'Cannot delete system folder.' });
+      return;
+    }
+    list.splice(idx, 1);
+    st.selectedName = null;
+    renderExplorer(winId);
+  }
+}
+
+function explorerSelectAll(winId) {
+  const st = ExplorerInstances[winId];
+  if (!st) return;
+  const list = VFS[st.currentPath] || [];
+  if (list.length > 0) st.selectedName = list[0].name;
+  renderExplorer(winId);
+}
+
+function handleExplorerItemOpen(winId, item) {
+  const st = ExplorerInstances[winId];
+  if (item.type === 'folder' || item.type === 'cpl-folder') {
+    navigateExplorer(winId, st.currentPath + '\\' + item.name);
+  } else if (item.type === 'app') {
+    openApp(item.appId);
+  } else if (item.type === 'txt') {
+    openTxtFile(st.currentPath, item.name);
+  }
+}
+
+function renderExplorer(winId) {
+  const st = ExplorerInstances[winId];
+  if (!st) return;
+  const addrInput = document.getElementById(`${winId}-addr`);
+  if (addrInput) addrInput.value = st.currentPath;
+
+  const items = VFS[st.currentPath] || [];
+  const content = document.getElementById(`${winId}-content`);
+  const status = document.getElementById(`${winId}-status`);
+  if (status) status.textContent = `${items.length} object(s)`;
+
+  if (st.viewMode === 'icons') {
+    const grid = document.createElement('div');
+    grid.className = 'explorer-grid';
+    items.forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'explorer-item' + (st.selectedName === item.name ? ' selected' : '');
+      div.innerHTML = `${getSvgIcon(item.icon, 32)}<span>${item.name}</span>`;
+      div.onclick = (e) => {
+        e.stopPropagation();
+        st.selectedName = item.name;
+        renderExplorer(winId);
+      };
+      div.ondblclick = () => handleExplorerItemOpen(winId, item);
+      grid.appendChild(div);
+    });
+    content.innerHTML = '';
+    content.appendChild(grid);
+  } else {
+    const wrap = document.createElement('div');
+    wrap.className = 'explorer-list';
+    const table = document.createElement('table');
+    table.innerHTML = `<thead><tr><th>Name</th><th>Size</th><th>Type</th><th>Modified</th></tr></thead><tbody></tbody>`;
+    const tbody = table.querySelector('tbody');
+    items.forEach(item => {
+      const tr = document.createElement('tr');
+      if (st.selectedName === item.name) tr.className = 'selected';
+      tr.innerHTML = `
+        <td style="display:flex;align-items:center;gap:6px;">${getSvgIcon(item.icon, 16)}<span>${item.name}</span></td>
+        <td>${item.size || ''}</td>
+        <td>${item.type === 'folder' ? 'File Folder' : item.type === 'app' ? 'Application' : 'Text Document'}</td>
+        <td>${item.date || '11/01/2006'}</td>
+      `;
+      tr.onclick = () => { st.selectedName = item.name; renderExplorer(winId); };
+      tr.ondblclick = () => handleExplorerItemOpen(winId, item);
+      tbody.appendChild(tr);
+    });
+    wrap.appendChild(table);
+    content.innerHTML = '';
+    content.appendChild(wrap);
+  }
+}
+
+function refreshOpenExplorers() {
+  Object.keys(ExplorerInstances).forEach(winId => renderExplorer(winId));
+}
+
+function openRecycleBin() {
+  WindowManager.create({
+    id: 'recycle-bin',
+    title: 'Recycle Bin',
+    icon: 'recycle',
+    width: 380,
+    height: 240,
+    contentHtml: `
+      <div class="explorer-grid" style="align-items:center; justify-content:center; color:#808080;">
+        Recycle Bin is empty.
+      </div>
+      <div class="statusbar"><span>0 object(s)</span><span>0 bytes</span></div>
+    `
+  });
+}
+
+function openTxtFile(folderPath, fileName) {
+  const list = VFS[folderPath] || [];
+  const file = list.find(f => f.name === fileName);
+  openApp('wordpad', { folderPath, fileName, content: file ? file.content : '' });
+}
+
+/* ============================================================================
+   11. BUILT-IN APPLICATIONS & CONTROL PANEL APPLETS
+   ============================================================================ */
+function openApp(appId, params = {}) {
+  switch (appId) {
+    case 'explorer': openExplorer('\\My Device'); break;
+    case 'cpl_system': openSystemProperties(); break;
+    case 'cpl_display': openDisplayProperties(); break;
+    case 'cpl_stylus': openStylusProperties(); break;
+    case 'cpl_sounds': openSoundsProperties(); break;
+    case 'cpl_taskbar': openTaskbarProperties(); break;
+    case 'cpl_network': openNetworkProperties(); break;
+    case 'datetime': openDateTimeProperties(); break;
+    case 'wordpad': openWordPad(params); break;
+    case 'calc': openCalculator(); break;
+    case 'clock': openBigClock(); break;
+    case 'displaytester': openDisplayTester(); break;
+    case 'minesweeper': openMinesweeper(); break;
+    case 'simon': openSmartSimon(); break;
+    case 'aquaball': openAquaball(); break;
+    case 'gfdoom':
+      showCEDialog({
+        title: 'gfDoom_arm',
+        icon: 'error',
+        sound: 'Critical Stop',
+        message: "Cannot find 'gfDoom' (or one of its components). Make sure the path and filename are correct and that all required libraries (aygshell.dll / gx.dll) are available."
+      });
+      break;
+    case 'ai': openAIAssistant(); break;
+  }
+}
+
+/* --- 11A. Control Panel: System Properties --- */
+function openSystemProperties() {
+  const totalKB = SystemState.ramMB * 1024 - 16384; // OS reserved ~16MB
+  const storageKB = Math.round(totalKB * SystemState.storageRatio);
+  const programKB = totalKB - storageKB;
+
+  WindowManager.create({
+    id: 'cpl-system',
+    title: 'System Properties',
+    icon: 'device',
+    width: 390,
+    height: 310,
+    isDialog: true,
+    onOk: () => {
+      const nameInp = document.getElementById('sys-dev-name');
+      const descInp = document.getElementById('sys-dev-desc');
+      if (nameInp) SystemState.deviceName = nameInp.value;
+      if (descInp) SystemState.deviceDesc = descInp.value;
+    },
+    contentHtml: `
+      <div class="ce-tabs">
+        <div class="ce-tab active" onclick="switchTab(this, 'sys-tab-gen')">General</div>
+        <div class="ce-tab" onclick="switchTab(this, 'sys-tab-mem')">Memory</div>
+        <div class="ce-tab" onclick="switchTab(this, 'sys-tab-name')">Device Name</div>
+      </div>
+      <div class="ce-tab-panel" id="sys-tab-gen">
+        <div style="display:flex; gap:12px; align-items:center; margin-bottom:10px;">
+          ${getSvgIcon('device', 40)}
+          <div>
+            <div style="font-weight:bold;">System:</div>
+            <div>Microsoft Windows CE</div>
+            <div>Version 6.00 (Build 1937)</div>
+            <div style="color:#0A246A; font-weight:bold;">Codename: Yamazaki</div>
+          </div>
+        </div>
+        <div class="ce-groupbox">
+          <span class="ce-groupbox-title">Computer</span>
+          <div>Processor: <b>Microsoft, ARM920</b> (ARMv4I)</div>
+          <div>Memory: <b id="sys-gen-ram">${totalKB} KB RAM</b> (${SystemState.ramMB} MB Allocated)</div>
+          <div>Kernel Architecture: 32,000 Processes / 2GB Virtual Space</div>
+        </div>
+        <div style="font-size:10px; color:var(--ui-disabled);">© 1996-2006 Microsoft Corporation. All rights reserved.</div>
+      </div>
+      <div class="ce-tab-panel" id="sys-tab-mem" style="display:none;">
+        <div style="margin-bottom:8px;">Move the slider to adjust how memory is allocated between storage and running programs.</div>
+        <div class="ce-groupbox">
+          <span class="ce-groupbox-title">Memory Allocation (${totalKB} KB Total)</span>
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+            <div><b>Storage memory</b><br>Allocated: <span id="mem-stor-alloc">${storageKB}</span> KB<br>In use: 4120 KB</div>
+            <div style="text-align:right;"><b>Program memory</b><br>Allocated: <span id="mem-prog-alloc">${programKB}</span> KB<br>In use: 14820 KB</div>
+          </div>
+          <input type="range" min="15" max="85" value="${Math.round(SystemState.storageRatio * 100)}" style="width:100%;" oninput="updateMemorySlider(this.value, ${totalKB})" />
+          <div style="display:flex; justify-content:space-between; font-size:10px; margin-top:2px;">
+            <span>◀ More Program</span>
+            <span>More Storage ▶</span>
+          </div>
+        </div>
+      </div>
+      <div class="ce-tab-panel" id="sys-tab-name" style="display:none;">
+        <div style="margin-bottom:8px;">Windows CE uses this information to identify your device on a network.</div>
+        <div style="margin-bottom:8px;">
+          <label>Device name:</label><br>
+          <input id="sys-dev-name" class="win-input" style="width:100%; margin-top:3px;" value="${SystemState.deviceName}" />
+        </div>
+        <div>
+          <label>Device description:</label><br>
+          <input id="sys-dev-desc" class="win-input" style="width:100%; margin-top:3px;" value="${SystemState.deviceDesc}" />
+        </div>
+      </div>
+    `
+  });
+}
+
+function updateMemorySlider(val, totalKB) {
+  SystemState.storageRatio = parseInt(val, 10) / 100;
+  const stor = Math.round(totalKB * SystemState.storageRatio);
+  const prog = totalKB - stor;
+  const sEl = document.getElementById('mem-stor-alloc');
+  const pEl = document.getElementById('mem-prog-alloc');
+  if (sEl) sEl.textContent = stor;
+  if (pEl) pEl.textContent = prog;
+}
+
+/* --- 11B. Control Panel: Display Properties --- */
+function openDisplayProperties() {
+  const themeOptions = Object.keys(CEThemes)
+    .map(t => `<option value="${t}" ${SystemState.theme === t ? 'selected' : ''}>${t}</option>`)
+    .join('');
+
+  WindowManager.create({
+    id: 'cpl-display',
+    title: 'Display Properties',
+    icon: 'display',
+    width: 380,
+    height: 315,
+    isDialog: true,
+    onOk: () => {
+      const sel = document.getElementById('disp-theme-sel');
+      if (sel) applyTheme(sel.value);
+    },
+    contentHtml: `
+      <div class="ce-tabs">
+        <div class="ce-tab active" onclick="switchTab(this, 'disp-tab-bg')">Background</div>
+        <div class="ce-tab" onclick="switchTab(this, 'disp-tab-app')">Appearance</div>
+        <div class="ce-tab" onclick="switchTab(this, 'disp-tab-bl')">Backlight</div>
+      </div>
+      <div class="ce-tab-panel" id="disp-tab-bg">
+        <div style="margin-bottom:6px;">Select desktop pattern / wallpaper:</div>
+        <select class="win-select" style="width:100%; margin-bottom:10px;" onchange="applyWallpaper(this.value)">
+          <option value="default" ${SystemState.wallpaper==='default'?'selected':''}>Windows CE 6.0 Classic Solid</option>
+          <option value="grid" ${SystemState.wallpaper==='grid'?'selected':''}>Pocket Matrix Dots</option>
+          <option value="wave" ${SystemState.wallpaper==='wave'?'selected':''}>Yamazaki Geometric Tile</option>
+          <option value="circuit" ${SystemState.wallpaper==='circuit'?'selected':''}>Embedded Blueprint Grid</option>
+        </select>
+        <div class="ce-groupbox">
+          <span class="ce-groupbox-title">Preview</span>
+          <div style="height:95px; background:var(--desktop-bg); border:1px inset #000; display:flex; align-items:center; justify-content:center; color:#FFF; font-weight:bold;">
+            Windows Embedded CE 6.0
+          </div>
+        </div>
+      </div>
+      <div class="ce-tab-panel" id="disp-tab-app" style="display:none;">
+        <div style="margin-bottom:8px;">Color Scheme (Live System Theme):</div>
+        <select id="disp-theme-sel" class="win-select" style="width:100%; margin-bottom:10px;" onchange="applyTheme(this.value)">
+          ${themeOptions}
+        </select>
+        <div class="win-outset" style="padding:8px;">
+          <div style="background:linear-gradient(to right, var(--title-active-1), var(--title-active-2)); color:var(--title-active-text); padding:2px 6px; font-weight:bold; margin-bottom:6px;">
+            Active Window Preview
+          </div>
+          <div style="background:var(--window-bg); color:var(--window-text); padding:6px; border:1px solid var(--ui-shadow);">
+            Window Text &amp; <span style="background:var(--selection-bg); color:var(--selection-text); padding:0 3px;">Selected Item</span>
+          </div>
+        </div>
+      </div>
+      <div class="ce-tab-panel" id="disp-tab-bl" style="display:none;">
+        <div class="ce-groupbox">
+          <span class="ce-groupbox-title">Brightness Level</span>
+          <div style="margin-bottom:8px;">Battery power: <b id="bl-bat-val">${SystemState.backlightBattery}%</b>
+            <input type="range" min="20" max="100" value="${SystemState.backlightBattery}" style="width:100%;" oninput="SystemState.backlightBattery=this.value; document.getElementById('bl-bat-val').textContent=this.value+'%'" />
+          </div>
+          <div>External AC power: <b id="bl-ac-val">${SystemState.backlightAC}%</b>
+            <input type="range" min="20" max="100" value="${SystemState.backlightAC}" style="width:100%;" oninput="SystemState.backlightAC=this.value; document.getElementById('bl-ac-val').textContent=this.value+'%'" />
+          </div>
+        </div>
+      </div>
+    `
+  });
+}
+
+/* --- 11C. Control Panel: Stylus Calibration --- */
+let calStep = 0;
+const calPoints = [
+  { name: 'Center', x: '50%', y: '50%' },
+  { name: 'Upper Left', x: '12%', y: '14%' },
+  { name: 'Lower Left', x: '12%', y: '86%' },
+  { name: 'Lower Right', x: '88%', y: '86%' },
+  { name: 'Upper Right', x: '88%', y: '14%' }
+];
+
+function openStylusProperties() {
+  WindowManager.create({
+    id: 'cpl-stylus',
+    title: 'Stylus Properties',
+    icon: 'stylus',
+    width: 360,
+    height: 260,
+    isDialog: true,
+    contentHtml: `
+      <div class="ce-tabs">
+        <div class="ce-tab active" onclick="switchTab(this, 'sty-tab-dbl')">Double-Tap</div>
+        <div class="ce-tab" onclick="switchTab(this, 'sty-tab-cal')">Calibration</div>
+      </div>
+      <div class="ce-tab-panel" id="sty-tab-dbl">
+        <div style="margin-bottom:8px;">Double-tap this grid to set the double-tap sensitivity for both speed and physical distance.</div>
+        <div class="win-inset" style="height:85px; display:flex; align-items:center; justify-content:center; cursor:pointer;" ondblclick="CEAudio.playEvent('Asterisk'); this.style.background='#DBEAFE';">
+          ${getSvgIcon('stylus', 36)}
+        </div>
+      </div>
+      <div class="ce-tab-panel" id="sty-tab-cal" style="display:none;">
+        <div style="margin-bottom:12px; line-height:1.4;">
+          If your Windows CE device is not responding properly to your taps, you may need to recalibrate your screen.
+        </div>
+        <button class="win-btn" style="padding:6px 16px; font-weight:bold;" onclick="startStylusCalibration()">Recalibrate</button>
+      </div>
+    `
+  });
+}
+
+function startStylusCalibration() {
+  calStep = 0;
+  const ov = document.getElementById('calibration-overlay');
+  ov.style.display = 'flex';
+  updateCalibrationTarget();
+}
+
+function updateCalibrationTarget() {
+  const pt = calPoints[calStep];
+  const target = document.getElementById('cal-target');
+  const info = document.getElementById('cal-step-info');
+  target.style.left = pt.x;
+  target.style.top = pt.y;
+  info.textContent = `Target ${calStep + 1} of 5 (${pt.name})`;
+}
+
+function handleCalibrationClick(e) {
+  e.stopPropagation();
+  CEAudio.playEvent('Click');
+  calStep++;
+  if (calStep >= calPoints.length) {
+    document.getElementById('calibration-overlay').style.display = 'none';
+    showCEDialog({
+      title: 'Stylus Calibration',
+      message: 'New calibration settings have been measured and saved to the registry.'
+    });
+  } else {
+    updateCalibrationTarget();
+  }
+}
+
+document.addEventListener('keydown', (e) => {
+  wakeFromSuspend();
+  if (e.key === 'Escape') {
+    const cal = document.getElementById('calibration-overlay');
+    if (cal.style.display === 'flex') {
+      cal.style.display = 'none';
+      CEAudio.playEvent('Close Program');
+    }
+  }
+});
+
+/* --- 11D. Control Panel: Volume & Sounds --- */
+function openSoundsProperties() {
+  const events = ['Asterisk', 'Close Program', 'Critical Stop', 'Start Up', 'Question', 'Window Maximize'];
+  const optionsHtml = events.map(ev => `<option value="${ev}">${ev}</option>`).join('');
+
+  WindowManager.create({
+    id: 'cpl-sounds',
+    title: 'Volume & Sounds Properties',
+    icon: 'sound',
+    width: 360,
+    height: 270,
+    isDialog: true,
+    contentHtml: `
+      <div class="ce-tabs">
+        <div class="ce-tab active" onclick="switchTab(this, 'snd-tab-vol')">Volume</div>
+        <div class="ce-tab" onclick="switchTab(this, 'snd-tab-evt')">Sounds</div>
+      </div>
+      <div class="ce-tab-panel" id="snd-tab-vol">
+        <div class="ce-groupbox">
+          <span class="ce-groupbox-title">Sound Volume</span>
+          <label style="display:flex; align-items:center; gap:6px; margin-bottom:8px; cursor:pointer;">
+            <input type="checkbox" ${!CEAudio.isMuted() ? 'checked' : ''} onchange="CEAudio.setMuted(!this.checked)" />
+            Enable system sounds and notifications
+          </label>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span>Soft</span>
+            <input type="range" min="1" max="10" value="8" style="flex:1;" onchange="CEAudio.playEvent('Asterisk')" />
+            <span>Loud</span>
+          </div>
+        </div>
+      </div>
+      <div class="ce-tab-panel" id="snd-tab-evt" style="display:none;">
+        <div style="margin-bottom:6px;">Event name:</div>
+        <select id="snd-event-select" class="win-select" size="5" style="width:100%; margin-bottom:8px;">
+          ${optionsHtml}
+        </select>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button class="win-btn" onclick="CEAudio.playEvent(document.getElementById('snd-event-select').value || 'Start Up')">▶ Play</button>
+          <span style="font-size:10px; color:var(--ui-disabled);">Web Audio API PCM Synthesizer</span>
+        </div>
+      </div>
+    `
+  });
+}
+
+/* --- 11E. Control Panel: Taskbar & Network & Date/Time --- */
+function openTaskbarProperties() {
+  WindowManager.create({
+    id: 'cpl-taskbar',
+    title: 'Taskbar and Start Menu',
+    icon: 'control',
+    width: 340,
+    height: 230,
+    isDialog: true,
+    contentHtml: `
+      <div style="padding:12px;">
+        <div class="ce-groupbox">
+          <span class="ce-groupbox-title">Taskbar Options</span>
+          <label style="display:flex; align-items:center; gap:6px; margin-bottom:8px; cursor:pointer;">
+            <input type="checkbox" ${SystemState.taskbarAlwaysOnTop ? 'checked' : ''} onchange="SystemState.taskbarAlwaysOnTop=this.checked; document.getElementById('ce-taskbar').style.zIndex=this.checked?9000:50;" />
+            Always on top
+          </label>
+          <label style="display:flex; align-items:center; gap:6px; margin-bottom:8px; cursor:pointer;">
+            <input type="checkbox" ${SystemState.taskbarAutoHide ? 'checked' : ''} onchange="SystemState.taskbarAutoHide=this.checked; document.getElementById('ce-taskbar').classList.toggle('auto-hide', this.checked);" />
+            Auto hide
+          </label>
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+            <input type="checkbox" ${SystemState.taskbarShowClock ? 'checked' : ''} onchange="SystemState.taskbarShowClock=this.checked; document.getElementById('tray-clock').style.display=this.checked?'block':'none';" />
+            Show Clock
+          </label>
+        </div>
+      </div>
+    `
+  });
+}
+
+function openNetworkProperties() {
+  WindowManager.create({
+    id: 'cpl-network',
+    title: 'Network and Dial-up Connections',
+    icon: 'network',
+    width: 390,
+    height: 230,
+    isDialog: true,
+    contentHtml: `
+      <div style="padding:12px;">
+        <div style="margin-bottom:8px; font-weight:bold;">Active Network Adapters:</div>
+        <div class="win-inset" style="padding:8px; margin-bottom:10px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            ${getSvgIcon('network', 24)}
+            <div>
+              <div><b>NE2000 Compatible Ethernet Driver (CS8900)</b></div>
+              <div style="color:#16A34A;">Connected • DHCP Enabled • 100 Mbps</div>
+            </div>
+          </div>
+        </div>
+        <div style="font-family:var(--font-mono); font-size:10px;">
+          IP Address: 192.168.1.106 | Subnet: 255.255.255.0 | Gateway: 192.168.1.1
+        </div>
+      </div>
+    `
+  });
+}
+
+function openDateTimeProperties() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+  let calHtml = `<table style="width:100%; text-align:center; border-collapse:collapse; font-size:10px;">
+    <tr style="background:var(--ui-face); font-weight:bold;"><td>Su</td><td>Mo</td><td>Tu</td><td>We</td><td>Th</td><td>Fr</td><td>Sa</td></tr><tr>`;
+  for (let i = 0; i < firstDay; i++) calHtml += '<td></td>';
+  for (let d = 1; d <= daysInMonth; d++) {
+    if ((firstDay + d - 1) % 7 === 0 && d > 1) calHtml += '</tr><tr>';
+    const isToday = d === now.getDate();
+    calHtml += `<td style="padding:2px; ${isToday ? 'background:var(--selection-bg);color:var(--selection-text);font-weight:bold;' : ''}">${d}</td>`;
+  }
+  calHtml += '</tr></table>';
+
+  WindowManager.create({
+    id: 'cpl-datetime',
+    title: 'Date/Time Properties',
+    icon: 'clock',
+    width: 390,
+    height: 300,
+    isDialog: true,
+    contentHtml: `
+      <div style="padding:10px;">
+        <div style="display:flex; gap:10px; margin-bottom:10px;">
+          <div class="ce-groupbox" style="flex:1; margin-bottom:0;">
+            <span class="ce-groupbox-title">${monthNames[month]} ${year}</span>
+            <div class="win-inset" style="padding:4px;">${calHtml}</div>
+          </div>
+          <div class="ce-groupbox" style="width:140px; margin-bottom:0; display:flex; flex-direction:column; justify-content:center; align-items:center;">
+            <span class="ce-groupbox-title">Current Time</span>
+            <div style="font-family:var(--font-mono); font-size:15px; font-weight:bold; margin:8px 0;">${now.toLocaleTimeString()}</div>
+            <div style="font-size:10px;">24-Hour / AM-PM Sync</div>
+          </div>
+        </div>
+        <div class="ce-groupbox" style="margin-bottom:0;">
+          <span class="ce-groupbox-title">Time Zone</span>
+          <select class="win-select" style="width:100%;" onchange="SystemState.timezone=this.value">
+            <option selected>(GMT+02:00) Kyiv, Helsinki, Riga, Tallinn</option>
+            <option>(GMT-08:00) Pacific Time (US & Canada) - Redmond</option>
+            <option>(GMT+00:00) Greenwich Mean Time : London</option>
+            <option>(GMT+09:00) Osaka, Sapporo, Tokyo</option>
+          </select>
+        </div>
+      </div>
+    `
+  });
+}
+
+function switchTab(tabEl, panelId) {
+  const winBody = tabEl.closest('.ce-window-body');
+  winBody.querySelectorAll('.ce-tab').forEach(t => t.classList.remove('active'));
+  winBody.querySelectorAll('.ce-tab-panel').forEach(p => p.style.display = 'none');
+  tabEl.classList.add('active');
+  const panel = winBody.querySelector('#' + panelId);
+  if (panel) panel.style.display = 'block';
+}
+
+/* --- 11F. Microsoft WordPad (pword.exe) --- */
+function openWordPad(params = {}) {
+  const winId = 'wordpad-' + Date.now();
+  const initialFile = params.fileName || 'Document1.txt';
+  const initialFolder = params.folderPath || '\\My Device\\My Documents';
+  const initialText = (params.content || 'Welcome to Microsoft WordPad for Windows Embedded CE 6.0!\n\nStart typing here or use the virtual Input Panel keyboard...').replace(/\n/g, '<br>');
+
+  WindowManager.create({
+    id: winId,
+    title: `${initialFile} - WordPad`,
+    icon: 'wordpad',
+    width: 490,
+    height: 350,
+    contentHtml: `
+      <div class="menubar">
+        <div class="menu-item" onclick="toggleWinMenu(this)">File
+          <div class="menu-dropdown">
+            <div class="menu-drop-item" onclick="document.getElementById('${winId}-ed').innerHTML=''">New</div>
+            <div class="menu-drop-item" onclick="saveWordPadDoc('${winId}', '${initialFolder}')">Save to My Documents</div>
+            <div class="start-sep"></div>
+            <div class="menu-drop-item" onclick="WindowManager.close('${winId}')">Exit</div>
+          </div>
+        </div>
+        <div class="menu-item" onclick="toggleWinMenu(this)">Edit
+          <div class="menu-dropdown">
+            <div class="menu-drop-item" onclick="document.execCommand('selectAll')">Select All</div>
+          </div>
+        </div>
+      </div>
+      <div class="toolbar-row" style="flex-wrap:wrap;">
+        <button class="win-btn" onclick="saveWordPadDoc('${winId}', '${initialFolder}')">💾 Save</button>
+        <select class="win-select" onchange="document.execCommand('fontName', false, this.value)">
+          <option value="Tahoma">Tahoma</option>
+          <option value="Courier New">Courier New</option>
+          <option value="Georgia">Georgia</option>
+          <option value="Arial">Arial</option>
+        </select>
+        <select class="win-select" onchange="document.execCommand('fontSize', false, this.value)">
+          <option value="2">10pt</option>
+          <option value="3" selected>12pt</option>
+          <option value="4">14pt</option>
+          <option value="5">18pt</option>
+        </select>
+        <button class="win-btn" style="font-weight:bold; width:24px;" onclick="document.execCommand('bold')">B</button>
+        <button class="win-btn" style="font-style:italic; width:24px;" onclick="document.execCommand('italic')">I</button>
+        <button class="win-btn" style="text-decoration:underline; width:24px;" onclick="document.execCommand('underline')">U</button>
+        <button class="win-btn" onclick="document.execCommand('justifyLeft')">≡L</button>
+        <button class="win-btn" onclick="document.execCommand('justifyCenter')">≡C</button>
+        <button class="win-btn" onclick="document.execCommand('justifyRight')">≡R</button>
+      </div>
+      <div style="padding:3px 6px; background:var(--ui-face); border-bottom:1px solid var(--ui-shadow); display:flex; align-items:center; gap:6px;">
+        <span>File Name:</span>
+        <input id="${winId}-fname" class="win-input" style="width:180px;" value="${initialFile}" />
+        <span style="color:var(--ui-disabled); font-size:10px;">Folder: ${initialFolder}</span>
+      </div>
+      <div id="${winId}-ed" class="wordpad-editor" contenteditable="true">${initialText}</div>
+    `
+  });
+}
+
+function saveWordPadDoc(winId, folderPath) {
+  const ed = document.getElementById(`${winId}-ed`);
+  const fn = document.getElementById(`${winId}-fname`);
+  if (!ed || !fn) return;
+  const fileName = fn.value.trim() || 'Document.txt';
+  saveFileToVFS(folderPath, fileName, ed.innerText);
+  CEAudio.playEvent('Asterisk');
+  showCEDialog({
+    title: 'Microsoft WordPad',
+    message: `Saved <b>${fileName}</b> to <b>${folderPath}</b>.`
+  });
+}
+
+/* --- 11G. Calculator (calc.exe) --- */
+function openCalculator() {
+  const winId = 'calc-app';
+  let current = '0';
+  let prev = null;
+  let op = null;
+  let resetNext = false;
+
+  WindowManager.create({
+    id: winId,
+    title: 'Calculator',
+    icon: 'calc',
+    width: 245,
+    height: 270,
+    resizable: false,
+    contentHtml: `
+      <div style="padding:8px; display:flex; flex-direction:column; gap:6px; height:100%;">
+        <div id="calc-disp" class="win-inset" style="height:28px; padding:4px 8px; text-align:right; font-family:var(--font-mono); font-size:15px; font-weight:bold; overflow:hidden;">0</div>
+        <div id="calc-grid" style="display:grid; grid-template-columns:repeat(4,1fr); gap:4px; flex:1;"></div>
+      </div>
+    `
+  });
+
+  const keys = [
+    'C','CE','←','/',
+    '7','8','9','*',
+    '4','5','6','-',
+    '1','2','3','+',
+    '0','.','±','='
+  ];
+  const grid = document.getElementById('calc-grid');
+  const disp = document.getElementById('calc-disp');
+
+  function updateDisp() { disp.textContent = current; }
+
+  keys.forEach(k => {
+    const btn = document.createElement('button');
+    btn.className = 'win-btn';
+    btn.style.fontWeight = 'bold';
+    btn.textContent = k;
+    btn.onclick = () => {
+      CEAudio.playEvent('Click');
+      if (/[0-9]/.test(k)) {
+        if (current === '0' || resetNext) { current = k; resetNext = false; }
+        else current += k;
+      } else if (k === '.') {
+        if (!current.includes('.')) current += '.';
+      } else if (k === 'C') {
+        current = '0'; prev = null; op = null;
+      } else if (k === 'CE') {
+        current = '0';
+      } else if (k === '←') {
+        current = current.length > 1 ? current.slice(0, -1) : '0';
+      } else if (k === '±') {
+        current = String(-parseFloat(current));
+      } else if (['+','-','*','/'].includes(k)) {
+        prev = parseFloat(current);
+        op = k;
+        resetNext = true;
+      } else if (k === '=' && op && prev !== null) {
+        const cur = parseFloat(current);
+        let res = 0;
+        if (op === '+') res = prev + cur;
+        if (op === '-') res = prev - cur;
+        if (op === '*') res = prev * cur;
+        if (op === '/') res = cur === 0 ? 'Error' : prev / cur;
+        current = String(res);
+        prev = null; op = null; resetNext = true;
+      }
+      updateDisp();
+    };
+    grid.appendChild(btn);
+  });
+}
+
+/* --- 11H. Big Clock & Display Tester --- */
+function openBigClock() {
+  const winId = 'big-clock';
+  let interval = null;
+  WindowManager.create({
+    id: winId,
+    title: 'Clock',
+    icon: 'clock',
+    width: 340,
+    height: 190,
+    onClose: () => clearInterval(interval),
+    contentHtml: `
+      <div style="flex:1; background:#0F172A; color:#38BDF8; display:flex; flex-direction:column; align-items:center; justify-content:center; font-family:var(--font-mono); padding:10px;">
+        <div id="big-clock-time" style="font-size:36px; font-weight:bold; letter-spacing:2px;">00:00:00</div>
+        <div id="big-clock-date" style="font-size:13px; color:#94A3B8; margin-top:6px;">Loading...</div>
+      </div>
+    `
+  });
+
+  function tick() {
+    const tEl = document.getElementById('big-clock-time');
+    const dEl = document.getElementById('big-clock-date');
+    if (!tEl) return;
+    const now = new Date();
+    tEl.textContent = now.toLocaleTimeString('en-GB');
+    dEl.textContent = now.toLocaleDateString('uk-UA', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  }
+  tick();
+  interval = setInterval(tick, 1000);
+}
+
+function openDisplayTester() {
+  const patterns = [
+    { name: 'SMPTE Color Bars', style: 'background:linear-gradient(to right, #FFF 14%, #FF0 14% 28%, #0FF 28% 42%, #0F0 42% 57%, #F0F 57% 71%, #F00 71% 85%, #00F 85%);' },
+    { name: 'Dead Pixel Check (Red)', style: 'background:#FF0000;' },
+    { name: 'Dead Pixel Check (Green)', style: 'background:#00FF00;' },
+    { name: 'Dead Pixel Check (Blue)', style: 'background:#0000FF;' },
+    { name: 'Grayscale Gradient', style: 'background:linear-gradient(to right, #000000, #FFFFFF);' }
+  ];
+  let idx = 0;
+  WindowManager.create({
+    id: 'disp-tester',
+    title: 'Display Tester',
+    icon: 'display',
+    width: 360,
+    height: 250,
+    contentHtml: `
+      <div id="dt-canvas" style="flex:1; ${patterns[0].style} display:flex; align-items:flex-end; justify-content:center; padding:12px; cursor:pointer;" onclick="cycleDisplayTest(this)">
+        <div class="win-outset" style="padding:4px 10px;">Pattern: <b>${patterns[0].name}</b> (Click to switch)</div>
+      </div>
+    `
+  });
+  window.cycleDisplayTest = (el) => {
+    idx = (idx + 1) % patterns.length;
+    el.style.cssText = `flex:1; ${patterns[idx].style} display:flex; align-items:flex-end; justify-content:center; padding:12px; cursor:pointer;`;
+    el.innerHTML = `<div class="win-outset" style="padding:4px 10px;">Pattern: <b>${patterns[idx].name}</b> (Click to switch)</div>`;
+  };
+}
+
+/* ============================================================================
+   12. STORAGE CARD GAMES (MINESWEEPER, SMART SIMON, AQUABALL)
+   ============================================================================ */
+
+/* --- 12A. Minesweeper (Сапер) --- */
+function openMinesweeper() {
+  const rows = 9, cols = 9, minesCount = 10;
+  let board = [], gameOver = false, flags = 0, seconds = 0, timer = null;
+
+  WindowManager.create({
+    id: 'game-mines',
+    title: 'Minesweeper',
+    icon: 'game',
+    width: 245,
+    height: 310,
+    resizable: false,
+    onClose: () => clearInterval(timer),
+    contentHtml: `
+      <div style="padding:8px; display:flex; flex-direction:column; gap:8px; height:100%;">
+        <div class="win-inset" style="padding:4px 8px; display:flex; justify-content:space-between; align-items:center; background:var(--ui-face);">
+          <div id="ms-mines" style="background:#000; color:#F00; font-family:var(--font-mono); font-size:15px; padding:1px 5px;">010</div>
+          <button class="win-btn" id="ms-reset" style="font-size:13px; padding:1px 6px;">🙂</button>
+          <div id="ms-time" style="background:#000; color:#F00; font-family:var(--font-mono); font-size:15px; padding:1px 5px;">000</div>
+        </div>
+        <div id="ms-grid" class="win-inset" style="display:grid; grid-template-columns:repeat(${cols},1fr); flex:1; background:#BDBDBD;"></div>
+      </div>
+    `
+  });
+
+  function initBoard() {
+    clearInterval(timer);
+    seconds = 0; flags = 0; gameOver = false;
+    document.getElementById('ms-reset').textContent = '🙂';
+    document.getElementById('ms-mines').textContent = String(minesCount).padStart(3, '0');
+    document.getElementById('ms-time').textContent = '000';
+
+    board = Array.from({ length: rows }, () =>
+      Array.from({ length: cols }, () => ({ mine: false, open: false, flag: false, adj: 0 }))
+    );
+
+    let placed = 0;
+    while (placed < minesCount) {
+      const r = Math.floor(Math.random() * rows);
+      const c = Math.floor(Math.random() * cols);
+      if (!board[r][c].mine) { board[r][c].mine = true; placed++; }
+    }
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        if (board[r][c].mine) continue;
+        let cnt = 0;
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            if (board[r + dr]?.[c + dc]?.mine) cnt++;
+          }
+        }
+        board[r][c].adj = cnt;
+      }
+    }
+
+    timer = setInterval(() => {
+      if (!gameOver) {
+        seconds = Math.min(999, seconds + 1);
+        const tEl = document.getElementById('ms-time');
+        if (tEl) tEl.textContent = String(seconds).padStart(3, '0');
+      }
+    }, 1000);
+
+    renderBoard();
+  }
+
+  function reveal(r, c) {
+    const cell = board[r]?.[c];
+    if (!cell || cell.open || cell.flag || gameOver) return;
+    cell.open = true;
+    if (cell.mine) {
+      gameOver = true;
+      document.getElementById('ms-reset').textContent = '😵';
+      CEAudio.playEvent('Critical Stop');
+      board.forEach(row => row.forEach(x => { if (x.mine) x.open = true; }));
+      renderBoard();
+      return;
+    }
+    if (cell.adj === 0) {
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) reveal(r + dr, c + dc);
+      }
+    }
+    checkWin();
+  }
+
+  function checkWin() {
+    let closedSafe = 0;
+    board.forEach(row => row.forEach(c => { if (!c.mine && !c.open) closedSafe++; }));
+    if (closedSafe === 0 && !gameOver) {
+      gameOver = true;
+      document.getElementById('ms-reset').textContent = '😎';
+      CEAudio.playEvent('Start Up');
+    }
+  }
+
+  function renderBoard() {
+    const grid = document.getElementById('ms-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    const colors = ['', '#0000FF', '#008000', '#FF0000', '#000080', '#800000', '#008080', '#000000', '#808080'];
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const cell = board[r][c];
+        const btn = document.createElement('button');
+        btn.style.cssText = 'padding:0; font-weight:bold; font-size:11px; display:flex; align-items:center; justify-content:center; cursor:pointer;';
+        if (!cell.open) {
+          btn.className = 'win-btn';
+          btn.textContent = cell.flag ? '🚩' : '';
+        } else {
+          btn.style.border = '1px solid #808080';
+          btn.style.background = cell.mine ? '#EF4444' : '#D4D0C8';
+          btn.textContent = cell.mine ? '💣' : (cell.adj || '');
+          if (!cell.mine && cell.adj) btn.style.color = colors[cell.adj];
+        }
+        btn.onclick = () => { reveal(r, c); renderBoard(); };
+        btn.oncontextmenu = (e) => {
+          e.preventDefault();
+          if (!cell.open && !gameOver) {
+            cell.flag = !cell.flag;
+            flags += cell.flag ? 1 : -1;
+            document.getElementById('ms-mines').textContent = String(Math.max(0, minesCount - flags)).padStart(3, '0');
+            renderBoard();
+          }
+        };
+        grid.appendChild(btn);
+      }
+    }
+  }
+
+  document.getElementById('ms-reset').onclick = initBoard;
+  initBoard();
+}
+
+/* --- 12B. Smart Simon (6-Button CE 6.0 Classic Memory Game) --- */
+function openSmartSimon() {
+  const pads = [
+    { color: '#EF4444', lit: '#FCA5A5', freq: 329.63, label: '1' },
+    { color: '#22C55E', lit: '#86EFAC', freq: 392.00, label: '2' },
+    { color: '#3B82F6', lit: '#93C5FD', freq: 440.00, label: '3' },
+    { color: '#EAB308', lit: '#FEF08A', freq: 523.25, label: '4' },
+    { color: '#A855F7', lit: '#D8B4FE', freq: 587.33, label: '5' },
+    { color: '#F97316', lit: '#FDBA74', freq: 659.25, label: '6' }
+  ];
+
+  let sequence = [];
+  let userStep = 0;
+  let playingSeq = false;
+  let active = false;
+
+  WindowManager.create({
+    id: 'game-simon',
+    title: 'Smart Simon',
+    icon: 'game',
+    width: 310,
+    height: 300,
+    resizable: false,
+    contentHtml: `
+      <div style="padding:10px; display:flex; flex-direction:column; gap:10px; height:100%;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>Score: <b id="simon-score">0</b></div>
+          <div id="simon-status" style="font-weight:bold; color:#0A246A;">Press Start to Play</div>
+          <button class="win-btn" id="simon-start-btn">Start</button>
+        </div>
+        <div id="simon-pads" style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; flex:1;"></div>
+      </div>
+    `
+  });
+
+  const padContainer = document.getElementById('simon-pads');
+  pads.forEach((p, idx) => {
+    const btn = document.createElement('button');
+    btn.id = 'simon-pad-' + idx;
+    btn.className = 'win-outset';
+    btn.style.background = p.color;
+    btn.style.borderRadius = '8px';
+    btn.style.cursor = 'pointer';
+    btn.onclick = () => handlePadClick(idx);
+    padContainer.appendChild(btn);
+  });
+
+  function flashPad(idx, dur = 320) {
+    const el = document.getElementById('simon-pad-' + idx);
+    if (!el) return;
+    el.style.background = pads[idx].lit;
+    el.style.transform = 'scale(0.96)';
+    CEAudio.playTone(pads[idx].freq, dur / 1000, 'triangle', 0.16);
+    setTimeout(() => {
+      el.style.background = pads[idx].color;
+      el.style.transform = 'scale(1)';
+    }, dur * 0.8);
+  }
+
+  function nextRound() {
+    userStep = 0;
+    playingSeq = true;
+    document.getElementById('simon-status').textContent = 'Watch sequence...';
+    sequence.push(Math.floor(Math.random() * pads.length));
+    document.getElementById('simon-score').textContent = sequence.length - 1;
+
+    sequence.forEach((padIdx, i) => {
+      setTimeout(() => {
+        flashPad(padIdx, 340);
+        if (i === sequence.length - 1) {
+          setTimeout(() => {
+            playingSeq = false;
+            document.getElementById('simon-status').textContent = 'Your turn!';
+          }, 380);
+        }
+      }, (i + 1) * 480);
+    });
+  }
+
+  function handlePadClick(idx) {
+    if (!active || playingSeq) return;
+    flashPad(idx, 220);
+    if (idx === sequence[userStep]) {
+      userStep++;
+      if (userStep === sequence.length) {
+        document.getElementById('simon-status').textContent = 'Good!';
+        setTimeout(nextRound, 650);
+      }
+    } else {
+      active = false;
+      CEAudio.playEvent('Critical Stop');
+      document.getElementById('simon-status').textContent = `Game Over! Final: ${sequence.length - 1}`;
+    }
+  }
+
+  document.getElementById('simon-start-btn').onclick = () => {
+    sequence = [];
+    active = true;
+    nextRound();
+  };
+}
+
+/* --- 12C. Aquaball / JezzBall Arcade --- */
+function openAquaball() {
+  let animId = null;
+  WindowManager.create({
+    id: 'game-aquaball',
+    title: 'Aquaball CE',
+    icon: 'game',
+    width: 340,
+    height: 320,
+    resizable: false,
+    onClose: () => cancelAnimationFrame(animId),
+    contentHtml: `
+      <div style="padding:8px; display:flex; flex-direction:column; gap:6px; height:100%;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span>Score: <b id="aqua-score">0</b></span>
+          <span style="font-size:10px;">Move mouse / tap to control paddle</span>
+          <button class="win-btn" id="aqua-restart">Restart</button>
+        </div>
+        <canvas id="aqua-canvas" width="316" height="240" class="win-inset" style="background:#0A246A; display:block;"></canvas>
+      </div>
+    `
+  });
+
+  const canvas = document.getElementById('aqua-canvas');
+  const ctx = canvas.getContext('2d');
+  let paddleX = 125, ballX = 158, ballY = 180, dx = 2.4, dy = -2.4, score = 0;
+  let bricks = [];
+
+  function initGame() {
+    score = 0;
+    document.getElementById('aqua-score').textContent = '0';
+    ballX = 158; ballY = 180; dx = 2.4; dy = -2.4;
+    bricks = [];
+    const colors = ['#F87171', '#FACC15', '#4ADE80', '#38BDF8'];
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 7; c++) {
+        bricks.push({ x: 10 + c * 43, y: 14 + r * 18, w: 38, h: 12, color: colors[r], alive: true });
+      }
+    }
+  }
+
+  canvas.addEventListener('mousemove', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    paddleX = Math.max(0, Math.min(canvas.width - 66, e.clientX - rect.left - 33));
+  });
+
+  document.getElementById('aqua-restart').onclick = initGame;
+  initGame();
+
+  function loop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Bricks
+    bricks.forEach(b => {
+      if (!b.alive) return;
+      ctx.fillStyle = b.color;
+      ctx.fillRect(b.x, b.y, b.w, b.h);
+      ctx.strokeStyle = '#000';
+      ctx.strokeRect(b.x, b.y, b.w, b.h);
+
+      if (ballX > b.x && ballX < b.x + b.w && ballY > b.y && ballY < b.y + b.h) {
+        dy = -dy;
+        b.alive = false;
+        score += 10;
+        document.getElementById('aqua-score').textContent = score;
+        CEAudio.playTone(620, 0.06, 'sine', 0.1);
+      }
+    });
+
+    // Paddle
+    ctx.fillStyle = '#D4D0C8';
+    ctx.fillRect(paddleX, canvas.height - 16, 66, 9);
+    ctx.strokeStyle = '#FFF';
+    ctx.strokeRect(paddleX, canvas.height - 16, 66, 9);
+
+    // Ball
+    ctx.beginPath();
+    ctx.arc(ballX, ballY, 5, 0, Math.PI * 2);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fill();
+
+    if (ballX + dx > canvas.width - 5 || ballX + dx < 5) dx = -dx;
+    if (ballY + dy < 5) dy = -dy;
+    else if (ballY + dy > canvas.height - 21) {
+      if (ballX > paddleX && ballX < paddleX + 66) {
+        dy = -Math.abs(dy);
+        CEAudio.playTone(440, 0.05, 'triangle', 0.08);
+      } else if (ballY > canvas.height) {
+        CEAudio.playEvent('Critical Stop');
+        initGame();
+      }
+    }
+
+    ballX += dx;
+    ballY += dy;
+    animId = requestAnimationFrame(loop);
+  }
+  loop();
+}
+
+/* ============================================================================
+   13. INTEGRATED WINDOWS CE AI AGENT (OFFLINE OS PARSER + OPTIONAL LLM API)
+   ============================================================================ */
+function openAIAssistant() {
+  const winId = 'ce-ai-assistant';
+  WindowManager.create({
+    id: winId,
+    title: 'Windows CE AI Agent (v1.0 ARM)',
+    icon: 'ai',
+    width: 470,
+    height: 350,
+    contentHtml: `
+      <div class="toolbar-row" style="justify-content:space-between;">
+        <div style="display:flex; align-items:center; gap:6px;">
+          ${getSvgIcon('ai', 16)}
+          <b>CE AI Kernel Assistant</b>
+          <span id="ai-mode-badge" style="background:#0A246A; color:#FFF; padding:1px 5px; font-size:10px;">
+            ${SystemState.aiConfig.provider === 'local' ? 'OFFLINE OS PARSER' : SystemState.aiConfig.provider.toUpperCase()}
+          </span>
+        </div>
+        <div style="display:flex; gap:4px;">
+          <button class="win-btn" onclick="openAISettings()">⚙ Settings</button>
+          <button class="win-btn" onclick="document.getElementById('ai-chat-log').innerHTML=''">Clear</button>
+        </div>
+      </div>
+      <div id="ai-chat-log" class="ai-log">
+        <div class="ai-msg-sys">Microsoft Windows Embedded CE 6.0 (Build 1937 "Yamazaki") AI Subsystem Ready.</div>
+        <div class="ai-msg-bot">Вітаю! Я вбудований ШІ-асистент Windows CE 6.0. Я можу керувати цією ОС українською, російською або англійською мовою.\n\nСпробуйте команди:\n• "Увімкни темну тему High Contrast Black" або "Постав тему Rose"\n• "Відкрий калькулятор" / "Запусти WordPad" / "Відкрий ігри"\n• "Відкалібруй стилус"\n• "Створи файл report.txt з текстом Привіт з 2006 року"\n• "Покажи характеристики системи" або "Розкажи про Yamazaki"</div>
+      </div>
+      <div style="padding:5px; background:var(--ui-face); border-top:1px solid var(--ui-shadow); display:flex; gap:5px;">
+        <input id="ai-user-input" class="win-input" style="flex:1; font-family:var(--font-mono);" placeholder="Введіть команду або запитання..." onkeydown="if(event.key==='Enter') sendAIMessage()" />
+        <button class="win-btn" style="font-weight:bold;" onclick="sendAIMessage()">Send</button>
+      </div>
+    `
+  });
+}
+
+function openAISettings() {
+  WindowManager.create({
+    id: 'ai-settings-dlg',
+    title: 'CE AI Agent — API & Endpoint Settings',
+    icon: 'ai',
+    width: 380,
+    height: 280,
+    isDialog: true,
+    onOk: () => {
+      SystemState.aiConfig.provider = document.getElementById('ai-cfg-prov').value;
+      SystemState.aiConfig.geminiKey = document.getElementById('ai-cfg-gem').value.trim();
+      SystemState.aiConfig.ollamaUrl = document.getElementById('ai-cfg-oll-url').value.trim();
+      SystemState.aiConfig.ollamaModel = document.getElementById('ai-cfg-oll-mod').value.trim();
+      const badge = document.getElementById('ai-mode-badge');
+      if (badge) badge.textContent = SystemState.aiConfig.provider === 'local' ? 'OFFLINE OS PARSER' : SystemState.aiConfig.provider.toUpperCase();
+    },
+    contentHtml: `
+      <div style="padding:12px;">
+        <div style="margin-bottom:8px;">
+          <label><b>AI Execution Mode:</b></label><br>
+          <select id="ai-cfg-prov" class="win-select" style="width:100%; margin-top:3px;">
+            <option value="local" ${SystemState.aiConfig.provider==='local'?'selected':''}>Built-in Offline OS Command Parser (Instant)</option>
+            <option value="gemini" ${SystemState.aiConfig.provider==='gemini'?'selected':''}>Google Gemini API (External)</option>
+            <option value="ollama" ${SystemState.aiConfig.provider==='ollama'?'selected':''}>Local Ollama Endpoint (http://localhost:11434)</option>
+          </select>
+        </div>
+        <div class="ce-groupbox">
+          <span class="ce-groupbox-title">Gemini API Configuration</span>
+          <label>API Key:</label>
+          <input id="ai-cfg-gem" type="password" class="win-input" style="width:100%; margin-top:2px;" placeholder="AIzaSy..." value="${SystemState.aiConfig.geminiKey}" />
+        </div>
+        <div class="ce-groupbox" style="margin-bottom:0;">
+          <span class="ce-groupbox-title">Local Ollama Endpoint</span>
+          <div style="display:flex; gap:6px;">
+            <input id="ai-cfg-oll-url" class="win-input" style="flex:2;" value="${SystemState.aiConfig.ollamaUrl}" />
+            <input id="ai-cfg-oll-mod" class="win-input" style="flex:1;" value="${SystemState.aiConfig.ollamaModel}" />
+          </div>
+        </div>
+      </div>
+    `
+  });
+}
+
+async function sendAIMessage() {
+  const inp = document.getElementById('ai-user-input');
+  const log = document.getElementById('ai-chat-log');
+  if (!inp || !log) return;
+  const text = inp.value.trim();
+  if (!text) return;
+  inp.value = '';
+
+  log.innerHTML += `<div class="ai-msg-user">&gt; ${escapeHtml(text)}</div>`;
+  log.scrollTop = log.scrollHeight;
+
+  // Always check if the user issued a direct OS command first, or use local parser
+  const localReply = processLocalAICommand(text);
+
+  if (SystemState.aiConfig.provider === 'local' || localReply.executedAction) {
+    setTimeout(() => {
+      log.innerHTML += `<div class="ai-msg-bot">${escapeHtml(localReply.message)}</div>`;
+      log.scrollTop = log.scrollHeight;
+      CEAudio.playEvent('Click');
+    }, 150);
+    return;
+  }
+
+  // Optional External LLM Mode (Gemini or Ollama)
+  const waitId = 'ai-wait-' + Date.now();
+  log.innerHTML += `<div id="${waitId}" class="ai-msg-sys">Connecting to ${SystemState.aiConfig.provider.toUpperCase()}...</div>`;
+  log.scrollTop = log.scrollHeight;
+
+  try {
+    let replyText = '';
+    if (SystemState.aiConfig.provider === 'gemini') {
+      if (!SystemState.aiConfig.geminiKey) throw new Error('Gemini API key is empty. Configure it in Settings.');
+      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(SystemState.aiConfig.geminiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: `You are an AI assistant running inside Microsoft Windows Embedded CE 6.0 (Build 1937 Yamazaki). Respond concisely in the user's language.\nUser: ${text}` }] }]
+        })
+      });
+      const data = await resp.json();
+      if (data.error) throw new Error(data.error.message);
+      replyText = data.candidates?.[0]?.content?.parts?.[0]?.text || 'No response from Gemini.';
+    } else if (SystemState.aiConfig.provider === 'ollama') {
+      const resp = await fetch(`${SystemState.aiConfig.ollamaUrl}/api/generate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: SystemState.aiConfig.ollamaModel || 'llama3',
+          prompt: `You are an AI assistant inside Windows Embedded CE 6.0 (Yamazaki). User: ${text}`,
+          stream: false
+        })
+      });
+      const data = await resp.json();
+      replyText = data.response || 'No response from Ollama.';
+    }
+    document.getElementById(waitId)?.remove();
+    log.innerHTML += `<div class="ai-msg-bot">${escapeHtml(replyText)}</div>`;
+  } catch (err) {
+    document.getElementById(waitId)?.remove();
+    log.innerHTML += `<div class="ai-msg-bot">[External API Fallback]: ${escapeHtml(err.message)}\n\n${escapeHtml(localReply.message)}</div>`;
+  }
+  log.scrollTop = log.scrollHeight;
+}
+
+function processLocalAICommand(raw) {
+  const q = raw.toLowerCase();
+
+  // 1. Theme switching
+  const themeMap = [
+    { keys: ['high contrast', 'темну', 'темную', 'чорну', 'черную', 'dark'], theme: 'High Contrast Black' },
+    { keys: ['rose', 'рожев', 'розов'], theme: 'Rose' },
+    { keys: ['spruce', 'зелен', 'ялин'], theme: 'Spruce' },
+    { keys: ['storm', 'шторм', 'сір', 'сер'], theme: 'Storm' },
+    { keys: ['wheat', 'пшениц', 'жовт', 'беж'], theme: 'Wheat' },
+    { keys: ['standard', 'стандарт', 'класич', 'синю', 'синюю'], theme: 'Windows Standard' }
+  ];
+  if (q.includes('тем') || q.includes('theme') || q.includes('оформлен') || q.includes('колір') || q.includes('цвет')) {
+    for (const item of themeMap) {
+      if (item.keys.some(k => q.includes(k))) {
+        applyTheme(item.theme);
+        return { executedAction: true, message: `Готово! Тему оформлення Windows CE 6.0 змінено на "${item.theme}".` };
+      }
+    }
+  }
+
+  // 2. Stylus Calibration
+  if (q.includes('калібр') || q.includes('калибр') || q.includes('стилус') || q.includes('stylus') || q.includes('calibrat')) {
+    startStylusCalibration();
+    return { executedAction: true, message: 'Запускаю повноекранне калібрування стилуса (5 точок). Натисніть Esc для скасування.' };
+  }
+
+  // 3. Create file in My Documents
+  const fileMatch = raw.match(/(?:створи|создай|create)\s+(?:файл|file)\s+([^\s]+)(?:\s+(?:з текстом|с текстом|with text|text)\s+(.+))?/i);
+  if (fileMatch) {
+    const fileName = fileMatch[1].endsWith('.txt') ? fileMatch[1] : fileMatch[1] + '.txt';
+    const content = fileMatch[2] || `Створено через Windows CE AI Assistant (${new Date().toLocaleString()}).`;
+    saveFileToVFS('\\My Device\\My Documents', fileName, content);
+    return { executedAction: true, message: `Файл "${fileName}" успішно створено у папці \\My Device\\My Documents.` };
+  }
+
+  // 4. Open Applications
+  if (q.includes('калькулятор') || q.includes('calc')) {
+    openApp('calc');
+    return { executedAction: true, message: 'Відкриваю Calculator (calc.exe).' };
+  }
+  if (q.includes('wordpad') || q.includes('вордпад') || q.includes('блокнот') || q.includes('редактор')) {
+    openApp('wordpad');
+    return { executedAction: true, message: 'Запускаю Microsoft WordPad (pword.exe).' };
+  }
+  if (q.includes('провідник') || q.includes('проводник') || q.includes('explorer') || q.includes('мої документи') || q.includes('my documents')) {
+    openExplorer(q.includes('документ') || q.includes('documents') ? '\\My Device\\My Documents' : '\\My Device');
+    return { executedAction: true, message: 'Відкриваю Windows Explorer.' };
+  }
+  if (q.includes('ігр') || q.includes('игр') || q.includes('games') || q.includes('сапер') || q.includes('simon')) {
+    if (q.includes('сапер') || q.includes('mines')) { openApp('minesweeper'); return { executedAction: true, message: 'Запускаю Minesweeper!' }; }
+    if (q.includes('simon')) { openApp('simon'); return { executedAction: true, message: 'Запускаю Smart Simon!' }; }
+    openExplorer('\\My Device\\Storage Card\\Games');
+    return { executedAction: true, message: 'Відкриваю папку \\Storage Card\\Games.' };
+  }
+  if (q.includes('панель керування') || q.includes('панель управления') || q.includes('control panel') || q.includes('налаштування')) {
+    openExplorer('\\My Device\\Control Panel');
+    return { executedAction: true, message: 'Відкриваю Control Panel.' };
+  }
+  if (q.includes('годинник') || q.includes('часы') || q.includes('clock')) {
+    openApp('clock');
+    return { executedAction: true, message: 'Запускаю повноекранний цифровий годинник (clock.exe).' };
+  }
+
+  // 5. System Specs
+  if (q.includes('характеристик') || q.includes('пам\'ят') || q.includes('память') || q.includes('система') || q.includes('specs') || q.includes('ram')) {
+    const totalKB = SystemState.ramMB * 1024 - 16384;
+    return {
+      executedAction: false,
+      message: `Системна інформація:\n• ОС: Microsoft Windows Embedded CE 6.00 (Build 1937)\n• Кодове ім'я: Yamazaki\n• Процесор: Microsoft, ARM920 (ARMv4I)\n• Виділена RAM: ${SystemState.ramMB} MB (${totalKB} KB доступно)\n• Активна тема: ${SystemState.theme}\n• Ім'я пристрою: ${SystemState.deviceName}`
+    };
+  }
+
+  // 6. Yamazaki History
+  if (q.includes('yamazaki') || q.includes('істор') || q.includes('истор') || q.includes('2006') || q.includes('ce 6')) {
+    return {
+      executedAction: false,
+      message: `Історія Windows Embedded CE 6.0 (Yamazaki):\nВипущена корпорацією Microsoft у листопаді 2006 року. Головною інновацією стала повна переробка архітектури ядра: замість обмеження у 32 процеси по 32 МБ (як у CE 5.0), CE 6.0 підтримує до 32 000 одночасних процесів із віртуальним адресним простором 2 ГБ на кожен процес, а ключові драйвери та файлові системи перенесені у простір ядра для максимальної швидкодії на ARM, x86, MIPS та SH4.`
+    };
+  }
+
+  return {
+    executedAction: false,
+    message: `Команду прийнято: "${raw}".\nЯ можу керувати темою екрана, запускати програми (WordPad, Calculator, Ігри, Control Panel), калібрувати стилус, створювати файли в My Documents або розповісти про ядро Yamazaki (2006).`
+  };
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+}
+
+/* ============================================================================
+   14. CLOCK & INITIALIZATION
+   ============================================================================ */
+function updateTrayClock() {
+  const el = document.getElementById('tray-clock');
+  if (!el) return;
+  const now = new Date();
+  el.textContent = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  applyTheme('Windows Standard');
+  renderDesktopIcons();
+  buildStartMenu();
+  initInputPanel();
+  updateTrayClock();
+  setInterval(updateTrayClock, 10000);
+
+  // Global click listener to close open menubar dropdowns
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.menu-item')) {
+      document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('open'));
+    }
+  });
+});
+</script>
+</body>
+</html>
