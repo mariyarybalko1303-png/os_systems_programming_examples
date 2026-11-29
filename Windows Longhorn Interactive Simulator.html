@@ -1,0 +1,2959 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Windows Longhorn (Build 4008 / 4074) — Interactive Web Simulation</title>
+<style>
+  /* ==========================================================================
+     1. ГЛОБАЛЬНІ ЗМІННІ ТА ТЕМИ (PLEX 4008 ТА SLATE/AERO 4074)
+     ========================================================================== */
+  :root {
+    --font-ui: 'Segoe UI', 'Tahoma', 'Trebuchet MS', sans-serif;
+    --cursor-default: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24'%3E%3Cpath d='M3 2l16 11.5-6.8 1.5 3.6 7.2-2.7 1.3-3.6-7.2L4.5 21z' fill='%23ffffff' stroke='%23001b44' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") 2 2, auto;
+    --cursor-pointer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M9 2v9.5l-2.8-2.3c-.9-.7-2.2-.5-2.8.4-.5.8-.4 1.8.3 2.5L9.5 19c1.2 1.4 3 2.2 4.9 2.2h3.1c2.5 0 4.5-2 4.5-4.5v-5.2c0-1.1-.9-2-2-2-.4 0-.8.1-1.1.3-.3-.9-1.1-1.6-2.1-1.6-.5 0-1 .2-1.4.5-.3-.8-1.1-1.4-2-1.4-.5 0-1 .2-1.4.5V2c0-1.1-.9-2-2-2s-2 .9-2 2z' fill='%23ffffff' stroke='%23001b44' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") 8 2, pointer;
+  }
+
+  /* Тема SLATE / AERO (Build 4074 WinHEC) — за замовчуванням */
+  body.theme-slate {
+    --win-header-bg: linear-gradient(180deg, rgba(64, 72, 84, 0.92) 0%, rgba(28, 33, 41, 0.94) 50%, rgba(16, 20, 26, 0.96) 51%, rgba(34, 41, 51, 0.94) 100%);
+    --win-header-inactive: linear-gradient(180deg, rgba(95, 103, 114, 0.78) 0%, rgba(65, 72, 82, 0.82) 100%);
+    --win-border: rgba(165, 195, 225, 0.45);
+    --win-glow: 0 12px 35px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    --win-body-bg: #eef2f6;
+    --taskbar-bg: linear-gradient(180deg, rgba(58, 67, 79, 0.86) 0%, rgba(22, 27, 34, 0.92) 48%, rgba(11, 14, 18, 0.96) 52%, rgba(29, 36, 46, 0.92) 100%);
+    --taskbar-border: rgba(173, 210, 245, 0.4);
+    --start-btn-bg: linear-gradient(180deg, #4b8fe2 0%, #1c57a8 48%, #103b7a 52%, #2974d1 100%);
+    --start-btn-hover: linear-gradient(180deg, #68a8f5 0%, #276cc7 48%, #174c99 52%, #3a89eb 100%);
+    --sidebar-bg: linear-gradient(90deg, rgba(24, 30, 38, 0.62) 0%, rgba(14, 18, 24, 0.78) 100%);
+    --sidebar-border: rgba(160, 200, 240, 0.32);
+    --tile-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.05) 100%);
+    --tile-border: rgba(255, 255, 255, 0.22);
+    --accent-color: #3a8ee6;
+    --start-header-bg: linear-gradient(180deg, #3c4654 0%, #1b2129 100%);
+    --start-right-bg: #dce4ee;
+  }
+
+  /* Тема PLEX (Build 4008 — синьо-блакитна глянцева) */
+  body.theme-plex {
+    --win-header-bg: linear-gradient(180deg, #6ea9f7 0%, #3879d9 48%, #2260c4 52%, #488ef0 100%);
+    --win-header-inactive: linear-gradient(180deg, #9cbce8 0%, #7aa1d6 100%);
+    --win-border: #1d4e9e;
+    --win-glow: 0 10px 28px rgba(10, 42, 96, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    --win-body-bg: #f3f7fd;
+    --taskbar-bg: linear-gradient(180deg, #67a3f5 0%, #2c6fd1 48%, #1c58b8 52%, #3b82e6 100%);
+    --taskbar-border: #8ec0ff;
+    --start-btn-bg: linear-gradient(180deg, #67c957 0%, #369c27 48%, #267d19 52%, #47b536 100%);
+    --start-btn-hover: linear-gradient(180deg, #7fe06e 0%, #42b332 48%, #309121 52%, #59cc47 100%);
+    --sidebar-bg: linear-gradient(90deg, rgba(68, 128, 214, 0.68) 0%, rgba(36, 88, 173, 0.82) 100%);
+    --sidebar-border: rgba(185, 220, 255, 0.6);
+    --tile-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(215, 235, 255, 0.16) 100%);
+    --tile-border: rgba(255, 255, 255, 0.48);
+    --accent-color: #2468cc;
+    --start-header-bg: linear-gradient(180deg, #5d9cf2 0%, #2463c4 100%);
+    --start-right-bg: #d6e6fa;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    cursor: var(--cursor-default);
+  }
+
+  input, textarea {
+    user-select: text;
+    cursor: text;
+  }
+
+  button, a, .clickable, .desktop-icon, .start-item, .ctx-item, .explorer-item, .dev-node {
+    cursor: var(--cursor-pointer);
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    font-family: var(--font-ui);
+    font-size: 12px;
+    color: #111;
+    background: #000;
+  }
+
+  /* ==========================================================================
+     2. ЕКРАН ЗАВАНТАЖЕННЯ (BOOT SCREEN)
+     ========================================================================== */
+  #boot-screen {
+    position: fixed;
+    inset: 0;
+    background: #000;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    transition: opacity 0.6s ease;
+  }
+
+  .boot-logo-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 54px;
+  }
+
+  .win-flag {
+    width: 78px;
+    height: 68px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    transform: perspective(160px) rotateY(-12deg) skewY(-4deg);
+    margin-bottom: 18px;
+    filter: drop-shadow(0 0 18px rgba(74, 158, 255, 0.45));
+  }
+  .win-flag span {
+    border-radius: 3px 8px 3px 8px;
+    display: block;
+  }
+  .win-flag .p1 { background: radial-gradient(circle at 30% 30%, #ff8a65, #e53935); }
+  .win-flag .p2 { background: radial-gradient(circle at 30% 30%, #9ccc65, #43a047); }
+  .win-flag .p3 { background: radial-gradient(circle at 30% 30%, #4fc3f7, #1e88e5); }
+  .win-flag .p4 { background: radial-gradient(circle at 30% 30%, #fff176, #fdd835); }
+
+  .boot-title {
+    font-size: 15px;
+    letter-spacing: 0.5px;
+    color: #b8c7dc;
+    font-weight: 400;
+  }
+  .boot-title strong {
+    font-size: 34px;
+    font-weight: 600;
+    color: #fff;
+    display: block;
+    letter-spacing: -0.5px;
+    margin-top: -2px;
+  }
+  .boot-title em {
+    font-style: normal;
+    font-weight: 300;
+    color: #69b3ff;
+  }
+
+  .boot-bar-container {
+    width: 210px;
+    height: 14px;
+    border: 1px solid #58667a;
+    border-radius: 4px;
+    padding: 2px;
+    background: #0a0d12;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 0 12px rgba(58, 142, 230, 0.35);
+  }
+
+  .boot-bar-runner {
+    position: absolute;
+    top: 2px;
+    left: -55px;
+    width: 52px;
+    height: 8px;
+    display: flex;
+    gap: 3px;
+    animation: bootSlide 1.55s infinite linear;
+  }
+  .boot-bar-runner div {
+    flex: 1;
+    border-radius: 1px;
+    background: linear-gradient(180deg, #9be2ff 0%, #2a85e8 50%, #144d9c 100%);
+    box-shadow: 0 0 6px #4da6ff;
+  }
+
+  @keyframes bootSlide {
+    0% { left: -55px; }
+    100% { left: 215px; }
+  }
+
+  .boot-footer {
+    position: absolute;
+    bottom: 28px;
+    font-size: 11px;
+    color: #6f7d91;
+    text-align: center;
+  }
+
+  /* ==========================================================================
+     3. ЕКРАН ВХОДУ (LONGHORN LOGON / WELCOME SCREEN)
+     ========================================================================== */
+  #logon-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    background: radial-gradient(circle at 25% 25%, #2b4c7e 0%, #101d33 55%, #070d17 100%);
+    color: #fff;
+    transition: opacity 0.45s ease;
+  }
+
+  body.theme-plex #logon-screen {
+    background: radial-gradient(circle at 25% 25%, #5a9cf2 0%, #275eb8 55%, #163b7a 100%);
+  }
+
+  .logon-top-bar, .logon-bottom-bar {
+    height: 68px;
+    background: rgba(8, 15, 28, 0.55);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(155, 205, 255, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+  }
+
+  .logon-bottom-bar {
+    border-bottom: none;
+    border-top: 1px solid rgba(155, 205, 255, 0.25);
+  }
+
+  .logon-center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 48px;
+    flex-wrap: wrap;
+    padding: 20px;
+  }
+
+  .logon-brand {
+    text-align: right;
+    border-right: 1px solid rgba(255, 255, 255, 0.25);
+    padding-right: 42px;
+  }
+
+  .logon-brand h1 {
+    margin: 0;
+    font-size: 32px;
+    font-weight: 400;
+    letter-spacing: -0.5px;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+  }
+  .logon-brand p {
+    margin: 6px 0 0;
+    color: #a9ccf5;
+    font-size: 13px;
+  }
+
+  .user-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 22px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.06) 100%);
+    border: 1px solid rgba(185, 222, 255, 0.45);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
+  }
+  .user-card:hover {
+    transform: translateY(-2px);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.12) 100%);
+    box-shadow: 0 10px 28px rgba(74, 163, 255, 0.45);
+  }
+
+  .user-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 8px;
+    border: 2px solid #fff;
+    background: linear-gradient(135deg, #4da6ff, #17468a);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.4);
+  }
+
+  .user-info h3 {
+    margin: 0 0 4px;
+    font-size: 17px;
+    font-weight: 600;
+  }
+  .user-info span {
+    font-size: 12px;
+    color: #cbe2ff;
+    display: block;
+  }
+
+  .cad-hint {
+    margin-top: 14px;
+    font-size: 11px;
+    color: #9ec5f5;
+    background: rgba(0, 0, 0, 0.28);
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    display: inline-block;
+  }
+
+  .theme-pill-switch {
+    display: flex;
+    background: rgba(0, 0, 0, 0.35);
+    border-radius: 8px;
+    padding: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    gap: 4px;
+  }
+  .theme-pill-btn {
+    border: none;
+    background: transparent;
+    color: #d6e7ff;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-family: var(--font-ui);
+    transition: 0.2s;
+  }
+  .theme-pill-btn.active {
+    background: linear-gradient(180deg, #529cf2, #2264ba);
+    color: #fff;
+    font-weight: 600;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  }
+
+  /* ==========================================================================
+     4. РОБОЧИЙ СТІЛ ТА ШПАЛЕРИ LONGHORN (SVG / CSS AURORA & BLISS)
+     ========================================================================== */
+  #desktop {
+    position: relative;
+    width: 100vw;
+    height: calc(100vh - 36px);
+    overflow: hidden;
+    transition: background 0.5s ease;
+  }
+
+  /* Варіант шпалер 1: Bliss Longhorn (2003-2004 зелений пагорб + блакитне небо) */
+  #desktop.wall-bliss {
+    background:
+      radial-gradient(ellipse 130% 65% at 50% 105%, #3f9c28 0%, #6ac938 42%, #8ae04c 54%, transparent 55%),
+      radial-gradient(ellipse 140% 55% at 82% 102%, #2c7a1a 0%, #52b02c 52%, transparent 53%),
+      linear-gradient(180deg, #1b5ec2 0%, #4e98f5 48%, #a6d4ff 78%, #dff0ff 100%);
+  }
+
+  /* Варіант шпалер 2: Aurora 4074 (легендарне північне сяйво Longhorn) */
+  #desktop.wall-aurora {
+    background:
+      radial-gradient(ellipse 90% 45% at 25% 40%, rgba(46, 229, 178, 0.52) 0%, transparent 65%),
+      radial-gradient(ellipse 85% 50% at 75% 55%, rgba(56, 152, 255, 0.58) 0%, transparent 68%),
+      radial-gradient(ellipse 110% 40% at 50% 85%, rgba(16, 86, 179, 0.7) 0%, transparent 70%),
+      linear-gradient(160deg, #071326 0%, #0d2a4d 45%, #0a4259 75%, #061426 100%);
+  }
+
+  /* Варіант шпалер 3: Slate Wave (темно-синя хвиля WinHEC) */
+  #desktop.wall-slate {
+    background:
+      radial-gradient(circle at 80% 20%, rgba(92, 164, 242, 0.35) 0%, transparent 50%),
+      radial-gradient(ellipse 130% 60% at 20% 95%, rgba(30, 88, 168, 0.65) 0%, transparent 62%),
+      linear-gradient(135deg, #121822 0%, #1e2a3a 50%, #101722 100%);
+  }
+
+  /* Декоративні SVG хвилі поверх фону */
+  #wallpaper-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0.65;
+  }
+
+  /* Іконки робочого столу */
+  #desktop-icons {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 10px 14px;
+    z-index: 2;
+  }
+
+  .desktop-icon {
+    width: 82px;
+    padding: 7px 4px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    color: #fff;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 6px rgba(0, 0, 0, 0.65);
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .desktop-icon:hover {
+    background: rgba(130, 190, 255, 0.24);
+    border-color: rgba(185, 225, 255, 0.45);
+  }
+
+  .desktop-icon.selected {
+    background: rgba(58, 142, 230, 0.45);
+    border-color: rgba(165, 215, 255, 0.85);
+    box-shadow: inset 0 0 8px rgba(255, 255, 255, 0.25);
+  }
+
+  .desktop-icon .ico-glyph {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.5));
+  }
+
+  .desktop-icon .ico-label {
+    font-size: 11.5px;
+    line-height: 1.25;
+    word-break: break-word;
+  }
+
+  /* Водяний знак версії Longhorn */
+  #build-watermark {
+    position: absolute;
+    bottom: 8px;
+    right: 224px;
+    color: rgba(255, 255, 255, 0.82);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+    font-size: 11.5px;
+    text-align: right;
+    pointer-events: none;
+    z-index: 3;
+    transition: right 0.25s ease;
+  }
+  body.sidebar-hidden #build-watermark {
+    right: 14px;
+  }
+
+  /* ==========================================================================
+     5. WINDOWS SIDEBAR (ФІРМОВА БІЧНА ПАНЕЛЬ LONGHORN З ТАЙЛАМИ)
+     ========================================================================== */
+  #windows-sidebar {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 212px;
+    background: var(--sidebar-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-left: 1px solid var(--sidebar-border);
+    box-shadow: -4px 0 18px rgba(0, 0, 0, 0.35);
+    z-index: 40;
+    padding: 8px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+    transition: transform 0.25s ease;
+  }
+
+  body.sidebar-hidden #windows-sidebar {
+    transform: translateX(100%);
+  }
+
+  .sb-tile {
+    background: var(--tile-bg);
+    border: 1px solid var(--tile-border);
+    border-radius: 7px;
+    padding: 8px 9px;
+    color: #fff;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+
+  .sb-tile-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: #d6ebff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* Аналоговий годинник */
+  .clock-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  #analog-clock {
+    width: 110px;
+    height: 110px;
+    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.45));
+  }
+  .digital-date {
+    margin-top: 4px;
+    font-size: 11px;
+    color: #e4f1ff;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.7);
+  }
+
+  /* Слайд-шоу віджет */
+  .slide-box {
+    position: relative;
+    height: 82px;
+    border-radius: 5px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    display: flex;
+    align-items: flex-end;
+    padding: 6px;
+    transition: background 0.4s;
+  }
+  .slide-caption {
+    font-size: 10.5px;
+    background: rgba(0, 0, 0, 0.55);
+    padding: 2px 6px;
+    border-radius: 3px;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+  }
+  .slide-controls {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 5px;
+  }
+  .mini-sb-btn {
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    color: #fff;
+    border-radius: 4px;
+    font-size: 10px;
+    padding: 2px 7px;
+  }
+  .mini-sb-btn:hover {
+    background: rgba(255, 255, 255, 0.35);
+  }
+
+  /* Системний монітор CPU / RAM */
+  .meter-row {
+    margin-bottom: 6px;
+  }
+  .meter-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10.5px;
+    margin-bottom: 2px;
+  }
+  .meter-track {
+    height: 8px;
+    background: rgba(0, 0, 0, 0.45);
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+  .meter-fill {
+    height: 100%;
+    width: 18%;
+    background: linear-gradient(90deg, #4ce67a, #f5d142, #ff5959);
+    transition: width 0.45s ease;
+  }
+
+  /* Швидкі нотатки */
+  #sb-notes {
+    width: 100%;
+    height: 56px;
+    background: rgba(255, 251, 204, 0.92);
+    color: #222;
+    border: 1px solid #d4c46a;
+    border-radius: 4px;
+    padding: 5px;
+    font-family: var(--font-ui);
+    font-size: 11px;
+    resize: none;
+    outline: none;
+  }
+
+  /* Віджет швидкого виклику Longhorn AI */
+  .ai-tile-btn {
+    width: 100%;
+    padding: 7px 8px;
+    border-radius: 5px;
+    border: 1px solid rgba(155, 215, 255, 0.65);
+    background: linear-gradient(180deg, #4b9cf5 0%, #1d64bd 100%);
+    color: #fff;
+    font-weight: 600;
+    font-size: 11.5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  }
+  .ai-tile-btn:hover {
+    background: linear-gradient(180deg, #66afff 0%, #2876d6 100%);
+  }
+
+  /* ==========================================================================
+     6. ВІКОННИЙ МЕНЕДЖЕР (LONGHORN GLASS / PLEX WINDOWS)
+     ========================================================================== */
+  .lh-window {
+    position: absolute;
+    min-width: 320px;
+    min-height: 220px;
+    border-radius: 8px 8px 6px 6px;
+    border: 1px solid var(--win-border);
+    box-shadow: var(--win-glow);
+    background: var(--win-body-bg);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    backdrop-filter: blur(10px);
+    animation: winPop 0.16s ease-out;
+  }
+
+  @keyframes winPop {
+    from { transform: scale(0.95); opacity: 0.6; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .lh-window.maximized {
+    top: 0 !important;
+    left: 0 !important;
+    width: calc(100vw - 212px) !important;
+    height: 100% !important;
+    border-radius: 0;
+  }
+  body.sidebar-hidden .lh-window.maximized {
+    width: 100vw !important;
+  }
+
+  .lh-window.minimized {
+    display: none !important;
+  }
+
+  .win-titlebar {
+    height: 30px;
+    background: var(--win-header-bg);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 6px 0 10px;
+    font-weight: 600;
+    font-size: 12.5px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+    flex-shrink: 0;
+  }
+
+  .lh-window.inactive .win-titlebar {
+    background: var(--win-header-inactive);
+    color: #dbe6f5;
+  }
+
+  .win-title-left {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .win-controls {
+    display: flex;
+    gap: 4px;
+  }
+
+  .win-ctrl-btn {
+    width: 24px;
+    height: 20px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    background: linear-gradient(180deg, rgba(255,255,255,0.32) 0%, rgba(255,255,255,0.08) 100%);
+    color: #fff;
+    font-size: 11px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    text-shadow: 0 1px 1px rgba(0,0,0,0.7);
+  }
+  .win-ctrl-btn:hover {
+    background: linear-gradient(180deg, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0.2) 100%);
+  }
+  .win-ctrl-btn.close-btn {
+    background: linear-gradient(180deg, #f2746b 0%, #c92a1e 50%, #a3180e 100%);
+    border-color: #ffb3ad;
+  }
+  .win-ctrl-btn.close-btn:hover {
+    background: linear-gradient(180deg, #ff8d85 0%, #e03528 100%);
+  }
+
+  .win-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #fff;
+  }
+
+  /* ==========================================================================
+     7. ПАНЕЛЬ ЗАВДАНЬ ТА МЕНЮ «ПУСК» (LONGHORN START MENU)
+     ========================================================================== */
+  #taskbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 36px;
+    background: var(--taskbar-bg);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--taskbar-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 5000;
+    box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.45);
+  }
+
+  #start-btn {
+    height: 34px;
+    padding: 0 16px 0 11px;
+    border-radius: 0 16px 16px 0;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-left: none;
+    background: var(--start-btn-bg);
+    color: #fff;
+    font-weight: 700;
+    font-size: 13.5px;
+    font-style: italic;
+    letter-spacing: 0.3px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    flex-shrink: 0;
+  }
+  #start-btn:hover {
+    background: var(--start-btn-hover);
+  }
+
+  .mini-flag {
+    width: 18px;
+    height: 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5px;
+    transform: skewY(-4deg);
+  }
+  .mini-flag span { border-radius: 1px; }
+
+  #task-windows {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0 10px;
+    overflow-x: auto;
+  }
+
+  .task-tab {
+    height: 26px;
+    min-width: 120px;
+    max-width: 185px;
+    padding: 0 10px;
+    border-radius: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.06) 100%);
+    color: #fff;
+    font-size: 11.5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+  }
+  .task-tab.active {
+    background: linear-gradient(180deg, rgba(110, 180, 255, 0.55) 0%, rgba(35, 95, 175, 0.72) 100%);
+    border-color: #b8dcff;
+    box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.45);
+    font-weight: 600;
+  }
+
+  #system-tray {
+    height: 100%;
+    padding: 0 12px;
+    background: rgba(0, 0, 0, 0.28);
+    border-left: 1px solid rgba(255, 255, 255, 0.22);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #fff;
+    font-size: 11.5px;
+    flex-shrink: 0;
+  }
+
+  .tray-icon {
+    font-size: 14px;
+    opacity: 0.92;
+  }
+  .tray-icon:hover {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+
+  /* Меню «Пуск» */
+  #start-menu {
+    position: fixed;
+    left: 0;
+    bottom: 36px;
+    width: 410px;
+    max-width: 96vw;
+    border-radius: 10px 10px 0 0;
+    border: 1px solid var(--win-border);
+    box-shadow: 0 -6px 32px rgba(0, 0, 0, 0.65);
+    background: #fff;
+    z-index: 6000;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .start-header {
+    height: 54px;
+    background: var(--start-header-bg);
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #fff;
+    border-bottom: 2px solid #f59b25;
+  }
+  .start-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .start-user-pic {
+    width: 38px;
+    height: 38px;
+    border-radius: 6px;
+    border: 2px solid #fff;
+    background: #2f74cc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+  }
+
+  .start-columns {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    min-height: 290px;
+  }
+
+  .start-left {
+    background: #fff;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border-right: 1px solid #c5d5eb;
+  }
+
+  .start-right {
+    background: var(--start-right-bg);
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .start-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 6px 8px;
+    border-radius: 5px;
+    font-size: 12px;
+    color: #162436;
+  }
+  .start-item:hover {
+    background: var(--accent-color);
+    color: #fff;
+  }
+  .start-item .s-ico {
+    font-size: 18px;
+    width: 22px;
+    text-align: center;
+  }
+  .start-item small {
+    display: block;
+    font-size: 10px;
+    opacity: 0.75;
+  }
+
+  .start-search-box {
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px solid #e1e8f2;
+  }
+  #start-search-input {
+    width: 100%;
+    padding: 5px 8px;
+    border: 1px solid #9cb6d9;
+    border-radius: 4px;
+    font-size: 11.5px;
+    outline: none;
+  }
+
+  .start-footer {
+    height: 40px;
+    background: var(--start-header-bg);
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  .power-btn {
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    background: linear-gradient(180deg, #f28d35, #c95d0e);
+    color: #fff;
+    border-radius: 5px;
+    padding: 5px 11px;
+    font-size: 11.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .power-btn.shutdown {
+    background: linear-gradient(180deg, #eb574d, #b51f16);
+  }
+
+  /* ==========================================================================
+     8. КОНТЕКСТНЕ МЕНЮ РОБОЧОГО СТОЛУ (ГРАДІЄНТ BUILD 4008)
+     ========================================================================== */
+  #context-menu {
+    position: fixed;
+    width: 225px;
+    border-radius: 6px;
+    border: 1px solid #6b8cb8;
+    background: linear-gradient(180deg, #ffffff 0%, #e4effc 65%, #c5dcf7 100%);
+    box-shadow: 4px 6px 18px rgba(0, 0, 0, 0.42);
+    padding: 4px;
+    z-index: 8000;
+    display: none;
+    flex-direction: column;
+  }
+
+  .ctx-item {
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    color: #132338;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .ctx-item:hover {
+    background: linear-gradient(180deg, #529cf2, #2568c4);
+    color: #fff;
+  }
+  .ctx-sep {
+    height: 1px;
+    background: rgba(95, 132, 184, 0.35);
+    margin: 4px 6px;
+  }
+
+  /* ==========================================================================
+     9. ВНУТРІШНІ СТИЛІ ВБУДОВАНИХ ПРОГРАМ LONGHORN
+     ========================================================================== */
+  /* Провідник Longhorn (WinFS Explorer) */
+  .lh-toolbar {
+    height: 44px;
+    background: linear-gradient(180deg, #f7faff 0%, #dce8f7 100%);
+    border-bottom: 1px solid #adc4e3;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 10px;
+    flex-shrink: 0;
+  }
+
+  .lh-back-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid #2b6e1d;
+    background: radial-gradient(circle at 35% 30%, #8ce874, #339c1e 65%, #1f6e10 100%);
+    color: #fff;
+    font-weight: bold;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+  }
+  .lh-back-btn:disabled {
+    opacity: 0.45;
+  }
+
+  .lh-address-bar {
+    flex: 1;
+    height: 26px;
+    background: #fff;
+    border: 1px solid #8eaed6;
+    border-radius: 4px;
+    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    font-size: 12px;
+    color: #1a2d47;
+  }
+
+  .explorer-body {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+  }
+
+  .explorer-sidebar {
+    width: 165px;
+    background: linear-gradient(180deg, #6495db 0%, #3d6cb8 100%);
+    padding: 10px 8px;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+  }
+
+  .exp-task-card {
+    background: rgba(255, 255, 255, 0.92);
+    color: #17335c;
+    border-radius: 5px;
+    overflow: hidden;
+    font-size: 11px;
+  }
+  .exp-task-head {
+    background: linear-gradient(90deg, #dce9fa, #b8d2f5);
+    padding: 5px 8px;
+    font-weight: 700;
+  }
+  .exp-task-list {
+    padding: 5px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .exp-task-link {
+    color: #1b56a8;
+    text-decoration: none;
+  }
+  .exp-task-link:hover {
+    text-decoration: underline;
+  }
+
+  .explorer-grid {
+    flex: 1;
+    padding: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 12px;
+    overflow-y: auto;
+    background: #fff;
+  }
+
+  .explorer-item {
+    width: 96px;
+    padding: 8px 6px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    font-size: 11.5px;
+  }
+  .explorer-item:hover {
+    background: #e8f2ff;
+    border-color: #a6cbff;
+  }
+  .explorer-item.selected {
+    background: #cce2ff;
+    border-color: #4f94f0;
+  }
+  .explorer-item .e-ico {
+    font-size: 32px;
+    margin-bottom: 4px;
+  }
+
+  /* Фірмова нижня панель деталей Longhorn (Preview Pane) */
+  .lh-preview-pane {
+    height: 46px;
+    background: linear-gradient(180deg, #e1ecf9 0%, #c6daf2 100%);
+    border-top: 1px solid #9eb9de;
+    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11.5px;
+    color: #1b3252;
+    flex-shrink: 0;
+  }
+
+  /* Диспетчер пристроїв */
+  .dev-tree {
+    flex: 1;
+    padding: 10px 14px;
+    overflow-y: auto;
+    font-size: 12px;
+  }
+  .dev-cat {
+    font-weight: 600;
+    margin: 6px 0 3px;
+    color: #1a3354;
+  }
+  .dev-node {
+    padding: 4px 8px 4px 22px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .dev-node:hover {
+    background: #e8f1fc;
+  }
+  .warn-badge {
+    background: #ffd43b;
+    color: #4a3500;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 10px;
+    font-size: 10.5px;
+    border: 1px solid #d9a300;
+  }
+  .ok-badge {
+    background: #d3f9d8;
+    color: #185c24;
+    padding: 1px 6px;
+    border-radius: 10px;
+    font-size: 10.5px;
+  }
+
+  /* Блокнот */
+  .notepad-menu {
+    background: #f0f4fa;
+    border-bottom: 1px solid #ccd8e8;
+    padding: 4px 8px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .np-btn {
+    border: 1px solid #b4c6de;
+    background: #fff;
+    border-radius: 4px;
+    padding: 3px 8px;
+    font-size: 11.5px;
+  }
+  .np-btn:hover {
+    background: #e3eeff;
+  }
+  .notepad-area {
+    flex: 1;
+    border: none;
+    outline: none;
+    padding: 10px;
+    font-family: 'Consolas', 'Lucida Console', monospace;
+    font-size: 13px;
+    resize: none;
+    line-height: 1.45;
+  }
+  .notepad-status {
+    height: 22px;
+    background: #eef3fa;
+    border-top: 1px solid #ccd8e8;
+    padding: 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #475b75;
+  }
+
+  /* Internet Explorer 6 Longhorn */
+  .ie-page {
+    flex: 1;
+    padding: 16px 20px;
+    overflow-y: auto;
+    line-height: 1.55;
+    color: #1b2838;
+  }
+  .ie-banner {
+    background: linear-gradient(90deg, #1b59b5, #4d94f5);
+    color: #fff;
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin-bottom: 14px;
+  }
+  .ie-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .ie-tab-btn {
+    padding: 5px 10px;
+    border-radius: 4px;
+    border: 1px solid #9ebce3;
+    background: #eaf2fc;
+    color: #15458a;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .ie-tab-btn.active {
+    background: #1f64c7;
+    color: #fff;
+  }
+
+  /* Longhorn AI Assistant */
+  .ai-chat-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(180deg, #eef5ff 0%, #dce9fa 100%);
+    overflow: hidden;
+  }
+  .ai-header-card {
+    padding: 8px 12px;
+    background: rgba(255, 255, 255, 0.78);
+    border-bottom: 1px solid #b5cde8;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .ai-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #7ce8ff, #1f6ed4);
+    border: 2px solid #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    box-shadow: 0 2px 6px rgba(0, 60, 140, 0.35);
+  }
+  .ai-messages {
+    flex: 1;
+    padding: 10px 12px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .ai-msg {
+    max-width: 86%;
+    padding: 8px 11px;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.45;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+    white-space: pre-wrap;
+  }
+  .ai-msg.bot {
+    align-self: flex-start;
+    background: #fff;
+    border: 1px solid #b6cceb;
+    color: #16263b;
+  }
+  .ai-msg.user {
+    align-self: flex-end;
+    background: linear-gradient(180deg, #438ee8, #2466bd);
+    color: #fff;
+  }
+  .ai-input-bar {
+    padding: 8px;
+    background: #d2e2f7;
+    border-top: 1px solid #acc4e3;
+    display: flex;
+    gap: 6px;
+  }
+  .ai-input-bar input {
+    flex: 1;
+    padding: 6px 9px;
+    border-radius: 5px;
+    border: 1px solid #8aaad4;
+    outline: none;
+    font-size: 12px;
+  }
+
+  /* ==========================================================================
+     10. СИНІЙ ЕКРАН СМЕРТІ (LONGHORN BSOD)
+     ========================================================================== */
+  #bsod-screen {
+    position: fixed;
+    inset: 0;
+    background: #0000aa;
+    color: #ffffff;
+    font-family: 'Consolas', 'Lucida Console', monospace;
+    padding: 44px 48px;
+    z-index: 100000;
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  .bsod-reboot-btn {
+    align-self: flex-start;
+    margin-top: 20px;
+    padding: 10px 18px;
+    background: #ffffff;
+    color: #0000aa;
+    border: 2px solid #a8c7ff;
+    font-family: var(--font-ui);
+    font-weight: 700;
+    font-size: 13px;
+    border-radius: 4px;
+  }
+  .bsod-reboot-btn:hover {
+    background: #dce8ff;
+  }
+
+  /* Системне діалогове вікно (замість alert/confirm) */
+  #lh-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
+    z-index: 9500;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .lh-modal-box {
+    width: 360px;
+    max-width: 92vw;
+    background: #f2f6fc;
+    border-radius: 8px;
+    border: 1px solid var(--win-border);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+    overflow: hidden;
+  }
+  .lh-modal-body {
+    padding: 16px;
+    font-size: 12.5px;
+    color: #19293d;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .lh-modal-footer {
+    padding: 8px 14px;
+    background: #e1eaf7;
+    border-top: 1px solid #c5d5eb;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  @media (max-width: 680px) {
+    #windows-sidebar { width: 175px; }
+    #build-watermark { right: 185px; font-size: 10px; }
+    .logon-brand { border-right: none; padding-right: 0; text-align: center; }
+  }
+</style>
+</head>
+<body class="theme-slate">
+
+<!-- ==========================================================================
+     1. ЕКРАН ЗАВАНТАЖЕННЯ (BOOT SCREEN)
+     ========================================================================== -->
+<div id="boot-screen">
+  <div class="boot-logo-wrap">
+    <div class="win-flag">
+      <span class="p1"></span><span class="p2"></span>
+      <span class="p3"></span><span class="p4"></span>
+    </div>
+    <div class="boot-title">
+      Microsoft<sup>®</sup>
+      <strong>Windows <em>Longhorn</em></strong>
+    </div>
+  </div>
+  <div class="boot-bar-container">
+    <div class="boot-bar-runner">
+      <div></div><div></div><div></div>
+    </div>
+  </div>
+  <div class="boot-footer">
+    © Корпорація Майкрософт (Microsoft Corporation), 2003–2004.<br>
+    Завантаження ядра NT 6.0 та підсистеми WinFS...
+  </div>
+</div>
+
+<!-- ==========================================================================
+     2. ЕКРАН ВХОДУ (WELCOME / LOGON SCREEN)
+     ========================================================================== -->
+<div id="logon-screen">
+  <div class="logon-top-bar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="mini-flag">
+        <span style="background:#e53935"></span><span style="background:#43a047"></span>
+        <span style="background:#1e88e5"></span><span style="background:#fdd835"></span>
+      </div>
+      <strong style="font-size:14px;">Windows Longhorn Beta</strong>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span style="font-size:12px;color:#cbe2ff;">Тема оформлення:</span>
+      <div class="theme-pill-switch">
+        <button class="theme-pill-btn" id="logon-btn-plex" onclick="setSystemTheme('plex')">Plex (Build 4008)</button>
+        <button class="theme-pill-btn active" id="logon-btn-slate" onclick="setSystemTheme('slate')">Slate / Aero (Build 4074)</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="logon-center">
+    <div class="logon-brand">
+      <h1>Windows <strong>Longhorn</strong></h1>
+      <p id="logon-build-label">Збірка 4074.idx02.040425-1535 (WinHEC Preview)</p>
+      <div class="cad-hint">⌨️ Натисніть <strong>Ctrl + Alt + Del</strong> або клікніть на профіль праворуч</div>
+    </div>
+
+    <div class="user-card" onclick="loginToDesktop()">
+      <div class="user-avatar">🧑‍💻</div>
+      <div class="user-info">
+        <h3>Адміністратор (Beta Tester)</h3>
+        <span>Натисніть для входу в систему</span>
+        <span style="color:#8ce99a;margin-top:3px;">● WinFS & Avalon готові</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="logon-bottom-bar">
+    <button class="power-btn shutdown" onclick="rebootSystem()">🔄 Перезавантажити комп'ютер</button>
+    <span style="font-size:11.5px;color:#b8d4f7;">Для ознайомлення та тестування. Лише для розробників.</span>
+  </div>
+</div>
+
+<!-- ==========================================================================
+     3. РОБОЧИЙ СТІЛ LONGHORN
+     ========================================================================== -->
+<div id="desktop" class="wall-aurora" oncontextmenu="openDesktopContextMenu(event)" onclick="handleDesktopClick(event)">
+  <!-- Абстрактні хвилі Aurora / Bliss через SVG -->
+  <svg id="wallpaper-svg" viewBox="0 0 1440 900" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="waveGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#69f0ae" stop-opacity="0.35"/>
+        <stop offset="50%" stop-color="#40c4ff" stop-opacity="0.25"/>
+        <stop offset="100%" stop-color="#7c4dff" stop-opacity="0.15"/>
+      </linearGradient>
+      <linearGradient id="waveGrad2" x1="100%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
+        <stop offset="100%" stop-color="#18ffff" stop-opacity="0.05"/>
+      </linearGradient>
+    </defs>
+    <path d="M-100,520 C260,340 540,680 920,440 C1180,280 1350,390 1560,260 L1560,920 L-100,920 Z" fill="url(#waveGrad1)"/>
+    <path d="M-80,680 C340,560 660,760 1060,540 C1280,420 1400,490 1560,410 L1560,920 L-80,920 Z" fill="url(#waveGrad2)"/>
+  </svg>
+
+  <!-- Контейнер іконок робочого столу -->
+  <div id="desktop-icons"></div>
+
+  <!-- Водяний знак версії у правому нижньому куті -->
+  <div id="build-watermark">
+    Windows Longhorn Build 4074.idx02.040425-1535 (Evaluation Copy)<br>
+    Лише для тестування. Збірка для ознайомлення.
+  </div>
+
+  <!-- Контейнер для відкритих вікон -->
+  <div id="windows-container"></div>
+
+  <!-- Права бічна панель Windows Sidebar -->
+  <aside id="windows-sidebar">
+    <!-- Тайли-віджети -->
+    <div class="sb-tile">
+      <div class="sb-tile-title">
+        <span>🕒 Годинник Longhorn</span>
+        <span id="digital-time-mini">12:00</span>
+      </div>
+      <div class="clock-wrap">
+        <svg id="analog-clock" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="46" fill="rgba(12,24,42,0.65)" stroke="#9ac8ff" stroke-width="2.5"/>
+          <circle cx="50" cy="50" r="41" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>
+          <g stroke="#dceeff" stroke-width="2">
+            <line x1="50" y1="7" x2="50" y2="13"/>
+            <line x1="50" y1="87" x2="50" y2="93"/>
+            <line x1="7" y1="50" x2="13" y2="50"/>
+            <line x1="87" y1="50" x2="93" y2="50"/>
+          </g>
+          <line id="clock-hour" x1="50" y1="50" x2="50" y2="27" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+          <line id="clock-min" x1="50" y1="50" x2="50" y2="17" stroke="#8ce0ff" stroke-width="2.2" stroke-linecap="round"/>
+          <line id="clock-sec" x1="50" y1="50" x2="50" y2="14" stroke="#ff6b6b" stroke-width="1.2" stroke-linecap="round"/>
+          <circle cx="50" cy="50" r="3" fill="#fff"/>
+        </svg>
+        <div class="digital-date" id="digital-date-label">Неділя, 25 квітня 2004</div>
+      </div>
+    </div>
+
+    <!-- Системний монітор CPU / RAM -->
+    <div class="sb-tile">
+      <div class="sb-tile-title">
+        <span>📊 Монітор системи</span>
+        <span id="proc-count-label">18 проц.</span>
+      </div>
+      <div class="meter-row">
+        <div class="meter-label"><span>CPU (Pentium 4 3.0GHz)</span><strong id="cpu-val">14%</strong></div>
+        <div class="meter-track"><div class="meter-fill" id="cpu-bar"></div></div>
+      </div>
+      <div class="meter-row" style="margin-bottom:0;">
+        <div class="meter-label"><span>RAM (explorer.exe leak)</span><strong id="ram-val">312 МБ</strong></div>
+        <div class="meter-track"><div class="meter-fill" id="ram-bar" style="width:32%"></div></div>
+      </div>
+    </div>
+
+    <!-- Слайд-шоу зображень -->
+    <div class="sb-tile">
+      <div class="sb-tile-title">
+        <span>🖼️ Слайд-шоу</span>
+        <span id="slide-idx-label">1 / 3</span>
+      </div>
+      <div class="slide-box" id="sb-slide-box">
+        <div class="slide-caption">
+          <span id="sb-slide-title">Aurora_4074.jpg</span>
+          <span>1024×768</span>
+        </div>
+      </div>
+      <div class="slide-controls">
+        <button class="mini-sb-btn" onclick="changeSidebarSlide(-1)">◀ Назад</button>
+        <button class="mini-sb-btn" onclick="changeSidebarSlide(1)">Далі ▶</button>
+      </div>
+    </div>
+
+    <!-- Швидкі нотатки -->
+    <div class="sb-tile">
+      <div class="sb-tile-title">
+        <span>📝 Швидкі нотатки</span>
+        <span style="font-size:9.5px;opacity:0.8;">Автозбереження</span>
+      </div>
+      <textarea id="sb-notes" placeholder="Запишіть ідею або нотатку..."></textarea>
+    </div>
+
+    <!-- Виклик Longhorn AI Assistant -->
+    <div class="sb-tile" style="padding:6px;">
+      <button class="ai-tile-btn" onclick="openApp('ai')">
+        <span>✨</span> Longhorn AI Assistant
+      </button>
+    </div>
+  </aside>
+</div>
+
+<!-- ==========================================================================
+     4. ПАНЕЛЬ ЗАВДАНЬ ТА МЕНЮ «ПУСК»
+     ========================================================================== -->
+<div id="taskbar">
+  <button id="start-btn" onclick="toggleStartMenu(event)">
+    <div class="mini-flag">
+      <span style="background:#ff6e40"></span><span style="background:#69f0ae"></span>
+      <span style="background:#40c4ff"></span><span style="background:#ffd740"></span>
+    </div>
+    Пуск
+  </button>
+
+  <div id="task-windows"></div>
+
+  <div id="system-tray">
+    <span class="tray-icon clickable" title="Перемкнути тему Plex / Slate" onclick="toggleThemeQuick()">🎨</span>
+    <span class="tray-icon clickable" title="Показати / приховати Sidebar" onclick="toggleSidebar()">◫</span>
+    <span class="tray-icon clickable" id="sound-toggle-btn" title="Звукові ефекти увімкнено" onclick="toggleSound()">🔊</span>
+    <span id="tray-clock" style="font-weight:600;margin-left:2px;">12:00</span>
+  </div>
+</div>
+
+<!-- Меню «Пуск» -->
+<div id="start-menu" onclick="event.stopPropagation()">
+  <div class="start-header">
+    <div class="start-user">
+      <div class="start-user-pic">🧑‍💻</div>
+      <div>
+        <div>Адміністратор</div>
+        <div style="font-size:10.5px;font-weight:400;opacity:0.85;" id="start-build-sub">Longhorn Build 4074 (Slate)</div>
+      </div>
+    </div>
+    <div class="mini-flag" style="width:24px;height:21px;">
+      <span style="background:#ff6e40"></span><span style="background:#69f0ae"></span>
+      <span style="background:#40c4ff"></span><span style="background:#ffd740"></span>
+    </div>
+  </div>
+
+  <div class="start-columns">
+    <div class="start-left">
+      <div id="start-app-list" style="display:flex;flex-direction:column;gap:2px;"></div>
+      <div class="start-search-box">
+        <input type="text" id="start-search-input" placeholder="🔍 Пошук програм..." oninput="filterStartMenu(this.value)">
+      </div>
+    </div>
+
+    <div class="start-right">
+      <div class="start-item" onclick="openApp('explorer', 'C:'); closeStartMenu();">
+        <span class="s-ico">💻</span> <strong>Мій комп'ютер</strong>
+      </div>
+      <div class="start-item" onclick="openApp('explorer', 'Мої документи'); closeStartMenu();">
+        <span class="s-ico">📁</span> <strong>Мої документи</strong>
+      </div>
+      <div class="start-item" onclick="openApp('explorer', 'Фотографії'); closeStartMenu();">
+        <span class="s-ico">🖼️</span> Мої малюнки
+      </div>
+      <div class="start-item" onclick="openApp('explorer', 'Музика'); closeStartMenu();">
+        <span class="s-ico">🎵</span> Моя музика
+      </div>
+      <div class="ctx-sep"></div>
+      <div class="start-item" onclick="openApp('devmgr'); closeStartMenu();">
+        <span class="s-ico">⚙️</span> Диспетчер пристроїв
+      </div>
+      <div class="start-item" onclick="openApp('settings'); closeStartMenu();">
+        <span class="s-ico">🎨</span> Налаштування тем
+      </div>
+      <div class="start-item" onclick="openApp('ai'); closeStartMenu();">
+        <span class="s-ico">✨</span> Longhorn AI Assistant
+      </div>
+    </div>
+  </div>
+
+  <div class="start-footer">
+    <button class="power-btn" onclick="logOffToWelcome()">🔑 Вихід із системи</button>
+    <button class="power-btn shutdown" onclick="rebootSystem()">⏻ Завершення роботи</button>
+  </div>
+</div>
+
+<!-- Контекстне меню робочого столу -->
+<div id="context-menu" onclick="event.stopPropagation()">
+  <div class="ctx-item" onclick="cycleWallpaper(); closeContextMenu();">
+    <span>🖼️ Змінити шпалери</span><span>▶</span>
+  </div>
+  <div class="ctx-item" onclick="toggleThemeQuick(); closeContextMenu();">
+    <span>🎨 Тема: Plex / Slate (Aero)</span><span>↻</span>
+  </div>
+  <div class="ctx-item" onclick="toggleSidebar(); closeContextMenu();">
+    <span>◫ Увімкнути / вимкнути Sidebar</span>
+  </div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" onclick="createNewDesktopFolder(); closeContextMenu();">
+    <span>📁 Створити папку</span>
+  </div>
+  <div class="ctx-item" onclick="openApp('notepad'); closeContextMenu();">
+    <span>📝 Створити текстовий документ</span>
+  </div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" onclick="openApp('settings'); closeContextMenu();">
+    <span>⚙️ Властивості та теми системи</span>
+  </div>
+</div>
+
+<!-- Кастомне модальне вікно повідомлень -->
+<div id="lh-modal-overlay">
+  <div class="lh-modal-box">
+    <div class="win-titlebar" style="cursor:default;">
+      <span id="lh-modal-title">Windows Longhorn</span>
+      <button class="win-ctrl-btn close-btn" onclick="closeLhModal()">✕</button>
+    </div>
+    <div class="lh-modal-body">
+      <div id="lh-modal-icon" style="font-size:28px;">ℹ️</div>
+      <div id="lh-modal-text" style="flex:1;line-height:1.45;"></div>
+    </div>
+    <div class="lh-modal-footer" id="lh-modal-footer">
+      <button class="np-btn" onclick="closeLhModal()">OK</button>
+    </div>
+  </div>
+</div>
+
+<!-- Синій екран смерті (BSoD Longhorn) -->
+<div id="bsod-screen">
+  <div>
+    <p>Виявлено критичну помилку, і роботу Windows Longhorn зупинено, щоб запобігти пошкодженню комп'ютера.</p>
+    <p><strong>DRIVER_IRQL_NOT_LESS_OR_EQUAL</strong></p>
+    <p>Якщо ви бачите цей екран зупинки вперше, перезавантажте комп'ютер. Якщо цей екран з'явиться знову, перевірте драйвер відеопідсистеми LDDM (Longhorn Display Driver Model) в Диспетчері пристроїв.</p>
+    <p>Технічна інформація:<br>
+    *** STOP: 0x000000D1 (0x0000000C, 0x00000002, 0x00000000, 0xF86B5A89)<br>
+    *** longhorn_lddm.sys — Address F86B5A89 base at F86A0000, DateStamp 408d4211</p>
+    <button class="bsod-reboot-btn" onclick="rebootFromBsod()">🔄 Перезавантажити Windows Longhorn</button>
+  </div>
+  <div style="font-size:12px;opacity:0.8;">Збір аварійного дампа фізичної пам'яті завершено. Зверніться до команди розробників Microsoft Beta.</div>
+</div>
+
+<script>
+  /* ==========================================================================
+     1. СИНТЕЗАТОР РЕТРО-ЗВУКІВ (WEB AUDIO API БЕЗ ЗОВНІШНІХ ФАЙЛІВ)
+     ========================================================================== */
+  const SoundFX = {
+    enabled: true,
+    ctx: null,
+    init() {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) this.ctx = new AudioCtx();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume();
+      }
+    },
+    playTone(freq, type, duration, vol = 0.08, delay = 0) {
+      if (!this.enabled) return;
+      try {
+        this.init();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+        gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(this.ctx.currentTime + delay);
+        osc.stop(this.ctx.currentTime + delay + duration);
+      } catch (e) {}
+    },
+    click() {
+      this.playTone(950, 'sine', 0.045, 0.05);
+    },
+    openWin() {
+      this.playTone(440, 'triangle', 0.12, 0.06, 0);
+      this.playTone(660, 'triangle', 0.15, 0.06, 0.06);
+    },
+    error() {
+      this.playTone(190, 'sawtooth', 0.22, 0.09, 0);
+      this.playTone(150, 'sawtooth', 0.28, 0.09, 0.12);
+    },
+    startup() {
+      // Легендарний кришталевий акорд Longhorn / Aero
+      const notes = [329.63, 493.88, 659.25, 739.99, 987.77];
+      notes.forEach((n, idx) => {
+        this.playTone(n, 'sine', 0.95, 0.06, idx * 0.14);
+      });
+    }
+  };
+
+  function toggleSound() {
+    SoundFX.enabled = !SoundFX.enabled;
+    const btn = document.getElementById('sound-toggle-btn');
+    btn.textContent = SoundFX.enabled ? '🔊' : '🔇';
+    btn.title = SoundFX.enabled ? 'Звукові ефекти увімкнено' : 'Звук вимкнено';
+    if (SoundFX.enabled) SoundFX.click();
+  }
+
+  /* ==========================================================================
+     2. СТАН СИСТЕМИ ТА ВІРТУАЛЬНА ФАЙЛОВА СИСТЕМА (WinFS)
+     ========================================================================== */
+  const SystemState = {
+    theme: 'slate', // 'plex' або 'slate'
+    wallpaperIdx: 0,
+    wallpapers: ['wall-aurora', 'wall-bliss', 'wall-slate'],
+    wallpaperNames: ['Aurora 4074 (Північне сяйво)', 'Bliss Longhorn (Зелені пагорби)', 'Slate Wave (Темна хвиля)'],
+    zIndexCounter: 100,
+    windows: [],
+    activeWindowId: null,
+    sidebarSlideIdx: 0,
+    ramBase: 312,
+    driverFixed: { video: false, audio: false }
+  };
+
+  // Віртуальна файлова система WinFS
+  const VirtualFS = {
+    'C:': [
+      { name: 'Windows', type: 'folder', target: 'Windows', desc: 'Системна папка Windows Longhorn (Build 4074)' },
+      { name: 'Program Files', type: 'folder', target: 'Program Files', desc: 'Встановлені програми x86' },
+      { name: 'Мої документи', type: 'folder', target: 'Мої документи', desc: 'Особисті документи користувача' },
+      { name: 'boot.ini', type: 'text', content: '[boot loader]\ntimeout=5\ndefault=multi(0)disk(0)rdisk(0)partition(1)\\WINDOWS\n[operating systems]\nmulti(0)disk(0)rdisk(0)partition(1)\\WINDOWS="Microsoft Windows Longhorn (Build 4074)" /NOEXECUTE=OPTIN /FASTDETECT', desc: 'Файл конфігурації завантажувача NT' }
+    ],
+    'Windows': [
+      { name: 'System32', type: 'folder', target: 'System32', desc: 'Бібліотеки ядра та драйвери LDDM' },
+      { name: 'winver.txt', type: 'text', content: 'Microsoft Windows Longhorn (Codename Vista)\nЗбірка 4074.idx02.040425-1535\nПідсистема графіки: Avalon / DCE (Desktop Compositing Engine)\nФайлова система: WinFS Beta', desc: 'Інформація про версію збірки' }
+    ],
+    'System32': [
+      { name: 'longhorn_lddm.sys', type: 'sys', desc: 'Експериментальний відеодрайвер LDDM (нестабільний у бета-версії)' },
+      { name: 'winfs.dll', type: 'sys', desc: 'Рушій об’єктної файлової системи WinFS' }
+    ],
+    'Program Files': [
+      { name: 'Internet Explorer 6', type: 'app', appId: 'ie', desc: 'Оглядач інтернету Longhorn Edition' },
+      { name: 'Half-Life 2 Beta', type: 'app', appId: 'hl2', desc: 'Тестова збірка Source Engine (DirectX 9)' }
+    ],
+    'Мої документи': [
+      { name: 'Нотатки_Longhorn.txt', type: 'text', content: 'Список завдань для тестування збірки 4074:\n1. Перевірити роботу прозорості вікон Slate / Aero.\n2. Протестувати швидкість пошуку у WinFS.\n3. Оновити драйвер відеокарти ATI Radeon 9800 Pro.\n4. Увага: процес explorer.exe поступово споживає оперативну пам’ять!', desc: 'Текстовий документ (1 КБ)' },
+      { name: 'Музика', type: 'folder', target: 'Музика', desc: 'Аудіозаписи та системні мелодії' },
+      { name: 'Фотографії', type: 'folder', target: 'Фотографії', desc: 'Зображення та шпалери робочого столу' }
+    ],
+    'Музика': [
+      { name: 'Longhorn_Startup_Theme.wav', type: 'audio', desc: 'Системна мелодія входу в Windows Longhorn' },
+      { name: 'WinHEC_2004_Ambient.mp3', type: 'audio', desc: 'Фонова композиція презентації Білла Гейтса' }
+    ],
+    'Фотографії': [
+      { name: 'Aurora_4074.jpg', type: 'image', bg: 'linear-gradient(135deg, #071936, #1ee0ac, #3898ff)', desc: 'Фірмові шпалери північного сяйва (1024×768)' },
+      { name: 'Bliss_Longhorn.jpg', type: 'image', bg: 'linear-gradient(180deg, #3c8ce7 0%, #96d1ff 55%, #49a82e 56%, #2c7a1a 100%)', desc: 'Оновлені зелені пагорби (1024×768)' },
+      { name: 'Plex_Concept_2003.jpg', type: 'image', bg: 'linear-gradient(135deg, #1b4f9c, #59a5f5, #b8dcff)', desc: 'Концепт інтерфейсу Plex збірки 4008' }
+    ],
+    'DVD-привід (D:)': [
+      { name: 'LONGHORN_4074_X86.ISO', type: 'sys', desc: 'Образ дистрибутиву WinHEC 2004 (698 МБ)' },
+      { name: 'README_BETA.txt', type: 'text', content: 'УВАГА ТЕСТУВАЛЬНИКАМ!\nЦя попередня версія Windows Longhorn призначена лише для демонстрації технологій Avalon, Indigo та WinFS. Можливі витоки пам’яті та помилки відеодрайверів.', desc: 'Інструкція бета-тестувальника' }
+    ]
+  };
+
+  // Іконки робочого столу
+  const DesktopItems = [
+    { id: 'mycomp', title: "Мій комп'ютер", icon: '💻', action: () => openApp('explorer', 'ROOT') },
+    { id: 'mydocs', title: 'Мої документи', icon: '📁', action: () => openApp('explorer', 'Мої документи') },
+    { id: 'ie', title: 'Internet Explorer', icon: '🌐', action: () => openApp('ie') },
+    { id: 'notepad', title: 'Блокнот', icon: '📝', action: () => openApp('notepad') },
+    { id: 'devmgr', title: 'Диспетчер пристроїв', icon: '🛠️', action: () => openApp('devmgr') },
+    { id: 'settings', title: 'Налаштування тем', icon: '🎨', action: () => openApp('settings') },
+    { id: 'ai', title: 'Longhorn AI', icon: '✨', action: () => openApp('ai') },
+    { id: 'hl2', title: 'Half-Life 2 Beta', icon: '☢️', action: () => openApp('hl2') }
+  ];
+
+  // Програми для меню «Пуск»
+  const StartApps = [
+    { id: 'ie', title: 'Internet Explorer 6', sub: 'Longhorn Edition', icon: '🌐', action: () => openApp('ie') },
+    { id: 'explorer', title: 'Провідник WinFS', sub: 'Огляд файлів та папок', icon: '📂', action: () => openApp('explorer', 'ROOT') },
+    { id: 'notepad', title: 'Блокнот', sub: 'Редактор тексту', icon: '📝', action: () => openApp('notepad') },
+    { id: 'devmgr', title: 'Диспетчер пристроїв', sub: 'Обладнання та драйвери', icon: '🛠️', action: () => openApp('devmgr') },
+    { id: 'ai', title: 'Longhorn AI Assistant', sub: 'ШІ-помічник Gemini', icon: '✨', action: () => openApp('ai') },
+    { id: 'hl2', title: 'Half-Life 2 Beta (DX9)', sub: 'Тестова гра / Демо', icon: '☢️', action: () => openApp('hl2') }
+  ];
+
+  /* ==========================================================================
+     3. ЗАВАНТАЖЕННЯ, ЕКРАН ВХОДУ ТА КЕРУВАННЯ ТЕМАМИ
+     ========================================================================== */
+  window.addEventListener('DOMContentLoaded', () => {
+    renderDesktopIcons();
+    renderStartAppList(StartApps);
+    initSidebarWidgets();
+    updateSystemMonitor();
+
+    // Симуляція завантаження Boot Screen
+    setTimeout(() => {
+      const boot = document.getElementById('boot-screen');
+      const logon = document.getElementById('logon-screen');
+      boot.style.opacity = '0';
+      setTimeout(() => {
+        boot.style.display = 'none';
+        logon.style.display = 'flex';
+      }, 600);
+    }, 2400);
+
+    // Гарячі клавіші Ctrl + Alt + Del або Ctrl + Enter на екрані входу
+    window.addEventListener('keydown', (e) => {
+      const logon = document.getElementById('logon-screen');
+      if (logon.style.display === 'flex') {
+        if ((e.ctrlKey && e.altKey && e.key === 'Delete') || e.key === 'Enter') {
+          loginToDesktop();
+        }
+      }
+    });
+  });
+
+  function loginToDesktop() {
+    SoundFX.startup();
+    const logon = document.getElementById('logon-screen');
+    logon.style.opacity = '0';
+    setTimeout(() => {
+      logon.style.display = 'none';
+      logon.style.opacity = '1';
+    }, 420);
+  }
+
+  function logOffToWelcome() {
+    SoundFX.click();
+    closeStartMenu();
+    const logon = document.getElementById('logon-screen');
+    logon.style.display = 'flex';
+    logon.style.opacity = '1';
+  }
+
+  function rebootSystem() {
+    SoundFX.click();
+    closeStartMenu();
+    const boot = document.getElementById('boot-screen');
+    const logon = document.getElementById('logon-screen');
+    boot.style.display = 'flex';
+    boot.style.opacity = '1';
+    setTimeout(() => {
+      boot.style.opacity = '0';
+      setTimeout(() => {
+        boot.style.display = 'none';
+        logon.style.display = 'flex';
+      }, 600);
+    }, 2000);
+  }
+
+  function setSystemTheme(theme) {
+    SoundFX.click();
+    SystemState.theme = theme;
+    document.body.classList.remove('theme-plex', 'theme-slate');
+    document.body.classList.add('theme-' + theme);
+
+    const btnPlex = document.getElementById('logon-btn-plex');
+    const btnSlate = document.getElementById('logon-btn-slate');
+    if (btnPlex && btnSlate) {
+      btnPlex.classList.toggle('active', theme === 'plex');
+      btnSlate.classList.toggle('active', theme === 'slate');
+    }
+
+    const wm = document.getElementById('build-watermark');
+    const logonLbl = document.getElementById('logon-build-label');
+    const startSub = document.getElementById('start-build-sub');
+
+    if (theme === 'plex') {
+      wm.innerHTML = 'Windows Longhorn Build 4008.main.030219-1906 (Evaluation Copy)<br>Тема оформлення: Plex (Milestone 4)';
+      if (logonLbl) logonLbl.textContent = 'Збірка 4008.main.030219-1906 (Milestone 4 Plex)';
+      if (startSub) startSub.textContent = 'Longhorn Build 4008 (Plex)';
+      setWallpaper(1); // Bliss Longhorn
+    } else {
+      wm.innerHTML = 'Windows Longhorn Build 4074.idx02.040425-1535 (Evaluation Copy)<br>Тема оформлення: Slate / Aero (WinHEC)';
+      if (logonLbl) logonLbl.textContent = 'Збірка 4074.idx02.040425-1535 (WinHEC Preview)';
+      if (startSub) startSub.textContent = 'Longhorn Build 4074 (Slate)';
+      setWallpaper(0); // Aurora 4074
+    }
+  }
+
+  function toggleThemeQuick() {
+    setSystemTheme(SystemState.theme === 'slate' ? 'plex' : 'slate');
+  }
+
+  function setWallpaper(idx) {
+    SystemState.wallpaperIdx = idx % SystemState.wallpapers.length;
+    const desk = document.getElementById('desktop');
+    SystemState.wallpapers.forEach(w => desk.classList.remove(w));
+    desk.classList.add(SystemState.wallpapers[SystemState.wallpaperIdx]);
+  }
+
+  function cycleWallpaper() {
+    SoundFX.click();
+    setWallpaper(SystemState.wallpaperIdx + 1);
+  }
+
+  function toggleSidebar() {
+    SoundFX.click();
+    document.body.classList.toggle('sidebar-hidden');
+  }
+
+  /* ==========================================================================
+     4. ІКОНКИ РОБОЧОГО СТОЛУ, МЕНЮ «ПУСК» ТА КОНТЕКСТНЕ МЕНЮ
+     ========================================================================== */
+  function renderDesktopIcons() {
+    const container = document.getElementById('desktop-icons');
+    container.innerHTML = '';
+    DesktopItems.forEach(item => {
+      const el = document.createElement('div');
+      el.className = 'desktop-icon';
+      el.innerHTML = `<div class="ico-glyph">${item.icon}</div><div class="ico-label">${item.title}</div>`;
+      el.onclick = (e) => {
+        e.stopPropagation();
+        document.querySelectorAll('.desktop-icon').forEach(i => i.classList.remove('selected'));
+        el.classList.add('selected');
+        SoundFX.click();
+      };
+      el.ondblclick = (e) => {
+        e.stopPropagation();
+        item.action();
+      };
+      container.appendChild(el);
+    });
+  }
+
+  function createNewDesktopFolder() {
+    SoundFX.click();
+    const num = DesktopItems.filter(i => i.title.startsWith('Нова папка')).length + 1;
+    const folderName = num === 1 ? 'Нова папка' : `Нова папка (${num})`;
+    VirtualFS[folderName] = [
+      { name: 'Readme.txt', type: 'text', content: `Це нова папка "${folderName}", створена у середовищі Windows Longhorn.`, desc: 'Текстовий файл' }
+    ];
+    VirtualFS['Мої документи'].push({ name: folderName, type: 'folder', target: folderName, desc: 'Папка з файлами' });
+    DesktopItems.push({
+      id: 'folder_' + Date.now(),
+      title: folderName,
+      icon: '📁',
+      action: () => openApp('explorer', folderName)
+    });
+    renderDesktopIcons();
+  }
+
+  function handleDesktopClick(e) {
+    if (e.target.id === 'desktop' || e.target.id === 'desktop-icons') {
+      document.querySelectorAll('.desktop-icon').forEach(i => i.classList.remove('selected'));
+    }
+    closeStartMenu();
+    closeContextMenu();
+  }
+
+  function openDesktopContextMenu(e) {
+    e.preventDefault();
+    SoundFX.click();
+    closeStartMenu();
+    const menu = document.getElementById('context-menu');
+    menu.style.display = 'flex';
+    const x = Math.min(e.clientX, window.innerWidth - 235);
+    const y = Math.min(e.clientY, window.innerHeight - 210);
+    menu.style.left = x + 'px';
+    menu.style.top = y + 'px';
+  }
+
+  function closeContextMenu() {
+    document.getElementById('context-menu').style.display = 'none';
+  }
+
+  function toggleStartMenu(e) {
+    e.stopPropagation();
+    SoundFX.click();
+    closeContextMenu();
+    const sm = document.getElementById('start-menu');
+    const isOpen = sm.style.display === 'flex';
+    sm.style.display = isOpen ? 'none' : 'flex';
+    if (!isOpen) {
+      document.getElementById('start-search-input').value = '';
+      renderStartAppList(StartApps);
+    }
+  }
+
+  function closeStartMenu() {
+    document.getElementById('start-menu').style.display = 'none';
+  }
+
+  function renderStartAppList(list) {
+    const box = document.getElementById('start-app-list');
+    box.innerHTML = '';
+    list.forEach(app => {
+      const div = document.createElement('div');
+      div.className = 'start-item';
+      div.innerHTML = `<span class="s-ico">${app.icon}</span><div><strong>${app.title}</strong><small>${app.sub}</small></div>`;
+      div.onclick = () => {
+        closeStartMenu();
+        app.action();
+      };
+      box.appendChild(div);
+    });
+  }
+
+  function filterStartMenu(query) {
+    const q = query.trim().toLowerCase();
+    const filtered = StartApps.filter(a => a.title.toLowerCase().includes(q) || a.sub.toLowerCase().includes(q));
+    renderStartAppList(filtered);
+  }
+
+  /* ==========================================================================
+     5. ВІДЖЕТИ WINDOWS SIDEBAR (ГОДИННИК, МОНІТОР, СЛАЙД-ШОУ, НОТАТКИ)
+     ========================================================================== */
+  const SidebarSlides = [
+    { title: 'Aurora_4074.jpg', bg: 'linear-gradient(135deg, #071936, #1ee0ac, #3898ff)' },
+    { title: 'Bliss_Longhorn.jpg', bg: 'linear-gradient(180deg, #3c8ce7 0%, #96d1ff 55%, #49a82e 56%, #2c7a1a 100%)' },
+    { title: 'Plex_Build4008.jpg', bg: 'linear-gradient(135deg, #1b4f9c, #59a5f5, #b8dcff)' }
+  ];
+
+  function initSidebarWidgets() {
+    // Годинник реального часу
+    function updateClock() {
+      const now = new Date();
+      const h = now.getHours();
+      const m = now.getMinutes();
+      const s = now.getSeconds();
+
+      const hDeg = ((h % 12) + m / 60) * 30;
+      const mDeg = (m + s / 60) * 6;
+      const sDeg = s * 6;
+
+      const elH = document.getElementById('clock-hour');
+      const elM = document.getElementById('clock-min');
+      const elS = document.getElementById('clock-sec');
+      if (elH) elH.setAttribute('transform', `rotate(${hDeg} 50 50)`);
+      if (elM) elM.setAttribute('transform', `rotate(${mDeg} 50 50)`);
+      if (elS) elS.setAttribute('transform', `rotate(${sDeg} 50 50)`);
+
+      const timeStr = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+      document.getElementById('tray-clock').textContent = timeStr;
+      document.getElementById('digital-time-mini').textContent = timeStr;
+
+      const days = ['Неділя', 'Понеділок', 'Вівторок', 'Середа', 'Четвер', "П'ятниця", 'Субота'];
+      const months = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
+      document.getElementById('digital-date-label').textContent = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} 2004`;
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // Слайд-шоу
+    changeSidebarSlide(0);
+
+    // Швидкі нотатки (localStorage)
+    const notesEl = document.getElementById('sb-notes');
+    try {
+      const saved = localStorage.getItem('lh_sidebar_notes');
+      notesEl.value = saved !== null ? saved : 'Перевірити збірку 4074 WinHEC.\nНе забути про витік RAM у explorer.exe!';
+      notesEl.addEventListener('input', () => {
+        localStorage.setItem('lh_sidebar_notes', notesEl.value);
+      });
+    } catch (e) {}
+
+    // Періодичне оновлення CPU/RAM
+    setInterval(updateSystemMonitor, 2200);
+  }
+
+  function changeSidebarSlide(dir) {
+    if (dir !== 0) SoundFX.click();
+    SystemState.sidebarSlideIdx = (SystemState.sidebarSlideIdx + dir + SidebarSlides.length) % SidebarSlides.length;
+    const slide = SidebarSlides[SystemState.sidebarSlideIdx];
+    const box = document.getElementById('sb-slide-box');
+    box.style.background = slide.bg;
+    document.getElementById('sb-slide-title').textContent = slide.title;
+    document.getElementById('slide-idx-label').textContent = `${SystemState.sidebarSlideIdx + 1} / ${SidebarSlides.length}`;
+  }
+
+  function updateSystemMonitor() {
+    const winCount = SystemState.windows.length;
+    const cpu = Math.min(98, 8 + winCount * 14 + Math.floor(Math.random() * 9));
+    SystemState.ramBase = Math.min(980, SystemState.ramBase + 1); // Легендарний витік пам'яті explorer.exe
+    const totalRam = SystemState.ramBase + winCount * 48;
+    const ramPct = Math.min(96, Math.round((totalRam / 1024) * 100));
+
+    document.getElementById('cpu-val').textContent = cpu + '%';
+    document.getElementById('cpu-bar').style.width = cpu + '%';
+    document.getElementById('ram-val').textContent = `${totalRam} / 1024 МБ`;
+    document.getElementById('ram-bar').style.width = ramPct + '%';
+    document.getElementById('proc-count-label').textContent = `${18 + winCount} проц.`;
+  }
+
+  /* ==========================================================================
+     6. ВІКОННИЙ МЕНЕДЖЕР (DRAG, MINIMIZE, MAXIMIZE, FOCUS, Z-INDEX)
+     ========================================================================== */
+  function createWindow({ id, title, icon, width = 620, height = 430, contentHTML, onInit }) {
+    // Якщо вікно вже відкрите — фокусуємо його
+    const existing = SystemState.windows.find(w => w.id === id);
+    if (existing) {
+      if (existing.minimized) toggleMinimizeWindow(id);
+      focusWindow(id);
+      return existing.el;
+    }
+
+    SoundFX.openWin();
+    const winEl = document.createElement('div');
+    winEl.className = 'lh-window';
+    winEl.id = 'win_' + id;
+    winEl.style.width = Math.min(width, window.innerWidth - 20) + 'px';
+    winEl.style.height = Math.min(height, window.innerHeight - 50) + 'px';
+
+    const offset = (SystemState.windows.length % 6) * 24;
+    winEl.style.left = Math.max(12, Math.min(60 + offset, window.innerWidth - width - 220)) + 'px';
+    winEl.style.top = Math.max(12, 28 + offset) + 'px';
+
+    winEl.innerHTML = `
+      <div class="win-titlebar" onmousedown="startDragWindow(event, '${id}')" ondblclick="toggleMaximizeWindow('${id}')">
+        <div class="win-title-left">
+          <span>${icon}</span>
+          <span class="win-title-text">${title}</span>
+        </div>
+        <div class="win-controls" onmousedown="event.stopPropagation()">
+          <button class="win-ctrl-btn" title="Згорнути" onclick="toggleMinimizeWindow('${id}')">_</button>
+          <button class="win-ctrl-btn" title="Розгорнути" onclick="toggleMaximizeWindow('${id}')">□</button>
+          <button class="win-ctrl-btn close-btn" title="Закрити" onclick="closeWindow('${id}')">✕</button>
+        </div>
+      </div>
+      <div class="win-content">${contentHTML}</div>
+    `;
+
+    winEl.addEventListener('mousedown', () => focusWindow(id));
+    document.getElementById('windows-container').appendChild(winEl);
+
+    SystemState.windows.push({ id, title, icon, el: winEl, minimized: false, maximized: false });
+    focusWindow(id);
+    renderTaskbarTabs();
+    updateSystemMonitor();
+
+    if (onInit) onInit(winEl);
+    return winEl;
+  }
+
+  function focusWindow(id) {
+    SystemState.zIndexCounter++;
+    SystemState.activeWindowId = id;
+    SystemState.windows.forEach(w => {
+      if (w.id === id) {
+        w.el.style.zIndex = SystemState.zIndexCounter;
+        w.el.classList.remove('inactive');
+      } else {
+        w.el.classList.add('inactive');
+      }
+    });
+    renderTaskbarTabs();
+  }
+
+  function toggleMinimizeWindow(id) {
+    SoundFX.click();
+    const w = SystemState.windows.find(item => item.id === id);
+    if (!w) return;
+    w.minimized = !w.minimized;
+    w.el.classList.toggle('minimized', w.minimized);
+    if (!w.minimized) focusWindow(id);
+    else if (SystemState.activeWindowId === id) SystemState.activeWindowId = null;
+    renderTaskbarTabs();
+  }
+
+  function toggleMaximizeWindow(id) {
+    SoundFX.click();
+    const w = SystemState.windows.find(item => item.id === id);
+    if (!w) return;
+    w.maximized = !w.maximized;
+    w.el.classList.toggle('maximized', w.maximized);
+    focusWindow(id);
+  }
+
+  function closeWindow(id) {
+    SoundFX.click();
+    const idx = SystemState.windows.findIndex(item => item.id === id);
+    if (idx === -1) return;
+    SystemState.windows[idx].el.remove();
+    SystemState.windows.splice(idx, 1);
+    renderTaskbarTabs();
+    updateSystemMonitor();
+  }
+
+  function renderTaskbarTabs() {
+    const bar = document.getElementById('task-windows');
+    bar.innerHTML = '';
+    SystemState.windows.forEach(w => {
+      const btn = document.createElement('button');
+      btn.className = 'task-tab' + (SystemState.activeWindowId === w.id && !w.minimized ? ' active' : '');
+      btn.innerHTML = `<span>${w.icon}</span><span>${w.title}</span>`;
+      btn.onclick = () => {
+        if (w.minimized) {
+          toggleMinimizeWindow(w.id);
+        } else if (SystemState.activeWindowId === w.id) {
+          toggleMinimizeWindow(w.id);
+        } else {
+          focusWindow(w.id);
+        }
+      };
+      bar.appendChild(btn);
+    });
+  }
+
+  // Перетягування вікон мишею
+  let dragState = null;
+  function startDragWindow(e, id) {
+    const w = SystemState.windows.find(item => item.id === id);
+    if (!w || w.maximized) return;
+    focusWindow(id);
+    dragState = {
+      el: w.el,
+      offsetX: e.clientX - w.el.offsetLeft,
+      offsetY: e.clientY - w.el.offsetTop
+    };
+  }
+
+  window.addEventListener('mousemove', (e) => {
+    if (!dragState) return;
+    const x = Math.max(-100, Math.min(e.clientX - dragState.offsetX, window.innerWidth - 120));
+    const y = Math.max(0, Math.min(e.clientY - dragState.offsetY, window.innerHeight - 66));
+    dragState.el.style.left = x + 'px';
+    dragState.el.style.top = y + 'px';
+  });
+
+  window.addEventListener('mouseup', () => {
+    dragState = null;
+  });
+
+  // Системне модальне вікно
+  function showLhModal(title, text, icon = 'ℹ️') {
+    document.getElementById('lh-modal-title').textContent = title;
+    document.getElementById('lh-modal-text').innerHTML = text;
+    document.getElementById('lh-modal-icon').textContent = icon;
+    document.getElementById('lh-modal-overlay').style.display = 'flex';
+  }
+  function closeLhModal() {
+    SoundFX.click();
+    document.getElementById('lh-modal-overlay').style.display = 'none';
+  }
+
+  /* ==========================================================================
+     7. ВБУДОВАНІ РЕТРО-ПРОГРАМИ WINDOWS LONGHORN
+     ========================================================================== */
+  function openApp(appId, param) {
+    if (appId === 'explorer') openExplorerApp(param || 'ROOT');
+    else if (appId === 'devmgr') openDeviceManagerApp();
+    else if (appId === 'notepad') openNotepadApp(param);
+    else if (appId === 'ie') openInternetExplorerApp();
+    else if (appId === 'settings') openSettingsApp();
+    else if (appId === 'ai') openAssistantApp();
+    else if (appId === 'hl2') openHalfLifeEasterEgg();
+  }
+
+  /* --- 7.1. Провідник Longhorn (WinFS Explorer) --- */
+  function openExplorerApp(startPath = 'ROOT') {
+    let historyStack = [startPath];
+    let histIndex = 0;
+
+    const html = `
+      <div class="lh-toolbar">
+        <button class="lh-back-btn" id="exp-back-btn" title="Назад">◀</button>
+        <button class="np-btn" id="exp-up-btn" title="На рівень вгору">⬆ Вгору</button>
+        <div class="lh-address-bar" id="exp-address">💻 Мій комп'ютер</div>
+      </div>
+      <div class="explorer-body">
+        <div class="explorer-sidebar">
+          <div class="exp-task-card">
+            <div class="exp-task-head">Системні завдання</div>
+            <div class="exp-task-list">
+              <a class="exp-task-link" href="#" id="exp-link-sys">ℹ️ Відомості про систему</a>
+              <a class="exp-task-link" href="#" id="exp-link-dev">🛠️ Диспетчер пристроїв</a>
+              <a class="exp-task-link" href="#" id="exp-link-theme">🎨 Змінити оформлення</a>
+            </div>
+          </div>
+          <div class="exp-task-card">
+            <div class="exp-task-head">Інші місця</div>
+            <div class="exp-task-list">
+              <a class="exp-task-link" href="#" id="exp-link-root">💻 Мій комп'ютер</a>
+              <a class="exp-task-link" href="#" id="exp-link-docs">📁 Мої документи</a>
+              <a class="exp-task-link" href="#" id="exp-link-pics">🖼️ Фотографії</a>
+              <a class="exp-task-link" href="#" id="exp-link-music">🎵 Музика</a>
+            </div>
+          </div>
+        </div>
+        <div class="explorer-grid" id="exp-grid"></div>
+      </div>
+      <div class="lh-preview-pane" id="exp-preview">
+        <span style="font-size:22px;">💻</span>
+        <div>
+          <strong>Мій комп'ютер (WinFS Storage)</strong><br>
+          <span>Оберіть диск, папку або файл для перегляду метаданих.</span>
+        </div>
+      </div>
+    `;
+
+    const winEl = createWindow({
+      id: 'explorer',
+      title: "Мій комп'ютер — Провідник Longhorn",
+      icon: '💻',
+      width: 680,
+      height: 450,
+      contentHTML: html,
+      onInit: (el) => {
+        const grid = el.querySelector('#exp-grid');
+        const addr = el.querySelector('#exp-address');
+        const preview = el.querySelector('#exp-preview');
+        const backBtn = el.querySelector('#exp-back-btn');
+        const upBtn = el.querySelector('#exp-up-btn');
+
+        function navigate(path, push = true) {
+          if (push && historyStack[histIndex] !== path) {
+            historyStack = historyStack.slice(0, histIndex + 1);
+            historyStack.push(path);
+            histIndex++;
+          }
+          backBtn.disabled = histIndex === 0;
+          addr.textContent = path === 'ROOT' ? "💻 Мій комп'ютер" : `💻 Мій комп'ютер \\ ${path}`;
+          grid.innerHTML = '';
+
+          if (path === 'ROOT') {
+            const rootItems = [
+              { name: 'Локальний диск (C:)', icon: '💽', target: 'C:', desc: 'Файлова система: NTFS / WinFS Beta (Вільно 42.8 ГБ із 80.0 ГБ)' },
+              { name: 'DVD-привід (D:)', icon: '💿', target: 'DVD-привід (D:)', desc: 'Компакт-диск LONGHORN_4074_WINHEC' },
+              { name: 'Мої документи', icon: '📁', target: 'Мої документи', desc: 'Системна папка документів' },
+              { name: 'Фотографії', icon: '🖼️', target: 'Фотографії', desc: 'Галерея зображень та шпалер' },
+              { name: 'Музика', icon: '🎵', target: 'Музика', desc: 'Колекція аудіофайлів' }
+            ];
+            rootItems.forEach(item => {
+              const card = document.createElement('div');
+              card.className = 'explorer-item';
+              card.innerHTML = `<div class="e-ico">${item.icon}</div><div>${item.name}</div>`;
+              card.onclick = () => {
+                grid.querySelectorAll('.explorer-item').forEach(i => i.classList.remove('selected'));
+                card.classList.add('selected');
+                preview.innerHTML = `<span style="font-size:24px;">${item.icon}</span><div><strong>${item.name}</strong><br><span>${item.desc}</span></div>`;
+              };
+              card.ondblclick = () => {
+                SoundFX.click();
+                navigate(item.target);
+              };
+              grid.appendChild(card);
+            });
+          } else {
+            const files = VirtualFS[path] || [];
+            if (files.length === 0) {
+              grid.innerHTML = '<div style="color:#6b7c93;padding:20px;">Ця папка порожня.</div>';
+            }
+            files.forEach(f => {
+              const ico = f.type === 'folder' ? '📁' : f.type === 'text' ? '📝' : f.type === 'image' ? '🖼️' : f.type === 'audio' ? '🎵' : f.type === 'app' ? '☢️' : '⚙️';
+              const card = document.createElement('div');
+              card.className = 'explorer-item';
+              card.innerHTML = `<div class="e-ico">${ico}</div><div>${f.name}</div>`;
+              card.onclick = () => {
+                grid.querySelectorAll('.explorer-item').forEach(i => i.classList.remove('selected'));
+                card.classList.add('selected');
+                preview.innerHTML = `<span style="font-size:24px;">${ico}</span><div><strong>${f.name}</strong><br><span>${f.desc || 'Об’єкт WinFS'}</span></div>`;
+              };
+              card.ondblclick = () => {
+                SoundFX.click();
+                if (f.type === 'folder') navigate(f.target);
+                else if (f.type === 'text') openNotepadApp({ title: f.name, content: f.content });
+                else if (f.type === 'image') {
+                  showLhModal(`Перегляд зображень Longhorn — ${f.name}`,
+                    `<div style="width:100%;">
+                      <div style="height:135px;border-radius:6px;background:${f.bg};margin-bottom:8px;border:1px solid #8aaad4;"></div>
+                      <div><strong>${f.name}</strong> — ${f.desc}</div>
+                    </div>`, '🖼️');
+                } else if (f.type === 'audio') {
+                  SoundFX.startup();
+                  showLhModal('Windows Media Player 10 (Longhorn)', `Відтворення аудіофайлу: <strong>${f.name}</strong><br><br>Використовується програмний синтезатор Web Audio API.`, '🎵');
+                } else if (f.type === 'app') {
+                  openApp(f.appId);
+                } else {
+                  SoundFX.error();
+                  showLhModal('Системний файл Windows', `Файл <strong>${f.name}</strong> використовується ядром Windows Longhorn і не може бути відкритий вручну.`, '⚠️');
+                }
+              };
+              grid.appendChild(card);
+            });
+          }
+        }
+
+        backBtn.onclick = () => {
+          if (histIndex > 0) {
+            SoundFX.click();
+            histIndex--;
+            navigate(historyStack[histIndex], false);
+          }
+        };
+        upBtn.onclick = () => {
+          SoundFX.click();
+          navigate('ROOT');
+        };
+
+        el.querySelector('#exp-link-sys').onclick = (e) => { e.preventDefault(); openApp('settings'); };
+        el.querySelector('#exp-link-dev').onclick = (e) => { e.preventDefault(); openApp('devmgr'); };
+        el.querySelector('#exp-link-theme').onclick = (e) => { e.preventDefault(); toggleThemeQuick(); };
+        el.querySelector('#exp-link-root').onclick = (e) => { e.preventDefault(); navigate('ROOT'); };
+        el.querySelector('#exp-link-docs').onclick = (e) => { e.preventDefault(); navigate('Мої документи'); };
+        el.querySelector('#exp-link-pics').onclick = (e) => { e.preventDefault(); navigate('Фотографії'); };
+        el.querySelector('#exp-link-music').onclick = (e) => { e.preventDefault(); navigate('Музика'); };
+
+        navigate(startPath, false);
+      }
+    });
+  }
+
+  /* --- 7.2. Диспетчер пристроїв (Device Manager) --- */
+  function openDeviceManagerApp() {
+    const html = `
+      <div class="lh-toolbar" style="height:36px;">
+        <span style="font-weight:600;color:#17335c;">🖥️ LONGHORN-TEST-PC (Конфігурація 2004 р.)</span>
+      </div>
+      <div class="dev-tree" id="devmgr-tree"></div>
+      <div class="lh-preview-pane" style="justify-content:space-between;">
+        <span id="devmgr-hint">Оберіть пристрій із жовтим знаком оклику для спроби оновлення драйвера LDDM.</span>
+        <button class="np-btn" id="devmgr-update-btn" style="font-weight:600;">🔄 Оновити драйвер...</button>
+      </div>
+    `;
+
+    createWindow({
+      id: 'devmgr',
+      title: 'Диспетчер пристроїв',
+      icon: '🛠️',
+      width: 520,
+      height: 410,
+      contentHTML: html,
+      onInit: (el) => {
+        let selectedKey = 'video';
+        const tree = el.querySelector('#devmgr-tree');
+        const hint = el.querySelector('#devmgr-hint');
+
+        function renderTree() {
+          const vOk = SystemState.driverFixed.video;
+          const aOk = SystemState.driverFixed.audio;
+
+          tree.innerHTML = `
+            <div class="dev-cat">▼ 💻 Комп'ютер</div>
+            <div class="dev-node"><span>Однопроцесорний ПК з ACPI (x86)</span><span class="ok-badge">Працює нормально</span></div>
+
+            <div class="dev-cat">▼ 🖥️ Відеоадаптери (LDDM / DirectX 9)</div>
+            <div class="dev-node clickable" id="node-video" style="background:${selectedKey==='video'?'#dceaff':''}">
+              <span>${vOk ? '✅' : '⚠️'} ATI RADEON 9800 PRO (AGP 8x)</span>
+              ${vOk ? '<span class="ok-badge">LDDM Beta v1.04</span>' : '<span class="warn-badge">! Помилка драйвера (Код 43)</span>'}
+            </div>
+
+            <div class="dev-cat">▼ 🔊 Звукові, відео та ігрові пристрої</div>
+            <div class="dev-node clickable" id="node-audio" style="background:${selectedKey==='audio'?'#dceaff':''}">
+              <span>${aOk ? '✅' : '⚠️'} Creative SB Audigy 2 ZS (WDM)</span>
+              ${aOk ? '<span class="ok-badge">WDM Драйвер ОК</span>' : '<span class="warn-badge">! Немає цифрового підпису</span>'}
+            </div>
+
+            <div class="dev-cat">▼ 🧠 Процесори</div>
+            <div class="dev-node"><span>Intel(R) Pentium(R) 4 CPU 3.00GHz (Northwood)</span><span class="ok-badge">Працює</span></div>
+
+            <div class="dev-cat">▼ 💽 Дискові пристрої</div>
+            <div class="dev-node"><span>Seagate Barracuda 7200.7 80GB ATA/100</span><span class="ok-badge">WinFS Ready</span></div>
+          `;
+
+          tree.querySelector('#node-video').onclick = () => {
+            selectedKey = 'video';
+            hint.textContent = 'ATI RADEON 9800 PRO: апаратне прискорення Avalon (DCE) працює в режимі сумісності.';
+            renderTree();
+          };
+          tree.querySelector('#node-audio').onclick = () => {
+            selectedKey = 'audio';
+            hint.textContent = 'Creative SB Audigy 2 ZS: потрібен непідписаний бета-драйвер для Windows Longhorn.';
+            renderTree();
+          };
+        }
+
+        el.querySelector('#devmgr-update-btn').onclick = () => {
+          SoundFX.click();
+          if (selectedKey === 'video') {
+            if (!SystemState.driverFixed.video) {
+              SystemState.driverFixed.video = true;
+              SoundFX.startup();
+              showLhModal('Майстер оновлення обладнання',
+                'Встановлено експериментальний драйвер <strong>ATI Catalyst Longhorn LDDM (Build 4074)</strong>!<br><br>Попередження: апаратне прискорення 3D у бета-збірці може спричинити нестабільність під час запуску DirectX 9 ігор.', '✅');
+            } else {
+              SoundFX.error();
+              showLhModal('Помилка перевірки LDDM',
+                'Найновіший бета-драйвер уже встановлено. Більш свіжа версія очікується у збірці 4083 або після перезавантаження розробки (Longhorn Reset).', '⚠️');
+            }
+          } else {
+            SystemState.driverFixed.audio = true;
+            SoundFX.startup();
+            showLhModal('Майстер оновлення обладнання',
+              'Драйвер <strong>Creative Sound Blaster Audigy 2 (Longhorn Beta)</strong> успішно встановлено попри відсутність підпису WHQL.', '✅');
+          }
+          renderTree();
+        };
+
+        renderTree();
+      }
+    });
+  }
+
+  /* --- 7.3. Блокнот (Notepad з інтеграцією у Мої документи та Longhorn AI) --- */
+  let notepadFileName = 'Без_назви.txt';
+  function openNotepadApp(fileData) {
+    if (fileData && fileData.title) notepadFileName = fileData.title;
+    const initialText = fileData && fileData.content ? fileData.content : 'Ласкаво просимо до Блокнота Windows Longhorn!\n\nВи можете зберегти цей документ прямо у папку «Мої документи» або попросити Longhorn AI написати текст для вас.';
+
+    const html = `
+      <div class="notepad-menu">
+        <button class="np-btn" id="np-new">📄 Створити</button>
+        <button class="np-btn" id="np-save">💾 Зберегти у «Мої документи»</button>
+        <button class="np-btn" id="np-ai" style="background:#e6f2ff;border-color:#7ab3f5;">✨ Попросити AI доповнити</button>
+      </div>
+      <textarea class="notepad-area" id="np-textarea">${initialText}</textarea>
+      <div class="notepad-status">
+        <span id="np-filename">Файл: ${notepadFileName}</span>
+        <span id="np-counts">Рядків: 1 | Символів: 0</span>
+      </div>
+    `;
+
+    const winEl = createWindow({
+      id: 'notepad',
+      title: `${notepadFileName} — Блокнот`,
+      icon: '📝',
+      width: 540,
+      height: 390,
+      contentHTML: html,
+      onInit: (el) => {
+        const area = el.querySelector('#np-textarea');
+        const counts = el.querySelector('#np-counts');
+        const fnameLbl = el.querySelector('#np-filename');
+
+        function updateStats() {
+          const val = area.value;
+          const lines = val.split('\n').length;
+          counts.textContent = `Рядків: ${lines} | Символів: ${val.length}`;
+        }
+        area.addEventListener('input', updateStats);
+        updateStats();
+
+        el.querySelector('#np-new').onclick = () => {
+          SoundFX.click();
+          area.value = '';
+          notepadFileName = 'Новий_документ.txt';
+          fnameLbl.textContent = `Файл: ${notepadFileName}`;
+          updateStats();
+        };
+
+        el.querySelector('#np-save').onclick = () => {
+          SoundFX.click();
+          const customName = `Документ_${new Date().getHours()}-${String(new Date().getMinutes()).padStart(2, '0')}.txt`;
+          notepadFileName = customName;
+          fnameLbl.textContent = `Файл: ${notepadFileName}`;
+          const existingIdx = VirtualFS['Мої документи'].findIndex(f => f.name === notepadFileName);
+          const fileObj = {
+            name: notepadFileName,
+            type: 'text',
+            content: area.value,
+            desc: `Текстовий документ (${area.value.length} байт)`
+          };
+          if (existingIdx >= 0) VirtualFS['Мої документи'][existingIdx] = fileObj;
+          else VirtualFS['Мої документи'].push(fileObj);
+
+          showLhModal('Збережено у WinFS', `Файл <strong>${notepadFileName}</strong> успішно збережено до папки <strong>Мої документи</strong>! Ви можете відкрити його у Провіднику.`, '💾');
+        };
+
+        el.querySelector('#np-ai').onclick = () => {
+          openApp('ai');
+        };
+      }
+    });
+
+    // Якщо вікно вже було відкрите, оновити його вміст
+    if (winEl && fileData && fileData.content) {
+      const area = winEl.querySelector('#np-textarea');
+      if (area) area.value = fileData.content;
+    }
+  }
+
+  /* --- 7.4. Internet Explorer 6 (Longhorn Edition) --- */
+  function openInternetExplorerApp() {
+    const pages = {
+      home: {
+        url: 'http://beta.microsoft.com/longhorn/welcome.aspx',
+        html: `
+          <div class="ie-banner">
+            <h2 style="margin:0 0 4px;">MSN Longhorn Beta Portal (2004)</h2>
+            <p style="margin:0;font-size:12px;opacity:0.92;">Ласкаво просимо до програми попереднього тестування Microsoft Windows Codename "Longhorn"</p>
+          </div>
+          <h3>Що нового у збірках 4008 та 4074?</h3>
+          <ul>
+            <li><strong>Avalon (Windows Presentation Foundation):</strong> нова векторна графічна підсистема з апаратним прискоренням та підтримкою прозорості вікон.</li>
+            <li><strong>WinFS (Windows Future Storage):</strong> реляційна об'єктна файлова система на базі технологій SQL Server для миттєвого пошуку документів.</li>
+            <li><strong>Windows Sidebar:</strong> інтерактивна бічна панель із тайлами (Tiles) для годинника, нотаток, слайд-шоу та моніторингу ресурсів.</li>
+            <li><strong>Теми Plex та Slate:</strong> перехід від яскравого глянцевого стилю XP/Plex (Build 4008) до темного скляного інтерфейсу Slate / Aero (Build 4074).</li>
+          </ul>
+        `
+      },
+      history: {
+        url: 'http://www.winsupersite.com/showcase/longhorn_4074_review.asp',
+        html: `
+          <div class="ie-banner" style="background:linear-gradient(90deg,#233042,#435875);">
+            <h2 style="margin:0 0 4px;">Історія розробки Windows Longhorn (2001–2004)</h2>
+            <p style="margin:0;font-size:12px;">Від амбітного проєкту "Три стовпи" до перезавантаження розробки (Development Reset)</p>
+          </div>
+          <p><strong>Збірка 4008 (лютий 2003):</strong> одна з перших широко відомих збірок із раннім варіантом теми <em>Plex</em>, новими анімованими панелями завдань у Провіднику та раннім прототипом бічної панелі.</p>
+          <p><strong>Збірка 4074 (квітень 2004, WinHEC):</strong> культова збірка, представлена на конференції WinHEC 2004. Вона вперше представила темну тему <strong>Slate</strong>, ефекти прозорого скла <strong>Aero (DCE)</strong> та оновлений індикатор завантаження.</p>
+          <p><strong>Чому стався Reset у серпні 2004 року?</strong> Через надмірне ускладнення кодової бази, серйозні витоки оперативної пам'яті у <code>explorer.exe</code> та нестабільність драйверів LDDM керівництво Microsoft ухвалило рішення почати розробку Windows Vista з чистого аркуша на базі коду Windows Server 2003 SP1.</p>
+        `
+      },
+      winfs: {
+        url: 'res://ieframe.dll/longhorn_architecture.htm',
+        html: `
+          <div class="ie-banner" style="background:linear-gradient(90deg,#1d6e35,#34a853);">
+            <h2 style="margin:0 0 4px;">Архітектура Longhorn: Avalon, Indigo та WinFS</h2>
+            <p style="margin:0;font-size:12px;">Технічна довідка для розробників застосунків Win32 / .NET</p>
+          </div>
+          <p><strong>1. Avalon:</strong> рушій композиції робочого столу (Desktop Compositing Engine), який дозволяє рендерити кожне вікно як 3D-поверхню DirectX.</p>
+          <p><strong>2. Indigo (WCF):</strong> уніфікована підсистема комунікацій та вебсервісів.</p>
+          <p><strong>3. WinFS:</strong> надбудова над NTFS, що зберігає метадані контактів, фотографій, пошти та документів у вигляді єдиного графу об'єктів.</p>
+        `
+      }
+    };
+
+    const html = `
+      <div class="lh-toolbar">
+        <button class="lh-back-btn" id="ie-home-btn" title="Домашня сторінка">🏠</button>
+        <div class="lh-address-bar" id="ie-url-bar">${pages.home.url}</div>
+        <button class="np-btn" id="ie-go-btn">Перейти</button>
+      </div>
+      <div class="ie-page">
+        <div class="ie-tabs">
+          <button class="ie-tab-btn active" data-page="home">🌐 MSN Longhorn Beta</button>
+          <button class="ie-tab-btn" data-page="history">📜 Історія збірок 4008 / 4074</button>
+          <button class="ie-tab-btn" data-page="winfs">🧬 Архітектура WinFS & Avalon</button>
+        </div>
+        <div id="ie-content-area">${pages.home.html}</div>
+      </div>
+    `;
+
+    createWindow({
+      id: 'ie',
+      title: 'Microsoft Internet Explorer 6 (Longhorn Edition)',
+      icon: '🌐',
+      width: 660,
+      height: 440,
+      contentHTML: html,
+      onInit: (el) => {
+        const area = el.querySelector('#ie-content-area');
+        const urlBar = el.querySelector('#ie-url-bar');
+        const tabs = el.querySelectorAll('.ie-tab-btn');
+
+        function loadPage(key) {
+          SoundFX.click();
+          tabs.forEach(t => t.classList.toggle('active', t.dataset.page === key));
+          urlBar.textContent = pages[key].url;
+          area.innerHTML = pages[key].html;
+        }
+
+        tabs.forEach(t => t.onclick = () => loadPage(t.dataset.page));
+        el.querySelector('#ie-home-btn').onclick = () => loadPage('home');
+        el.querySelector('#ie-go-btn').onclick = () => SoundFX.click();
+      }
+    });
+  }
+
+  /* --- 7.5. Налаштування тем та властивостей системи --- */
+  function openSettingsApp() {
+    const html = `
+      <div style="padding:16px;display:flex;flex-direction:column;gap:14px;overflow-y:auto;flex:1;">
+        <div style="display:flex;align-items:center;gap:14px;background:#e6effa;padding:12px;border-radius:6px;border:1px solid #b5cce8;">
+          <div style="font-size:36px;">🖥️</div>
+          <div>
+            <strong style="font-size:14px;">Microsoft Windows Longhorn Professional (Beta)</strong><br>
+            <span style="color:#364d6b;">Збірка 4074 / 4008 • Процесор: Intel Pentium 4 3.00 GHz • ОЗП: 1024 МБ</span>
+          </div>
+        </div>
+
+        <div>
+          <strong>1. Візуальний стиль (Visual Style):</strong>
+          <div style="display:flex;gap:10px;margin-top:8px;">
+            <button class="np-btn" style="flex:1;padding:10px;font-weight:600;" onclick="setSystemTheme('plex')">
+              🔵 Тема Plex (Build 4008)<br><small style="font-weight:400;">Синьо-блакитні глянцеві панелі 2003 р.</small>
+            </button>
+            <button class="np-btn" style="flex:1;padding:10px;font-weight:600;" onclick="setSystemTheme('slate')">
+              ⬛ Тема Slate / Aero (Build 4074)<br><small style="font-weight:400;">Темний градієнт та ефект скла WinHEC</small>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <strong>2. Шпалери робочого столу:</strong>
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            <button class="np-btn" onclick="SoundFX.click();setWallpaper(0)">🌌 Aurora 4074</button>
+            <button class="np-btn" onclick="SoundFX.click();setWallpaper(1)">🏞️ Bliss Longhorn</button>
+            <button class="np-btn" onclick="SoundFX.click();setWallpaper(2)">🌊 Slate Wave</button>
+          </div>
+        </div>
+
+        <div>
+          <strong>3. Бічна панель Windows Sidebar:</strong>
+          <div style="margin-top:6px;">
+            <button class="np-btn" onclick="toggleSidebar()">◫ Показати або приховати Windows Sidebar</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    createWindow({
+      id: 'settings',
+      title: 'Властивості екрана та тем оформлення',
+      icon: '🎨',
+      width: 520,
+      height: 360,
+      contentHTML: html
+    });
+  }
+
+  /* --- 7.6. Пасхальне яйце: Half-Life 2 Beta / BSoD Longhorn --- */
+  function openHalfLifeEasterEgg() {
+    const html = `
+      <div style="flex:1;background:#111;color:#ff9900;font-family:Consolas,monospace;padding:16px;display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <div style="font-size:15px;font-weight:bold;margin-bottom:8px;">☢️ VALVE SOURCE ENGINE — HALF-LIFE 2 BETA (OCT 2003)</div>
+          <div id="hl2-console" style="font-size:12px;color:#ccc;line-height:1.6;">
+            > Ініціалізація DirectX 9.0b (Shader Model 2.0)...<br>
+            > Завантаження карти d1_trainstation_01.bsp...
+          </div>
+        </div>
+        <div style="font-size:11px;color:#888;">Тестування апаратного прискорення Avalon / LDDM...</div>
+      </div>
+    `;
+
+    createWindow({
+      id: 'hl2',
+      title: 'Half-Life 2 Beta — Source Engine (DirectX 9)',
+      icon: '☢️',
+      width: 480,
+      height: 270,
+      contentHTML: html,
+      onInit: (el) => {
+        const log = el.querySelector('#hl2-console');
+        setTimeout(() => {
+          if (log) log.innerHTML += '<br>> Запит поверхні Direct3D через longhorn_lddm.sys...';
+        }, 900);
+        setTimeout(() => {
+          if (log) log.innerHTML += '<br><span style="color:#ff5252;">> ПОМИЛКА: Конфлікт пам’яті відеодрайвера LDDM (0x000000D1)!</span>';
+          SoundFX.error();
+        }, 1800);
+        setTimeout(() => {
+          closeWindow('hl2');
+          document.getElementById('bsod-screen').style.display = 'flex';
+        }, 2800);
+      }
+    });
+  }
+
+  function rebootFromBsod() {
+    SoundFX.click();
+    document.getElementById('bsod-screen').style.display = 'none';
+    rebootSystem();
+  }
+
+  /* ==========================================================================
+     8. LONGHORN AI ASSISTANT (ІНТЕГРАЦІЯ З GEMINI API)
+     ========================================================================== */
+  function openAssistantApp() {
+    const html = `
+      <div class="ai-chat-wrap">
+        <div class="ai-header-card">
+          <div class="ai-avatar">✨</div>
+          <div style="flex:1;">
+            <strong style="font-size:13px;color:#122b4d;">Longhorn AI Assistant (Preview)</strong>
+            <div style="font-size:11px;color:#47638a;">Інтелектуальний помічник операційної системи • Gemini Engine</div>
+          </div>
+        </div>
+
+        <div class="ai-messages" id="ai-messages-box">
+          <div class="ai-msg bot">Вітаю! Я — <strong>Longhorn AI Assistant</strong>. Я допоможу вам дослідити бета-версію Windows Longhorn (збірки 4008 та 4074), поясню, як працюють WinFS і Avalon, або напишу текст, який ви зможете одразу вставити у Блокнот!</div>
+        </div>
+
+        <div style="padding:4px 8px;display:flex;gap:5px;flex-wrap:wrap;background:#e4effc;border-top:1px solid #c2d6f0;">
+          <button class="np-btn" style="font-size:10.5px;" onclick="sendQuickAiPrompt('Розкажи цікаві факти про Windows Longhorn збірок 4008 та 4074')">📜 Історія 4008/4074</button>
+          <button class="np-btn" style="font-size:10.5px;" onclick="sendQuickAiPrompt('Напиши короткий звіт тестувальника Windows Longhorn для Блокнота')">📝 Звіт для Блокнота</button>
+          <button class="np-btn" style="font-size:10.5px;" onclick="sendQuickAiPrompt('Як виправити витік пам’яті в explorer.exe у збірці 4074?')">🛠️ Порада по пам’яті</button>
+        </div>
+
+        <div class="ai-input-bar">
+          <input type="text" id="ai-user-input" placeholder="Запитайте щось про Longhorn або попросіть написати текст..." onkeydown="if(event.key==='Enter') handleAiSubmit()">
+          <button class="np-btn" id="ai-send-btn" style="font-weight:600;background:#2468cc;color:#fff;border-color:#184c9c;" onclick="handleAiSubmit()">Надіслати</button>
+        </div>
+      </div>
+    `;
+
+    createWindow({
+      id: 'ai',
+      title: 'Longhorn AI Assistant — Помічник Windows',
+      icon: '✨',
+      width: 500,
+      height: 440,
+      contentHTML: html
+    });
+  }
+
+  function sendQuickAiPrompt(text) {
+    const input = document.getElementById('ai-user-input');
+    if (input) {
+      input.value = text;
+      handleAiSubmit();
+    }
+  }
+
+  async function handleAiSubmit() {
+    const input = document.getElementById('ai-user-input');
+    const box = document.getElementById('ai-messages-box');
+    const sendBtn = document.getElementById('ai-send-btn');
+    if (!input || !box) return;
+
+    const query = input.value.trim();
+    if (!query) return;
+
+    SoundFX.click();
+    input.value = '';
+    input.disabled = true;
+    sendBtn.disabled = true;
+
+    // Додаємо повідомлення користувача
+    const userBubble = document.createElement('div');
+    userBubble.className = 'ai-msg user';
+    userBubble.textContent = query;
+    box.appendChild(userBubble);
+
+    // Індикатор друку
+    const typingBubble = document.createElement('div');
+    typingBubble.className = 'ai-msg bot';
+    typingBubble.textContent = '⏳ Longhorn AI аналізує запит...';
+    box.appendChild(typingBubble);
+    box.scrollTop = box.scrollHeight;
+
+    const replyText = await callGeminiAssistant(query);
+    typingBubble.remove();
+
+    const botBubble = document.createElement('div');
+    botBubble.className = 'ai-msg bot';
+    botBubble.textContent = replyText;
+
+    // Кнопка швидкої вставки тексту в Блокнот
+    const insertBtn = document.createElement('button');
+    insertBtn.className = 'np-btn';
+    insertBtn.style.marginTop = '7px';
+    insertBtn.style.display = 'block';
+    insertBtn.style.fontSize = '11px';
+    insertBtn.textContent = '📝 Вставити цю відповідь у Блокнот';
+    insertBtn.onclick = () => {
+      openNotepadApp({ title: 'AI_Нотатка_Longhorn.txt', content: replyText });
+    };
+    botBubble.appendChild(insertBtn);
+
+    box.appendChild(botBubble);
+    box.scrollTop = box.scrollHeight;
+
+    input.disabled = false;
+    sendBtn.disabled = false;
+    input.focus();
+  }
+
+  async function callGeminiAssistant(userQuery) {
+    const apiKey = "";
+    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+    const systemPrompt = `Ти — Longhorn AI Assistant, вбудований ретро-помічник операційної системи Microsoft Windows Longhorn (Codename Vista, збірки 4008 Plex та 4074 Slate/Aero, 2003–2004 роки).
+Відповідай українською мовою у дружньому, трохи ностальгійному технічному стилі епохи 2004 року.
+Поточна активна тема користувача: ${SystemState.theme === 'plex' ? 'Plex (Build 4008)' : 'Slate / Aero (Build 4074)'}.
+Давай чіткі, змістовні та корисні відповіді без зайвого форматування markdown (без зірочок **), щоб текст ідеально виглядав у вікні чату та при вставці у Блокнот.`;
+
+    const payload = {
+      contents: [{ parts: [{ text: userQuery }] }],
+      systemInstruction: { parts: [{ text: systemPrompt }] }
+    };
+
+    const delays = [1000, 2000, 4000];
+    for (let attempt = 0; attempt <= delays.length; attempt++) {
+      try {
+        const response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const result = await response.json();
+        const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (text) return text.trim();
+        throw new Error('Empty response');
+      } catch (err) {
+        if (attempt < delays.length) {
+          await new Promise(res => setTimeout(res, delays[attempt]));
+        } else {
+          return 'Вибачте, підсистема Indigo / мережеве з’єднання тимчасово недоступне. Спробуйте повторити запит через мить або перевірте підключення до мережі.';
+        }
+      }
+    }
+  }
+</script>
+</body>
+</html>
