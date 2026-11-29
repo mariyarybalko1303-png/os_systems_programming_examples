@@ -1,0 +1,3472 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mac OS 9.0.4 — Platinum Simulator (1999)</title>
+  <!-- Підключення ретро-шрифтів для максимальної автентичності -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      /* Базові кольори Platinum Theme (1999) */
+      --plat-bg: #dddddd;
+      --plat-light: #ffffff;
+      --plat-mid: #cccccc;
+      --plat-dark: #888888;
+      --plat-darker: #444444;
+      --plat-border: #111111;
+      --plat-accent: #333399;
+      --plat-accent-light: #6666cc;
+      --plat-title-stripe: #777777;
+      --plat-title-bg: #dddddd;
+      --desktop-pattern-bg: #666699;
+      --font-chicago: 'Silkscreen', 'Charcoal', 'Chicago', 'IBM Plex Sans', sans-serif;
+      --font-geneva: 'IBM Plex Mono', 'Geneva', 'Tahoma', monospace;
+    }
+
+    /* Теми оформлення (Appearance Control Panel) */
+    body.theme-platinum {
+      --plat-accent: #333399;
+      --plat-accent-light: #6666cc;
+      --plat-title-bg: #dddddd;
+      --plat-title-stripe: #777777;
+    }
+    body.theme-bondi {
+      --plat-accent: #007799;
+      --plat-accent-light: #00aacc;
+      --plat-title-bg: #cbe8ee;
+      --plat-title-stripe: #4690a3;
+    }
+    body.theme-green {
+      --plat-accent: #227744;
+      --plat-accent-light: #44aa66;
+      --plat-title-bg: #d1eadb;
+      --plat-title-stripe: #4b8f67;
+    }
+    body.theme-graphite {
+      --plat-accent: #4c5866;
+      --plat-accent-light: #708090;
+      --plat-title-bg: #d6dbe0;
+      --plat-title-stripe: #68737d;
+    }
+    body.theme-gold {
+      --plat-accent: #996600;
+      --plat-accent-light: #cc9922;
+      --plat-title-bg: #f2e6c9;
+      --plat-title-stripe: #9e8243;
+    }
+
+    /* Емуляція глибини кольору з Control Strip */
+    html.depth-millions { filter: none; }
+    html.depth-256 { filter: contrast(1.22) saturate(1.35); }
+    html.depth-bw { filter: grayscale(1) contrast(1.45); }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input, textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      font-family: var(--font-geneva);
+      font-size: 12px;
+      color: #111;
+      background-color: #666699;
+      position: relative;
+      cursor: default;
+    }
+
+    /* Шпалери робочого столу (Desktop Patterns) */
+    #desktop {
+      position: absolute;
+      top: 22px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      overflow: hidden;
+      transition: background 0.2s ease;
+    }
+
+    .wallpaper-macos {
+      background-color: #5c6bc0;
+      background-image:
+        radial-gradient(#7986cb 15%, transparent 16%),
+        radial-gradient(#3f51b5 15%, transparent 16%);
+      background-size: 16px 16px;
+      background-position: 0 0, 8px 8px;
+    }
+    .wallpaper-azul {
+      background: linear-gradient(135deg, #1b4f72 0%, #2e86c1 50%, #154360 100%);
+    }
+    .wallpaper-quantum {
+      background-color: #2c3e50;
+      background-image:
+        linear-gradient(45deg, #34495e 25%, transparent 25%),
+        linear-gradient(-45deg, #34495e 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #34495e 75%),
+        linear-gradient(-45deg, transparent 75%, #34495e 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    }
+    .wallpaper-rio {
+      background: repeating-linear-gradient(
+        0deg,
+        #3a6ea5,
+        #3a6ea5 4px,
+        #4a7eb5 4px,
+        #4a7eb5 8px
+      );
+    }
+    .wallpaper-grid {
+      background-color: #7b8a8b;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.18) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.18) 1px, transparent 1px);
+      background-size: 12px 12px;
+    }
+
+    /* Стандартні рельєфні рамки Platinum UI */
+    .plat-bevel-out {
+      background: var(--plat-bg);
+      border: 1px solid var(--plat-border);
+      box-shadow:
+        inset 1px 1px 0 var(--plat-light),
+        inset -1px -1px 0 var(--plat-dark);
+    }
+
+    .plat-bevel-in {
+      background: #ffffff;
+      border: 1px solid var(--plat-border);
+      box-shadow:
+        inset 1px 1px 0 var(--plat-dark),
+        inset -1px -1px 0 var(--plat-light);
+    }
+
+    .plat-btn {
+      font-family: var(--font-chicago);
+      font-size: 11px;
+      padding: 4px 12px;
+      background: linear-gradient(180deg, #f5f5f5 0%, #dcdcdc 50%, #cccccc 100%);
+      border: 1px solid #111;
+      border-radius: 4px;
+      box-shadow:
+        inset 1px 1px 0 #ffffff,
+        inset -1px -1px 0 #888888,
+        1px 1px 0 rgba(0,0,0,0.15);
+      color: #111;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: transform 0.04s;
+    }
+    .plat-btn:hover {
+      background: linear-gradient(180deg, #ffffff 0%, #e5e5e5 50%, #d4d4d4 100%);
+    }
+    .plat-btn:active {
+      background: #999999;
+      color: #ffffff;
+      box-shadow: inset 1px 1px 2px #222222;
+    }
+    .plat-btn-default {
+      outline: 2px solid #111;
+      outline-offset: 1px;
+    }
+
+    /* Верхній рядок меню Apple Menu Bar */
+    #menubar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 22px;
+      background: linear-gradient(180deg, #efefef 0%, #dddddd 85%, #bbbbbb 100%);
+      border-bottom: 1px solid #111111;
+      box-shadow: inset 0 1px 0 #ffffff;
+      z-index: 9000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+      font-family: var(--font-chicago);
+      font-size: 11px;
+    }
+
+    /* Закруглені куточки екрана як у класичному Mac OS */
+    #menubar::before, #menubar::after {
+      content: "";
+      position: fixed;
+      top: 0;
+      width: 6px;
+      height: 6px;
+      background: #000;
+      z-index: 9999;
+      pointer-events: none;
+    }
+    #menubar::before {
+      left: 0;
+      border-bottom-right-radius: 6px;
+    }
+    #menubar::after {
+      right: 0;
+      border-bottom-left-radius: 6px;
+    }
+
+    .menu-items-left, .menu-items-right {
+      display: flex;
+      align-items: center;
+      height: 100%;
+    }
+
+    .menu-trigger {
+      height: 21px;
+      padding: 0 9px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      position: relative;
+      white-space: nowrap;
+    }
+
+    .menu-trigger:hover, .menu-trigger.active {
+      background: var(--plat-accent);
+      color: #ffffff;
+    }
+
+    .menu-dropdown {
+      position: fixed;
+      top: 21px;
+      min-width: 195px;
+      background: #e2e2e2;
+      border: 1px solid #111111;
+      box-shadow:
+        2px 2px 0 rgba(0, 0, 0, 0.35),
+        inset 1px 1px 0 #ffffff,
+        inset -1px -1px 0 #888888;
+      z-index: 9500;
+      padding: 2px 0;
+      display: none;
+      font-family: var(--font-chicago);
+      font-size: 11px;
+    }
+    .menu-dropdown.open {
+      display: block;
+    }
+
+    .menu-option {
+      padding: 4px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      color: #111;
+    }
+    .menu-option:hover:not(.disabled) {
+      background: var(--plat-accent);
+      color: #ffffff;
+    }
+    .menu-option.disabled {
+      color: #888888;
+      cursor: default;
+    }
+    .menu-separator {
+      height: 1px;
+      background: #999999;
+      border-bottom: 1px solid #ffffff;
+      margin: 3px 2px;
+    }
+
+    /* Іконки на робочому столі */
+    .desktop-icon {
+      position: absolute;
+      width: 84px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 3px;
+      z-index: 5;
+    }
+    .desktop-icon .icon-art {
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 3px;
+      filter: drop-shadow(1px 1px 0 rgba(0,0,0,0.35));
+    }
+    .desktop-icon .icon-label {
+      font-family: var(--font-geneva);
+      font-size: 11px;
+      font-weight: 600;
+      color: #111111;
+      background: rgba(255, 255, 255, 0.88);
+      padding: 1px 5px;
+      border-radius: 2px;
+      line-height: 1.2;
+      word-break: break-word;
+      max-width: 82px;
+    }
+    .desktop-icon.selected .icon-art {
+      filter: brightness(0.68) contrast(1.25) drop-shadow(1px 1px 0 rgba(0,0,0,0.4));
+    }
+    .desktop-icon.selected .icon-label {
+      background: var(--plat-accent);
+      color: #ffffff;
+    }
+
+    /* Вікна Mac OS 9 (Platinum Window) */
+    .mac-window {
+      position: absolute;
+      background: var(--plat-bg);
+      border: 1px solid #111111;
+      box-shadow:
+        2px 2px 0 rgba(0, 0, 0, 0.35),
+        inset 1px 1px 0 #ffffff,
+        inset -1px -1px 0 #888888;
+      display: flex;
+      flex-direction: column;
+      min-width: 240px;
+      min-height: 30px;
+      overflow: hidden;
+    }
+
+    .mac-window.inactive {
+      box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    /* Ребристий заголовок вікна Mac OS 9 */
+    .window-titlebar {
+      height: 22px;
+      background: var(--plat-title-bg);
+      border-bottom: 1px solid #111111;
+      box-shadow: inset 0 1px 0 #ffffff;
+      display: flex;
+      align-items: center;
+      padding: 0 5px;
+      gap: 5px;
+      cursor: grab;
+      flex-shrink: 0;
+    }
+    .window-titlebar:active {
+      cursor: grabbing;
+    }
+
+    .mac-window.inactive .window-titlebar {
+      background: #e5e5e5;
+      border-bottom-color: #777777;
+    }
+
+    /* Ребра (горизонтальні смужки в шапці активного вікна) */
+    .titlebar-stripes {
+      flex: 1;
+      height: 12px;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        #ffffff 0px,
+        #ffffff 1px,
+        var(--plat-title-stripe) 1px,
+        var(--plat-title-stripe) 2px
+      );
+      border-top: 1px solid var(--plat-title-stripe);
+    }
+    .mac-window.inactive .titlebar-stripes {
+      background-image: none;
+      border-top: none;
+    }
+
+    .window-title-text {
+      font-family: var(--font-chicago);
+      font-size: 11px;
+      color: #111111;
+      padding: 0 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 65%;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .mac-window.inactive .window-title-text {
+      color: #666666;
+    }
+
+    /* Кнопки заголовка: Close (зліва), Zoom та WindowShade (справа) */
+    .win-ctrl-btn {
+      width: 13px;
+      height: 13px;
+      border: 1px solid #111111;
+      background: linear-gradient(135deg, #ffffff 0%, #cccccc 100%);
+      box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #777777;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+    }
+    .win-ctrl-btn:active {
+      background: #666666;
+    }
+    .mac-window.inactive .win-ctrl-btn {
+      opacity: 0.45;
+    }
+
+    /* Внутрішні символи кнопок вікна */
+    .btn-zoom-inner {
+      width: 6px;
+      height: 6px;
+      border-right: 1px solid #111;
+      border-bottom: 1px solid #111;
+      margin-top: -3px;
+      margin-left: -3px;
+    }
+    .btn-shade-inner {
+      width: 9px;
+      height: 3px;
+      border-top: 1px solid #111;
+      border-bottom: 1px solid #111;
+    }
+
+    /* Режим WindowShade (згорнуте у смужку вікно) */
+    .mac-window.shaded {
+      height: 23px !important;
+      min-height: 23px !important;
+    }
+    .mac-window.shaded .window-body,
+    .mac-window.shaded .window-statusbar,
+    .mac-window.shaded .window-resizer {
+      display: none !important;
+    }
+    .mac-window.shaded .window-titlebar {
+      border-bottom: none;
+    }
+
+    .window-body {
+      flex: 1;
+      overflow: auto;
+      position: relative;
+      background: var(--plat-bg);
+    }
+
+    .window-statusbar {
+      height: 18px;
+      background: #e4e4e4;
+      border-top: 1px solid #999999;
+      box-shadow: inset 0 1px 0 #ffffff;
+      font-size: 10px;
+      padding: 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #333333;
+      flex-shrink: 0;
+    }
+
+    /* Куток зміни розміру вікна з діагональними смужками */
+    .window-resizer {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 15px;
+      height: 15px;
+      cursor: nwse-resize;
+      background:
+        linear-gradient(135deg,
+          transparent 45%,
+          #666 45%, #666 52%,
+          #fff 52%, #fff 58%,
+          #666 58%, #666 65%,
+          #fff 65%, #fff 71%,
+          #666 71%, #666 78%,
+          #fff 78%, #fff 84%,
+          transparent 84%);
+      z-index: 20;
+    }
+
+    /* Анімація контурного сліду (Zooming Rectangles) при відкритті/закритті */
+    .zoom-rect {
+      position: fixed;
+      border: 1px dashed #111111;
+      background: rgba(255, 255, 255, 0.15);
+      pointer-events: none;
+      z-index: 9990;
+      transition: all 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    /* Нижня висувна панель (Control Strip) */
+    #control-strip {
+      position: fixed;
+      bottom: 8px;
+      left: 0;
+      height: 30px;
+      background: linear-gradient(180deg, #eaeaea 0%, #cccccc 100%);
+      border: 1px solid #111111;
+      border-left: none;
+      border-top-right-radius: 5px;
+      border-bottom-right-radius: 5px;
+      box-shadow:
+        2px 2px 0 rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 #ffffff,
+        inset -1px -1px 0 #888888;
+      z-index: 8500;
+      display: flex;
+      align-items: center;
+      transition: transform 0.22s ease;
+    }
+
+    #control-strip.collapsed {
+      transform: translateX(calc(-100% + 16px));
+    }
+
+    .cs-modules {
+      display: flex;
+      align-items: center;
+      height: 100%;
+      padding: 0 4px;
+      gap: 2px;
+    }
+
+    .cs-module {
+      height: 24px;
+      padding: 0 7px;
+      border-right: 1px solid #999999;
+      box-shadow: 1px 0 0 #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+    .cs-module:last-child {
+      border-right: none;
+      box-shadow: none;
+    }
+    .cs-module:hover {
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .cs-tab {
+      width: 16px;
+      height: 100%;
+      background: linear-gradient(90deg, #dddddd 0%, #bbbbbb 100%);
+      border-left: 1px solid #888888;
+      border-top-right-radius: 4px;
+      border-bottom-right-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: bold;
+    }
+
+    /* Комікс-підказки (Balloon Help) */
+    #balloon-tooltip {
+      position: fixed;
+      max-width: 240px;
+      background: #ffffe1;
+      border: 1.5px solid #111111;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-family: var(--font-geneva);
+      font-size: 11px;
+      line-height: 1.35;
+      color: #111111;
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+      z-index: 9998;
+      display: none;
+    }
+    #balloon-tooltip::after {
+      content: "";
+      position: absolute;
+      bottom: -8px;
+      left: 18px;
+      border-width: 8px 8px 0 0;
+      border-style: solid;
+      border-color: #111111 transparent transparent transparent;
+    }
+
+    /* Екран завантаження / Restart / Shut Down */
+    .system-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Стікери (Stickies) */
+    .sticky-window {
+      box-shadow: 3px 3px 4px rgba(0,0,0,0.3);
+    }
+    .sticky-textarea {
+      width: 100%;
+      height: 100%;
+      border: none;
+      outline: none;
+      resize: none;
+      padding: 8px;
+      font-family: var(--font-geneva);
+      font-size: 12px;
+      line-height: 1.4;
+      color: #111111;
+      background: transparent;
+    }
+
+    /* Металевий стиль Brushed Metal (Sherlock 2 & QuickTime 4) */
+    .brushed-metal {
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255,255,255,0.06) 0px,
+          rgba(255,255,255,0.06) 1px,
+          rgba(0,0,0,0.04) 1px,
+          rgba(0,0,0,0.04) 3px
+        ),
+        linear-gradient(180deg, #d7dbe0 0%, #b4bac2 50%, #9da4ad 100%);
+    }
+
+    /* LCD екран QuickTime та Sherlock */
+    .retro-lcd {
+      background: linear-gradient(180deg, #b8d0d8 0%, #cce0e6 100%);
+      border: 1px solid #222;
+      box-shadow: inset 1px 1px 3px rgba(0,0,0,0.45), 0 1px 0 #fff;
+      font-family: 'VT323', monospace;
+      color: #102a33;
+    }
+
+    /* Стилізація скролбарів під Mac OS 9 */
+    ::-webkit-scrollbar {
+      width: 15px;
+      height: 15px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #cccccc;
+      border-left: 1px solid #888888;
+      box-shadow: inset 1px 1px 0 #999999;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(90deg, #e8e8e8, #c4c4c4);
+      border: 1px solid #111111;
+      box-shadow: inset 1px 1px 0 #ffffff;
+    }
+  </style>
+</head>
+<body class="theme-platinum">
+
+  <!-- ВЕРХНЯ ПАНЕЛЬ МЕНЮ (APPLE MENU BAR) -->
+  <header id="menubar">
+    <div class="menu-items-left">
+      <!-- Apple Menu -->
+      <div class="menu-trigger" id="menu-trigger-apple" data-menu="dropdown-apple"
+           data-balloon="Меню Apple: доступ до інформації про комп'ютер, пошуку Sherlock 2, панелей керування та програм. Утримуйте Alt (Option) для великоднього яйця!">
+        <!-- Райдужне яблуко Apple (класичний логотип) -->
+        <svg width="14" height="16" viewBox="0 0 170 170" aria-label="Apple Logo">
+          <defs>
+            <linearGradient id="rainbowApple" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#61BB46"/>
+              <stop offset="28%" stop-color="#61BB46"/>
+              <stop offset="28%" stop-color="#FDB827"/>
+              <stop offset="44%" stop-color="#FDB827"/>
+              <stop offset="44%" stop-color="#F5821F"/>
+              <stop offset="60%" stop-color="#F5821F"/>
+              <stop offset="60%" stop-color="#E03A3E"/>
+              <stop offset="76%" stop-color="#E03A3E"/>
+              <stop offset="76%" stop-color="#963D97"/>
+              <stop offset="90%" stop-color="#963D97"/>
+              <stop offset="90%" stop-color="#009DDC"/>
+              <stop offset="100%" stop-color="#009DDC"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#rainbowApple)" d="M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.75 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.35.13-9.13-1.9-14.34-6.08-3.69-3.03-7.61-7.82-11.77-14.37-5.93-9.18-10.74-19.83-14.42-31.93-3.68-12.11-5.52-23.43-5.52-33.97 0-12.72 3.18-23.16 9.54-31.33 6.36-8.17 14.38-12.37 24.06-12.6 4.91 0 10.48 1.44 16.71 4.31 6.22 2.88 10.22 4.36 11.98 4.45 1.45 0 5.83-1.71 13.15-5.13 7.31-3.42 13.48-4.9 18.51-4.44 14.08 1.14 24.67 6.72 31.78 16.75-12.56 7.62-18.73 18.08-18.51 31.38.22 10.44 4.12 19.12 11.71 26.04 5.29 4.86 11.49 7.82 18.61 8.88-1.49 4.53-3.18 8.95-5.08 13.26zM119.22 31.95c0 8.21-3.01 15.87-9.03 22.97-7.24 8.43-15.97 13.31-25.43 12.56-.15-.98-.23-2.04-.23-3.18 0-7.89 3.32-16.32 9.96-23.76 3.18-3.64 7.21-6.67 12.1-9.09 4.88-2.42 9.51-3.75 13.88-4 .17 1.54.25 3.04.25 4.5z"/>
+        </svg>
+      </div>
+
+      <!-- File Menu -->
+      <div class="menu-trigger" data-menu="dropdown-file"
+           data-balloon="Меню File: створення нових папок у Finder, відкриття вибраних об'єктів та закриття активного вікна.">
+        File
+      </div>
+
+      <!-- Edit Menu -->
+      <div class="menu-trigger" data-menu="dropdown-edit"
+           data-balloon="Меню Edit: стандартні команди редагування тексту та виділення елементів.">
+        Edit
+      </div>
+
+      <!-- View Menu -->
+      <div class="menu-trigger" data-menu="dropdown-view"
+           data-balloon="Меню View: перемикання вигляду файлів у Finder (значки або список) та впорядкування.">
+        View
+      </div>
+
+      <!-- Special Menu -->
+      <div class="menu-trigger" data-menu="dropdown-special"
+           data-balloon="Меню Special: очищення кошика (Empty Trash), перезавантаження (Restart) та вимкнення комп'ютера (Shut Down).">
+        Special
+      </div>
+
+      <!-- Help Menu -->
+      <div class="menu-trigger" data-menu="dropdown-help"
+           data-balloon="Меню Help: увімкнення фірмових комікс-підказок Mac OS (Show Balloons) та довідки.">
+        Help
+      </div>
+    </div>
+
+    <div class="menu-items-right">
+      <!-- Годинник у реальному часі -->
+      <div id="menubar-clock" class="px-2.5 text-[11px] font-bold tracking-tight"
+           data-balloon="Системний годинник Mac OS 9. Клікніть, щоб перемкнути формат часу.">
+        12:00 PM
+      </div>
+
+      <div class="h-3.5 w-[1px] bg-[#888] border-r border-white mx-0.5"></div>
+
+      <!-- Application Switcher -->
+      <div class="menu-trigger" id="menu-trigger-apps" data-menu="dropdown-apps"
+           data-balloon="Перемикач програм (Application Switcher): показує поточну активну програму та дозволяє швидко перемикатися між відкритими вікнами.">
+        <span id="active-app-icon">😊</span>
+        <span id="active-app-name">Finder</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ВИПАДАЮЧІ СПИСКИ МЕНЮ -->
+  <!-- Apple Dropdown -->
+  <div id="dropdown-apple" class="menu-dropdown" style="left: 4px;">
+    <div class="menu-option" id="menu-about-item" onclick="handleAboutClick()">
+      <span id="menu-about-label">About This Computer</span>
+    </div>
+    <div class="menu-separator"></div>
+    <div class="menu-option" onclick="openApp('sherlock')">
+      <span>🔍 Sherlock 2 (ШІ-помічник)</span>
+    </div>
+    <div class="menu-option" onclick="openApp('controlpanels')">
+      <span>🎛️ Control Panels</span>
+    </div>
+    <div class="menu-option" onclick="openApp('stickies')">
+      <span>📝 Stickies (Нова нотатка)</span>
+    </div>
+    <div class="menu-option" onclick="openApp('calculator')">
+      <span>🧮 Calculator</span>
+    </div>
+    <div class="menu-option" onclick="openApp('quicktime')">
+      <span>🎬 QuickTime Player</span>
+    </div>
+    <div class="menu-option" onclick="openApp('barrack')">
+      <span>🕹️ Barrack (Гра)</span>
+    </div>
+    <div class="menu-separator"></div>
+    <div class="menu-option" onclick="openSetupAssistant()">
+      <span>🧙‍♂️ Mac OS Setup Assistant...</span>
+    </div>
+  </div>
+
+  <!-- File Dropdown -->
+  <div id="dropdown-file" class="menu-dropdown" style="left: 36px;">
+    <div class="menu-option" onclick="finderCreateNewFolder()">
+      <span>New Folder</span>
+      <span class="text-[10px] opacity-75">⌘N</span>
+    </div>
+    <div class="menu-option" onclick="finderOpenSelected()">
+      <span>Open</span>
+      <span class="text-[10px] opacity-75">⌘O</span>
+    </div>
+    <div class="menu-option" onclick="closeActiveWindow()">
+      <span>Close Window</span>
+      <span class="text-[10px] opacity-75">⌘W</span>
+    </div>
+    <div class="menu-separator"></div>
+    <div class="menu-option" onclick="finderMoveSelectedToTrash()">
+      <span>Move to Trash</span>
+      <span class="text-[10px] opacity-75">⌘⌫</span>
+    </div>
+  </div>
+
+  <!-- Edit Dropdown -->
+  <div id="dropdown-edit" class="menu-dropdown" style="left: 76px;">
+    <div class="menu-option disabled"><span>Undo</span><span class="text-[10px]">⌘Z</span></div>
+    <div class="menu-separator"></div>
+    <div class="menu-option" onclick="document.execCommand('cut')"><span>Cut</span><span class="text-[10px] opacity-75">⌘X</span></div>
+    <div class="menu-option" onclick="document.execCommand('copy')"><span>Copy</span><span class="text-[10px] opacity-75">⌘C</span></div>
+    <div class="menu-option" onclick="showMacAlert('Вставка', 'Використовуйте Ctrl+V / Cmd+V у текстових полях стікерів або Sherlock 2.')"><span>Paste</span><span class="text-[10px] opacity-75">⌘V</span></div>
+    <div class="menu-separator"></div>
+    <div class="menu-option" onclick="selectAllDesktopOrFinder()"><span>Select All</span><span class="text-[10px] opacity-75">⌘A</span></div>
+  </div>
+
+  <!-- View Dropdown -->
+  <div id="dropdown-view" class="menu-dropdown" style="left: 118px;">
+    <div class="menu-option" onclick="setFinderViewMode('icons')">
+      <span id="view-check-icons">✓ as Icons</span>
+    </div>
+    <div class="menu-option" onclick="setFinderViewMode('list')">
+      <span id="view-check-list">&nbsp;&nbsp;as List</span>
+    </div>
+    <div class="menu-separator"></div>
+    <div class="menu-option" onclick="arrangeDesktopIcons()">
+      <span>Clean Up Desktop</span>
+    </div>
+  </div>
+
+  <!-- Special Dropdown -->
+  <div id="dropdown-special" class="menu-dropdown" style="left: 164px;">
+    <div class="menu-option" onclick="arrangeDesktopIcons()">
+      <span>Clean Up</span>
+    </div>
+    <div class="menu-option" id="menu-empty-trash" onclick="emptyTrash()">
+      <span>Empty Trash...</span>
+    </div>
+    <div class="menu-separator"></div>
+    <div class="menu-option" onclick="triggerRestart()">
+      <span>Restart</span>
+    </div>
+    <div class="menu-option" onclick="triggerShutDown()">
+      <span>Shut Down</span>
+    </div>
+  </div>
+
+  <!-- Help Dropdown -->
+  <div id="dropdown-help" class="menu-dropdown" style="left: 224px;">
+    <div class="menu-option" onclick="toggleBalloonHelp()">
+      <span id="balloon-menu-label">Show Balloons</span>
+    </div>
+    <div class="menu-separator"></div>
+    <div class="menu-option" onclick="openApp('sherlock', 'Як користуватися Mac OS 9?')">
+      <span>Mac OS Help (Sherlock 2)</span>
+    </div>
+  </div>
+
+  <!-- Application Switcher Dropdown -->
+  <div id="dropdown-apps" class="menu-dropdown" style="right: 4px; left: auto; min-width: 185px;">
+    <div class="px-3 py-1 text-[10px] text-[#555] border-b border-[#aaa]">Відкриті програми:</div>
+    <div id="app-switcher-list"></div>
+  </div>
+
+  <!-- РОБОЧИЙ СТІЛ (DESKTOP) -->
+  <main id="desktop" class="wallpaper-macos">
+    <!-- Іконки на робочому столі генеруються динамічно через JS -->
+    <div id="desktop-icons-layer"></div>
+
+    <!-- Контейнер для всіх відкритих вікон та стікерів -->
+    <div id="windows-layer"></div>
+  </main>
+
+  <!-- НИЖНЯ ПАНЕЛЬ CONTROL STRIP -->
+  <aside id="control-strip" data-balloon="Control Strip: швидкий доступ до гучності звуку, глибини кольору монітора, музичного плеєра та живлення.">
+    <div class="cs-modules">
+      <!-- Модуль гучності -->
+      <div class="cs-module" onclick="toggleMuteSound()" title="Звук системи">
+        <span id="cs-sound-icon">🔊</span>
+        <span id="cs-sound-text" class="text-[10px]">Увімк.</span>
+      </div>
+
+      <!-- Модуль глибини кольору екрана -->
+      <div class="cs-module" onclick="cycleColorDepth()" title="Глибина кольору монітора">
+        <span>🎨</span>
+        <span id="cs-depth-text" class="text-[10px]">Millions</span>
+      </div>
+
+      <!-- Модуль запуску QuickTime -->
+      <div class="cs-module" onclick="openApp('quicktime')" title="Швидкий запуск музики QuickTime">
+        <span>🎵</span>
+        <span class="text-[10px]">QuickTime</span>
+      </div>
+
+      <!-- Модуль Sherlock 2 AI -->
+      <div class="cs-module" onclick="openApp('sherlock')" title="Запустити ШІ-помічник Sherlock 2">
+        <span>🔍</span>
+        <span class="text-[10px]">Sherlock 2</span>
+      </div>
+
+      <!-- Модуль живлення -->
+      <div class="cs-module" onclick="triggerRestart()" title="Перезавантажити Mac">
+        <span>⚡</span>
+        <span class="text-[10px]">Restart</span>
+      </div>
+    </div>
+    <div class="cs-tab" onclick="toggleControlStrip()" title="Згорнути / Розгорнути Control Strip">
+      <span id="cs-tab-arrow">◀</span>
+    </div>
+  </aside>
+
+  <!-- КОМІКС-ПІДКАЗКА (BALLOON HELP) -->
+  <div id="balloon-tooltip"></div>
+
+  <!-- КЛАСИЧНЕ СИСТЕМНЕ ПОВІДОМЛЕННЯ (ALERT DIALOG) -->
+  <div id="mac-alert-backdrop" class="fixed inset-0 bg-black/25 z-[9800] hidden items-center justify-center p-4">
+    <div class="plat-bevel-out p-4 max-w-sm w-full shadow-xl">
+      <div class="flex items-start gap-3">
+        <div class="text-3xl flex-shrink-0" id="mac-alert-icon">💬</div>
+        <div class="flex-1">
+          <div id="mac-alert-title" class="font-bold text-[12px] mb-1" style="font-family: var(--font-chicago);">Повідомлення Mac OS</div>
+          <div id="mac-alert-msg" class="text-[11px] leading-relaxed text-[#222]">Текст повідомлення</div>
+        </div>
+      </div>
+      <div class="mt-4 flex justify-end gap-2" id="mac-alert-buttons">
+        <button class="plat-btn plat-btn-default" onclick="closeMacAlert()">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ПОЧАТКОВИЙ ЕКРАН ПРИВІТАННЯ (MAC OS SETUP ASSISTANT) -->
+  <div id="setup-assistant-overlay" class="system-overlay bg-[#3a5795]/90 backdrop-blur-[1px] p-4">
+    <div class="plat-bevel-out w-full max-w-[490px] overflow-hidden shadow-2xl">
+      <!-- Заголовок вікна Setup Assistant -->
+      <div class="window-titlebar" style="cursor: default;">
+        <div class="titlebar-stripes"></div>
+        <div class="window-title-text">Mac OS Setup Assistant</div>
+        <div class="titlebar-stripes"></div>
+      </div>
+
+      <div class="p-5 bg-[#e4e4e4]">
+        <div class="flex items-center gap-4 pb-4 border-b border-[#999]">
+          <!-- SVG іконка Happy Mac -->
+          <div class="w-16 h-16 plat-bevel-in rounded flex items-center justify-center flex-shrink-0 bg-[#f4f8ff]">
+            <svg width="46" height="46" viewBox="0 0 64 64">
+              <rect x="10" y="6" width="44" height="52" rx="5" fill="#d9d6c8" stroke="#111" stroke-width="2.5"/>
+              <rect x="16" y="12" width="32" height="24" rx="2" fill="#89c4f4" stroke="#111" stroke-width="2"/>
+              <circle cx="26" cy="21" r="2" fill="#111"/>
+              <circle cx="38" cy="21" r="2" fill="#111"/>
+              <path d="M32 21 L30 26 L33 26" fill="none" stroke="#111" stroke-width="1.8"/>
+              <path d="M25 29 Q32 34 39 29" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round"/>
+              <line x1="16" y1="45" x2="22" y2="45" stroke="#44aa44" stroke-width="2.5"/>
+              <line x1="34" y1="45" x2="48" y2="45" stroke="#444" stroke-width="2.5"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-[14px] font-bold mb-1" style="font-family: var(--font-chicago);">Ласкаво просимо до Mac OS 9!</h1>
+            <p class="text-[11px] text-[#333] leading-snug">
+              Цей помічник допоможе швидко налаштувати ваш комп'ютер Macintosh зразка 1999 року та активувати інтелектуальний пошук Sherlock 2.
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-4 space-y-3">
+          <div>
+            <label class="block text-[11px] font-bold mb-1" style="font-family: var(--font-chicago);">1. Ваше ім'я користувача (Owner Name):</label>
+            <input id="setup-username" type="text" value="Користувач Mac" maxlength="24"
+                   class="w-full plat-bevel-in px-2.5 py-1.5 text-[12px] outline-none focus:bg-[#fffff0]"
+                   placeholder="Введіть ім'я..." />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold mb-1" style="font-family: var(--font-chicago);">2. Колірна тема Platinum:</label>
+              <select id="setup-theme" onchange="applyTheme(this.value)" class="w-full plat-bevel-out px-2 py-1 text-[11px] outline-none">
+                <option value="theme-platinum">Classic Platinum (Сіра)</option>
+                <option value="theme-bondi">iMac Bondi Blue (Блакитна)</option>
+                <option value="theme-green">Sage Green (Зелена)</option>
+                <option value="theme-graphite">Graphite Pro (Графіт)</option>
+                <option value="theme-gold">Amber Gold (Золота)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold mb-1" style="font-family: var(--font-chicago);">3. Системні звуки:</label>
+              <button type="button" onclick="playStartupChime()" class="w-full plat-btn py-1">
+                🔊 Перевірити Startup Chime
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-5 pt-3 border-t border-[#999] flex items-center justify-between">
+          <button type="button" onclick="finishSetup(true)" class="plat-btn">
+            Skip (Пропустити)
+          </button>
+          <button type="button" onclick="finishSetup(false)" class="plat-btn plat-btn-default">
+            Запустити Mac OS 9 ▶
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ЕКРАН ЗАВАНТАЖЕННЯ / ПЕРЕЗАВАНТАЖЕННЯ (RESTART) -->
+  <div id="boot-screen" class="system-overlay bg-[#666699] hidden">
+    <div class="plat-bevel-out p-6 w-[360px] max-w-[92vw] text-center shadow-2xl">
+      <div class="flex justify-center mb-3">
+        <svg width="52" height="52" viewBox="0 0 64 64">
+          <rect x="10" y="6" width="44" height="52" rx="5" fill="#d9d6c8" stroke="#111" stroke-width="2.5"/>
+          <rect x="16" y="12" width="32" height="24" rx="2" fill="#89c4f4" stroke="#111" stroke-width="2"/>
+          <circle cx="26" cy="21" r="2" fill="#111"/>
+          <circle cx="38" cy="21" r="2" fill="#111"/>
+          <path d="M25 29 Q32 34 39 29" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="text-[15px] font-bold tracking-wide mb-1" style="font-family: var(--font-chicago);">Welcome to Mac OS 9</div>
+      <div id="boot-status-text" class="text-[11px] text-[#333] mb-3">Завантаження розширень системи...</div>
+      <div class="w-full h-4 plat-bevel-in p-0.5 overflow-hidden">
+        <div id="boot-progress-bar" class="h-full bg-[#333399] transition-all duration-200" style="width: 0%;"></div>
+      </div>
+      <!-- Рядок класичних іконок розширень під час завантаження -->
+      <div id="boot-extensions-row" class="mt-3 h-6 flex items-center justify-center gap-2 text-base"></div>
+    </div>
+  </div>
+
+  <!-- ЕКРАН ВИМКНЕННЯ (SHUT DOWN) -->
+  <div id="shutdown-screen" class="system-overlay bg-black text-white hidden p-4 text-center">
+    <div class="max-w-md border border-[#444] bg-[#141414] p-6 rounded">
+      <div class="text-3xl mb-3">🖥️</div>
+      <p class="text-[13px] mb-2" style="font-family: var(--font-chicago);">Тепер живлення Macintosh можна безпечно вимкнути.</p>
+      <p class="text-[11px] text-[#aaa] mb-5">(It is now safe to turn off your Macintosh.)</p>
+      <button onclick="powerOnMac()" class="plat-btn">
+        ⏻ Увімкнути Macintosh
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. ЗВУКОВИЙ СИНТЕЗАТОР MAC OS 9 (WEB AUDIO API)
+     * Генерує автентичні клацання меню, відкриття вікон, звуки помилок та мелодії
+     *************************************************************************/
+    class MacSoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.alertSound = 'sosumi';
+        this.musicTimer = null;
+        this.isPlayingMusic = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq, duration = 0.08, type = 'sine', volume = 0.12, delay = 0) {
+        if (this.muted) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(volume, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) {
+          // Ігноруємо помилки автозапуску до першого кліку
+        }
+      }
+
+      // Класичний акорд запуску Macintosh (F-major chord)
+      playStartupChime() {
+        if (this.muted) return;
+        const notes = [174.61, 220.00, 261.63, 349.23, 440.00, 523.25];
+        notes.forEach((n, idx) => {
+          this.playTone(n, 1.4, 'triangle', 0.07, idx * 0.015);
+        });
+      }
+
+      // М'який клік меню та кнопок Platinum
+      playClick() {
+        this.playTone(950, 0.025, 'triangle', 0.06);
+      }
+
+      // Звук відкриття вікна (висхідний свист)
+      playWindowOpen() {
+        this.playTone(320, 0.05, 'sine', 0.05, 0);
+        this.playTone(540, 0.06, 'sine', 0.05, 0.03);
+      }
+
+      // Звук закриття вікна (низхідний)
+      playWindowClose() {
+        this.playTone(520, 0.05, 'sine', 0.05, 0);
+        this.playTone(290, 0.06, 'sine', 0.05, 0.03);
+      }
+
+      // Звук WindowShade (згортання/розгортання)
+      playWindowShade() {
+        this.playTone(680, 0.035, 'square', 0.03, 0);
+        this.playTone(880, 0.035, 'square', 0.03, 0.03);
+      }
+
+      // Звук зім'яття паперу при очищенні кошика
+      playTrashEmpty() {
+        if (this.muted) return;
+        for (let i = 0; i < 6; i++) {
+          this.playTone(180 + Math.random() * 520, 0.05, 'sawtooth', 0.04, i * 0.045);
+        }
+      }
+
+      // Класичні системні звуки помилок (Alert Sounds)
+      playAlert(name = this.alertSound) {
+        if (this.muted) return;
+        if (name === 'sosumi') {
+          this.playTone(523.25, 0.14, 'triangle', 0.12, 0);
+          this.playTone(659.25, 0.18, 'triangle', 0.12, 0.11);
+        } else if (name === 'wildeep') {
+          this.playTone(400, 0.07, 'sine', 0.12, 0);
+          this.playTone(750, 0.09, 'sine', 0.12, 0.07);
+          this.playTone(1100, 0.12, 'sine', 0.1, 0.14);
+        } else if (name === 'indigo') {
+          this.playTone(293.66, 0.25, 'sine', 0.11, 0);
+          this.playTone(440.00, 0.35, 'sine', 0.1, 0.08);
+        } else if (name === 'uhoh') {
+          // Класичний ICQ / Mac «Uh-oh!»
+          this.playTone(466.16, 0.12, 'sawtooth', 0.08, 0);
+          this.playTone(349.23, 0.22, 'sawtooth', 0.08, 0.14);
+        }
+      }
+    }
+
+    const soundEngine = new MacSoundEngine();
+
+    /*************************************************************************
+     * 2. ГЛОБАЛЬНИЙ СТАН СИСТЕМИ MAC OS 9
+     *************************************************************************/
+    const systemState = {
+      userName: 'Користувач Mac',
+      theme: 'theme-platinum',
+      wallpaper: 'wallpaper-macos',
+      colorDepth: 'depth-millions', // depth-millions | depth-256 | depth-bw
+      balloonHelp: false,
+      altPressed: false,
+      topZIndex: 100,
+      activeWindowId: null,
+      windows: {}, // id -> { id, appId, title, icon, memoryMB, shaded, maximized, prevBounds }
+      finderViewMode: 'icons', // 'icons' | 'list'
+      currentFinderPath: ['Macintosh HD'],
+      selectedDesktopId: null,
+      selectedFinderItemId: null,
+      stickiesCount: 0,
+      clock24h: false
+    };
+
+    // Віртуальна файлова система Finder
+    const fileSystem = {
+      'Macintosh HD': [
+        { id: 'folder-sys', name: 'System Folder', type: 'folder', icon: 'sysfolder', size: '42.8 MB', date: '15 Вер 1999' },
+        { id: 'folder-apps', name: 'Applications', type: 'folder', icon: 'folder', size: '18.4 MB', date: '22 Жов 1999' },
+        { id: 'folder-games', name: 'Games', type: 'folder', icon: 'folder', size: '9.2 MB', date: '04 Лис 1999' },
+        { id: 'folder-docs', name: 'Documents', type: 'folder', icon: 'folder', size: '1.6 MB', date: '12 Лис 1999' },
+        { id: 'app-sherlock', name: 'Sherlock 2', type: 'app', appId: 'sherlock', icon: 'sherlock', size: '4.1 MB', date: '23 Жов 1999' },
+        { id: 'doc-readme', name: 'Read Me Mac OS 9', type: 'doc', icon: 'doc', size: '24 KB', date: '23 Жов 1999',
+          content: 'Ласкаво просимо до Mac OS 9.0.4 (1999)!\n\nВикористовуйте Sherlock 2 для інтелектуального пошуку за допомогою Gemini API, створюйте нотатки у Stickies та зіграйте в легендарну гру Barrack у папці Games!' }
+      ],
+      'System Folder': [
+        { id: 'sys-cp', name: 'Control Panels', type: 'app', appId: 'controlpanels', icon: 'cp', size: '3.2 MB', date: '23 Жов 1999' },
+        { id: 'sys-ext', name: 'Extensions', type: 'doc', icon: 'ext', size: '14.5 MB', date: '23 Жов 1999', content: 'Системні розширення: QuickTime™ 4.0, Open Transport 2.6, AppleScript, CarbonLib.' },
+        { id: 'sys-finder', name: 'Finder 9.0', type: 'doc', icon: 'finder', size: '2.4 MB', date: '23 Жов 1999', content: 'Системний файловий менеджер Apple Finder версії 9.0.4.' }
+      ],
+      'Applications': [
+        { id: 'app-sherlock-2', name: 'Sherlock 2', type: 'app', appId: 'sherlock', icon: 'sherlock', size: '4.1 MB', date: '23 Жов 1999' },
+        { id: 'app-qt', name: 'QuickTime Player', type: 'app', appId: 'quicktime', icon: 'quicktime', size: '5.8 MB', date: '20 Жов 1999' },
+        { id: 'app-calc', name: 'Calculator', type: 'app', appId: 'calculator', icon: 'calculator', size: '320 KB', date: '15 Вер 1999' },
+        { id: 'app-stickies', name: 'Stickies', type: 'app', appId: 'stickies', icon: 'stickies', size: '480 KB', date: '15 Вер 1999' }
+      ],
+      'Games': [
+        { id: 'game-barrack', name: 'Barrack', type: 'app', appId: 'barrack', icon: 'barrack', size: '6.4 MB', date: '01 Лис 1999' }
+      ],
+      'Documents': [
+        { id: 'doc-plan', name: 'План на 2000 рік.txt', type: 'doc', icon: 'doc', size: '12 KB', date: '30 Гру 1999',
+          content: '1. Перевірити комп\'ютер на проблему Y2K (Міленіум).\n2. Купити новий iMac G3 кольору Bondi Blue.\n3. Побити рекорд у грі Barrack!' }
+      ],
+      'Trash': []
+    };
+
+    // Іконки робочого столу (справа)
+    const desktopIcons = [
+      { id: 'desk-hd', label: 'Macintosh HD', icon: 'hd', action: () => openApp('finder', 'Macintosh HD'), x: null, y: 18, right: 20 },
+      { id: 'desk-sherlock', label: 'Sherlock 2', icon: 'sherlock', action: () => openApp('sherlock'), x: null, y: 102, right: 20 },
+      { id: 'desk-barrack', label: 'Barrack', icon: 'barrack', action: () => openApp('barrack'), x: null, y: 186, right: 20 },
+      { id: 'desk-qt', label: 'QuickTime 4', icon: 'quicktime', action: () => openApp('quicktime'), x: null, y: 270, right: 20 },
+      { id: 'desk-trash', label: 'Trash', icon: 'trash-empty', action: () => openApp('finder', 'Trash'), x: null, y: null, right: 20, bottom: 24 }
+    ];
+
+    /*************************************************************************
+     * 3. SVG ІКОНКИ В СТИЛІ MAC OS 9 (PIXEL/VECTOR ART)
+     *************************************************************************/
+    function getMacIconSVG(type, size = 38) {
+      const svgs = {
+        'hd': `<svg width="${size}" height="${size}" viewBox="0 0 48 48">
+          <rect x="6" y="14" width="36" height="22" rx="3" fill="#dcdad0" stroke="#111" stroke-width="2"/>
+          <rect x="6" y="14" width="36" height="6" rx="2" fill="#f5f4ef" stroke="#111" stroke-width="1.5"/>
+          <line x1="11" y1="29" x2="23" y2="29" stroke="#666" stroke-width="2"/>
+          <circle cx="35" cy="29" r="2.2" fill="#33cc33" stroke="#111" stroke-width="1"/>
+        </svg>`,
+        'folder': `<svg width="${size}" height="${size}" viewBox="0 0 48 48">
+          <path d="M5 13 L18 13 L22 17 L43 17 L43 38 L5 38 Z" fill="#89c4f4" stroke="#111" stroke-width="2"/>
+          <path d="M5 18 L43 18 L43 38 L5 38 Z" fill="#a2d5ff" stroke="#111" stroke-width="2"/>
+          <line x1="7" y1="20" x2="41" y2="20" stroke="#ffffff" stroke-width="1.5"/>
+        </svg>`,
+        'sysfolder': `<svg width="${size}" height="${size}" viewBox="0 0 48 48">
+          <path d="M5 13 L18 13 L22 17 L43 17 L43 38 L5 38 Z" fill="#89c4f4" stroke="#111" stroke-width="2"/>
+          <path d="M5 18 L43 18 L43 38 L5 38 Z" fill="#a2d5ff" stroke="#111" stroke-width="2"/>
+          <rect x="18" y="22" width="12" height="12" rx="1.5" fill="#fff" stroke="#111" stroke-width="1.3"/>
+          <circle cx="22" cy="26" r="1" fill="#111"/><circle cx="26" cy="26" r="1" fill="#111"/>
+          <path d="M21 30 Q24 32 27 30" fill="none" stroke="#111" stroke-width="1.2"/>
+        </svg>`,
+        'sherlock': `<svg width="${size}" height="${size}" viewBox="0 0 48 48">
+          <ellipse cx="24" cy="31" rx="18" ry="6" fill="#8d6e63" stroke="#111" stroke-width="2"/>
+          <path d="M12 30 C12 16, 36 16, 36 30 Z" fill="#a1887f" stroke="#111" stroke-width="2"/>
+          <circle cx="31" cy="26" r="9" fill="#b3e5fc" stroke="#111" stroke-width="2.2"/>
+          <line x1="37" y1="32" x2="44" y2="40" stroke="#5d4037" stroke-width="4" stroke-linecap="round"/>
+        </svg>`,
+        'cp': `<svg width="${size}" height="${size}" viewBox="0 0 48 48">
+          <rect x="8" y="8" width="32" height="32" rx="3" fill="#e0e0e0" stroke="#111" stroke-width="2"/>
+          <line x1="16" y1="14" x2="16" y2="34" stroke="#444" stroke-width="2"/>
+          <rect x="12" y="18" width="8" height="5" fill="#333399" stroke="#111" stroke-width="1.2"/>
+          <line x1="24" y1="14" x2="24" y2="34" stroke="#444" stroke-width="2"/>
+          <rect x="20" y="25" width="8" height="5" fill="#cc3333" stroke="#111" stroke-width="1.2"/>
+          <line x1="32" y1="14" x2="32" y2="34" stroke="#444" stroke-width="2"/>
+          <rect x="28" y="16" width="8" height="5" fill="#339955" stroke="#111" stroke-width="1.2"/>
+        </svg>`,
+        'quicktime': `<svg width="${size}" height="${size}" viewBox="0 0 48 48">
+          <circle cx="24" cy="24" r="17" fill="#1e88e5" stroke="#111" stroke-width="2.2"/>
+          <circle cx="24" cy="24" r="11" fill="#bbdefb" stroke="#111" stroke-width="1.8"/>
+          <line x1="28" y1="28" x2="39" y2="39" stroke="#0d47a1" stroke-width="5" stroke-linecap="round"/>
+          <line x1="28" y1="28" x2="39" y2="39" stroke="#64b5f6" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>`,
+        'calculator': `<svg width="${size}" height="${size}" viewBox="0 0 48 48">
+          <rect x="11" y="6" width="26" height="36" rx="3" fill="#555" stroke="#111" stroke-width="2"/>
+          <rect x="15" y="10" width="18" height="7" fill="#b8d8be" stroke="#111" stroke-width="1.5"/>
+          <rect x="15" y="20" width="4" height="4" fill="#eee"/><rect x="22" y="20" width="4" height="4" fill="#eee"/><rect x="29" y="20" width="4" height="4" fill="#f39c12"/>
+          <rect x="15" y="26" width="4" height="4" fill="#eee"/><rect x="22" y="26" width="4" height="4" fill="#eee"/><rect x="29" y="26" width="4" height="4" fill="#f39c12"/>
+          <rect x="15" y="32" width="11" height="4" fill="#eee"/><rect x="29" y="32" width="4" height="4" fill="#e74c3c"/>
+        </svg>`,
+        'stickies': `<svg width="${size}" height="${size}" viewBox="0 0 48 48">
+          <rect x="9" y="9" width="30" height="30" fill="#fff59d" stroke="#111" stroke-width="2"/>
+          <rect x="9" y="9" width="30" height="6" fill="#fbc02d" stroke="#111" stroke-width="1.5"/>
+          <line x1="14" y1="21" x2="34" y2="21" stroke="#555" stroke-width="1.5"/>
+          <line x1="14" y1="27" x2="30" y2="27" stroke="#555" stroke-width="1.5"/>
+          <line x1="14" y1="33" x2="25" y2="33" stroke="#555" stroke-width="1.5"/>
+        </svg>`,
+        'barrack': `<svg width="${size}" height="${size}" viewBox="0 0 48 48">
+          <rect x="7" y="7" width="34" height="34" rx="4" fill="#1a2536" stroke="#111" stroke-width="2"/>
+          <rect x="7" y="7" width="16" height="34" fill="#3498db" opacity="0.7"/>
+          <line x1="23" y1="7" x2="23" y2="41" stroke="#ffeb3b" stroke-width="2.5"/>
+          <circle cx="32" cy="18" r="4" fill="#ff5252" stroke="#fff" stroke-width="1"/>
+          <circle cx="30" cy="31" r="3.5" fill="#69f0ae"/>
+        </svg>`,
+        'doc': `<svg width="${size}" height="${size}" viewBox="0 0 48 48">
+          <path d="M11 6 L30 6 L37 13 L37 42 L11 42 Z" fill="#ffffff" stroke="#111" stroke-width="2"/>
+          <path d="M30 6 L30 13 L37 13" fill="#cccccc" stroke="#111" stroke-width="1.5"/>
+          <line x1="16" y1="20" x2="32" y2="20" stroke="#333" stroke-width="1.8"/>
+          <line x1="16" y1="26" x2="32" y2="26" stroke="#333" stroke-width="1.8"/>
+          <line x1="16" y1="32" x2="26" y2="32" stroke="#333" stroke-width="1.8"/>
+        </svg>`,
+        'trash-empty': `<svg width="${size}" height="${size}" viewBox="0 0 48 48">
+          <rect x="13" y="13" width="22" height="29" rx="2" fill="#e0e0e0" stroke="#111" stroke-width="2"/>
+          <rect x="10" y="9" width="28" height="4" rx="1" fill="#f5f5f5" stroke="#111" stroke-width="1.8"/>
+          <rect x="20" y="6" width="8" height="3" fill="#ccc" stroke="#111" stroke-width="1.5"/>
+          <line x1="19" y1="18" x2="19" y2="37" stroke="#777" stroke-width="2"/>
+          <line x1="24" y1="18" x2="24" y2="37" stroke="#777" stroke-width="2"/>
+          <line x1="29" y1="18" x2="29" y2="37" stroke="#777" stroke-width="2"/>
+        </svg>`,
+        'trash-full': `<svg width="${size}" height="${size}" viewBox="0 0 48 48">
+          <polygon points="15,13 21,5 28,8 34,6 35,14" fill="#ffffff" stroke="#111" stroke-width="1.5"/>
+          <rect x="13" y="13" width="22" height="29" rx="2" fill="#d4d4d4" stroke="#111" stroke-width="2"/>
+          <line x1="19" y1="18" x2="19" y2="37" stroke="#666" stroke-width="2"/>
+          <line x1="24" y1="18" x2="24" y2="37" stroke="#666" stroke-width="2"/>
+          <line x1="29" y1="18" x2="29" y2="37" stroke="#666" stroke-width="2"/>
+        </svg>`
+      };
+      return svgs[type] || svgs['doc'];
+    }
+
+    /*************************************************************************
+     * 4. ВІКОННИЙ МЕНЕДЖЕР MAC OS 9 (PLATINUM WINDOW ENGINE)
+     *************************************************************************/
+    function animateZoomRect(fromRect, toRect) {
+      const el = document.createElement('div');
+      el.className = 'zoom-rect';
+      el.style.left = fromRect.left + 'px';
+      el.style.top = fromRect.top + 'px';
+      el.style.width = fromRect.width + 'px';
+      el.style.height = fromRect.height + 'px';
+      document.body.appendChild(el);
+
+      requestAnimationFrame(() => {
+        el.style.left = toRect.left + 'px';
+        el.style.top = toRect.top + 'px';
+        el.style.width = toRect.width + 'px';
+        el.style.height = toRect.height + 'px';
+      });
+
+      setTimeout(() => el.remove(), 180);
+    }
+
+    function createMacWindow(options) {
+      const {
+        id,
+        appId,
+        title,
+        icon = '😊',
+        memoryMB = 8,
+        width = 440,
+        height = 320,
+        x = null,
+        y = null,
+        resizable = true,
+        hasStatusBar = false,
+        statusText = '',
+        contentHTML = '',
+        onClose = null
+      } = options;
+
+      // Якщо вікно вже існує — активуємо та розгортаємо
+      if (systemState.windows[id]) {
+        const existingEl = document.getElementById('win-' + id);
+        if (existingEl) {
+          existingEl.classList.remove('shaded');
+          systemState.windows[id].shaded = false;
+          focusWindow(id);
+          return existingEl;
+        }
+      }
+
+      const desktop = document.getElementById('desktop');
+      const dRect = desktop.getBoundingClientRect();
+
+      // Адаптивність під мобільні та малі екрани
+      const safeW = Math.min(width, dRect.width - 16);
+      const safeH = Math.min(height, dRect.height - 24);
+      const offsetCount = Object.keys(systemState.windows).length * 22;
+      const posX = x !== null ? Math.min(x, dRect.width - safeW - 8) : Math.max(12, Math.min(40 + offsetCount, dRect.width - safeW - 20));
+      const posY = y !== null ? Math.min(y, dRect.height - safeH - 8) : Math.max(12, Math.min(24 + offsetCount, dRect.height - safeH - 20));
+
+      // Контурна анімація відкриття
+      animateZoomRect(
+        { left: dRect.width / 2 - 20, top: dRect.height / 2, width: 40, height: 30 },
+        { left: posX, top: posY + 22, width: safeW, height: safeH }
+      );
+      soundEngine.playWindowOpen();
+
+      const winEl = document.createElement('div');
+      winEl.id = 'win-' + id;
+      winEl.className = 'mac-window';
+      winEl.style.width = safeW + 'px';
+      winEl.style.height = safeH + 'px';
+      winEl.style.left = posX + 'px';
+      winEl.style.top = posY + 'px';
+
+      winEl.innerHTML = `
+        <div class="window-titlebar" data-win-id="${id}">
+          <button class="win-ctrl-btn" title="Закрити вікно (Close)" onclick="event.stopPropagation(); closeWindow('${id}')" data-balloon="Кнопка закриття вікна (Close Box).">
+            <span class="block w-[7px] h-[7px]"></span>
+          </button>
+          <div class="titlebar-stripes"></div>
+          <div class="window-title-text">
+            <span>${icon}</span>
+            <span id="win-title-${id}">${title}</span>
+          </div>
+          <div class="titlebar-stripes"></div>
+          <button class="win-ctrl-btn" title="Масштабувати вікно (Zoom)" onclick="event.stopPropagation(); toggleZoomWindow('${id}')" data-balloon="Кнопка Zoom: розгортає вікно на оптимальний розмір або повертає попередній.">
+            <span class="btn-zoom-inner"></span>
+          </button>
+          <button class="win-ctrl-btn" title="Згорнути у смужку (WindowShade)" onclick="event.stopPropagation(); toggleWindowShade('${id}')" data-balloon="Кнопка WindowShade: фірмова функція Mac OS 9, що згортає вікно у вузьку смужку заголовка.">
+            <span class="btn-shade-inner"></span>
+          </button>
+        </div>
+        <div class="window-body" id="win-body-${id}">${contentHTML}</div>
+        ${hasStatusBar ? `<div class="window-statusbar" id="win-status-${id}">${statusText}</div>` : ''}
+        ${resizable ? `<div class="window-resizer" data-resize-id="${id}" title="Змінити розмір"></div>` : ''}
+      `;
+
+      document.getElementById('windows-layer').appendChild(winEl);
+
+      systemState.windows[id] = {
+        id,
+        appId,
+        title,
+        icon,
+        memoryMB,
+        shaded: false,
+        maximized: false,
+        prevBounds: null,
+        onClose
+      };
+
+      // Події фокусу, перетягування та подвійного кліку на заголовок (WindowShade)
+      winEl.addEventListener('mousedown', () => focusWindow(id));
+      winEl.addEventListener('touchstart', () => focusWindow(id), { passive: true });
+
+      const titlebar = winEl.querySelector('.window-titlebar');
+      titlebar.addEventListener('dblclick', () => toggleWindowShade(id));
+      initWindowDrag(winEl, titlebar);
+
+      const resizer = winEl.querySelector('.window-resizer');
+      if (resizer) initWindowResize(winEl, resizer);
+
+      focusWindow(id);
+      updateAppSwitcher();
+      return winEl;
+    }
+
+    function focusWindow(id) {
+      systemState.topZIndex++;
+      systemState.activeWindowId = id;
+
+      document.querySelectorAll('.mac-window').forEach(w => {
+        if (w.id === 'win-' + id) {
+          w.classList.remove('inactive');
+          w.style.zIndex = systemState.topZIndex;
+        } else {
+          w.classList.add('inactive');
+        }
+      });
+
+      const winData = systemState.windows[id];
+      if (winData) {
+        document.getElementById('active-app-icon').textContent = winData.icon;
+        document.getElementById('active-app-name').textContent = winData.title;
+      } else {
+        document.getElementById('active-app-icon').textContent = '😊';
+        document.getElementById('active-app-name').textContent = 'Finder';
+      }
+      updateAppSwitcher();
+    }
+
+    function closeWindow(id) {
+      const winEl = document.getElementById('win-' + id);
+      const winData = systemState.windows[id];
+      if (!winEl || !winData) return;
+
+      const rect = winEl.getBoundingClientRect();
+      animateZoomRect(
+        rect,
+        { left: rect.left + rect.width / 2 - 15, top: rect.top + rect.height / 2 - 10, width: 30, height: 20 }
+      );
+      soundEngine.playWindowClose();
+
+      if (typeof winData.onClose === 'function') winData.onClose();
+
+      winEl.remove();
+      delete systemState.windows[id];
+
+      // Передаємо фокус іншому вікну або Finder
+      const remaining = Object.keys(systemState.windows);
+      if (remaining.length > 0) {
+        focusWindow(remaining[remaining.length - 1]);
+      } else {
+        focusWindow(null);
+      }
+      updateAppSwitcher();
+    }
+
+    function closeActiveWindow() {
+      if (systemState.activeWindowId) {
+        closeWindow(systemState.activeWindowId);
+      }
+    }
+
+    function toggleWindowShade(id) {
+      const winEl = document.getElementById('win-' + id);
+      const winData = systemState.windows[id];
+      if (!winEl || !winData) return;
+
+      soundEngine.playWindowShade();
+      winData.shaded = !winData.shaded;
+      winEl.classList.toggle('shaded', winData.shaded);
+    }
+
+    function toggleZoomWindow(id) {
+      const winEl = document.getElementById('win-' + id);
+      const winData = systemState.windows[id];
+      if (!winEl || !winData) return;
+
+      const dRect = document.getElementById('desktop').getBoundingClientRect();
+      soundEngine.playWindowOpen();
+
+      if (!winData.maximized) {
+        winData.prevBounds = {
+          left: winEl.style.left,
+          top: winEl.style.top,
+          width: winEl.style.width,
+          height: winEl.style.height
+        };
+        winEl.classList.remove('shaded');
+        winData.shaded = false;
+        winEl.style.left = '8px';
+        winEl.style.top = '8px';
+        winEl.style.width = (dRect.width - 16) + 'px';
+        winEl.style.height = (dRect.height - 46) + 'px';
+        winData.maximized = true;
+      } else if (winData.prevBounds) {
+        winEl.style.left = winData.prevBounds.left;
+        winEl.style.top = winData.prevBounds.top;
+        winEl.style.width = winData.prevBounds.width;
+        winEl.style.height = winData.prevBounds.height;
+        winData.maximized = false;
+      }
+    }
+
+    // Перетягування вікон (миша + тач)
+    function initWindowDrag(winEl, handleEl) {
+      let isDragging = false;
+      let startX, startY, origLeft, origTop;
+
+      const onStart = (clientX, clientY) => {
+        isDragging = true;
+        startX = clientX;
+        startY = clientY;
+        origLeft = winEl.offsetLeft;
+        origTop = winEl.offsetTop;
+      };
+
+      const onMove = (clientX, clientY) => {
+        if (!isDragging) return;
+        const dRect = document.getElementById('desktop').getBoundingClientRect();
+        let nextLeft = origLeft + (clientX - startX);
+        let nextTop = origTop + (clientY - startY);
+        nextTop = Math.max(0, Math.min(nextTop, dRect.height - 24));
+        nextLeft = Math.max(-winEl.offsetWidth + 60, Math.min(nextLeft, dRect.width - 60));
+        winEl.style.left = nextLeft + 'px';
+        winEl.style.top = nextTop + 'px';
+      };
+
+      const onEnd = () => { isDragging = false; };
+
+      handleEl.addEventListener('mousedown', (e) => {
+        if (e.target.closest('button')) return;
+        onStart(e.clientX, e.clientY);
+      });
+      window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', onEnd);
+
+      handleEl.addEventListener('touchstart', (e) => {
+        if (e.target.closest('button')) return;
+        const t = e.touches[0];
+        onStart(t.clientX, t.clientY);
+      }, { passive: true });
+      window.addEventListener('touchmove', (e) => {
+        if (!isDragging) return;
+        const t = e.touches[0];
+        onMove(t.clientX, t.clientY);
+      }, { passive: true });
+      window.addEventListener('touchend', onEnd);
+    }
+
+    // Зміна розміру вікна за нижній правий кут
+    function initWindowResize(winEl, resizerEl) {
+      let isResizing = false;
+      let startX, startY, origW, origH;
+
+      const onStart = (clientX, clientY) => {
+        isResizing = true;
+        startX = clientX;
+        startY = clientY;
+        origW = winEl.offsetWidth;
+        origH = winEl.offsetHeight;
+      };
+
+      const onMove = (clientX, clientY) => {
+        if (!isResizing) return;
+        const newW = Math.max(240, origW + (clientX - startX));
+        const newH = Math.max(140, origH + (clientY - startY));
+        winEl.style.width = newW + 'px';
+        winEl.style.height = newH + 'px';
+      };
+
+      const onEnd = () => { isResizing = false; };
+
+      resizerEl.addEventListener('mousedown', (e) => {
+        e.stopPropagation();
+        onStart(e.clientX, e.clientY);
+      });
+      window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', onEnd);
+
+      resizerEl.addEventListener('touchstart', (e) => {
+        e.stopPropagation();
+        const t = e.touches[0];
+        onStart(t.clientX, t.clientY);
+      }, { passive: true });
+      window.addEventListener('touchmove', (e) => {
+        if (!isResizing) return;
+        const t = e.touches[0];
+        onMove(t.clientX, t.clientY);
+      }, { passive: true });
+      window.addEventListener('touchend', onEnd);
+    }
+
+    /*************************************************************************
+     * 5. РОБОЧИЙ СТІЛ, ІКОНКИ ТА КОШИК (TRASH)
+     *************************************************************************/
+    function renderDesktopIcons() {
+      const container = document.getElementById('desktop-icons-layer');
+      container.innerHTML = '';
+
+      desktopIcons.forEach(item => {
+        const iconType = item.id === 'desk-trash'
+          ? (fileSystem['Trash'].length > 0 ? 'trash-full' : 'trash-empty')
+          : item.icon;
+
+        const el = document.createElement('div');
+        el.className = 'desktop-icon' + (systemState.selectedDesktopId === item.id ? ' selected' : '');
+        el.id = 'icon-' + item.id;
+        if (item.right !== null && item.right !== undefined) el.style.right = item.right + 'px';
+        if (item.x !== null && item.x !== undefined) el.style.left = item.x + 'px';
+        if (item.y !== null && item.y !== undefined) el.style.top = item.y + 'px';
+        if (item.bottom !== null && item.bottom !== undefined) el.style.bottom = item.bottom + 'px';
+
+        el.setAttribute('data-balloon',
+          item.id === 'desk-hd' ? 'Macintosh HD: головний жорсткий диск системи. Двічі клацніть для відкриття Finder.' :
+          item.id === 'desk-trash' ? 'Trash (Кошик): перетягуйте сюди непотрібні папки або очистіть через меню Special -> Empty Trash.' :
+          `Ярлик програми ${item.label}. Подвійний клік для запуску.`
+        );
+
+        el.innerHTML = `
+          <div class="icon-art">${getMacIconSVG(iconType, 40)}</div>
+          <div class="icon-label">${item.label}</div>
+        `;
+
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          soundEngine.playClick();
+          systemState.selectedDesktopId = item.id;
+          renderDesktopIcons();
+        });
+
+        el.addEventListener('dblclick', (e) => {
+          e.stopPropagation();
+          item.action();
+        });
+
+        // Підтримка перетягування елементів Finder у Trash
+        if (item.id === 'desk-trash') {
+          el.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            el.classList.add('selected');
+          });
+          el.addEventListener('dragleave', () => {
+            el.classList.remove('selected');
+          });
+          el.addEventListener('drop', (e) => {
+            e.preventDefault();
+            el.classList.remove('selected');
+            const draggedItemId = e.dataTransfer.getData('text/plain');
+            if (draggedItemId) {
+              moveItemToTrashById(draggedItemId);
+            }
+          });
+        }
+
+        container.appendChild(el);
+      });
+
+      // Оновлюємо активність пункту Empty Trash у меню Special
+      const emptyTrashBtn = document.getElementById('menu-empty-trash');
+      if (emptyTrashBtn) {
+        if (fileSystem['Trash'].length === 0) {
+          emptyTrashBtn.classList.add('disabled');
+        } else {
+          emptyTrashBtn.classList.remove('disabled');
+        }
+      }
+    }
+
+    function arrangeDesktopIcons() {
+      soundEngine.playClick();
+      desktopIcons.forEach((item, index) => {
+        if (item.id !== 'desk-trash') {
+          item.x = null;
+          item.right = 20;
+          item.y = 18 + index * 84;
+        }
+      });
+      renderDesktopIcons();
+    }
+
+    /*************************************************************************
+     * 6. ВБУДОВАНІ ПРОГРАМИ MAC OS 9
+     *************************************************************************/
+    function openApp(appId, param = null) {
+      closeAllMenus();
+      switch (appId) {
+        case 'finder':
+          openFinderWindow(param || 'Macintosh HD');
+          break;
+        case 'about':
+          openAboutComputer();
+          break;
+        case 'easteregg':
+          openAboutFinderEasterEgg();
+          break;
+        case 'controlpanels':
+          openControlPanels();
+          break;
+        case 'stickies':
+          createStickyNote(param || '');
+          break;
+        case 'calculator':
+          openCalculator();
+          break;
+        case 'quicktime':
+          openQuickTimePlayer();
+          break;
+        case 'barrack':
+          openBarrackGame();
+          break;
+        case 'sherlock':
+          openSherlock2(param || '');
+          break;
+      }
+    }
+
+    /* ---------------- 6.1 FINDER (MACINTOSH HD & TRASH) ---------------- */
+    function openFinderWindow(folderName = 'Macintosh HD') {
+      systemState.currentFinderPath = [folderName];
+      const winEl = createMacWindow({
+        id: 'finder',
+        appId: 'finder',
+        title: folderName,
+        icon: folderName === 'Trash' ? '🗑️' : '📁',
+        memoryMB: 12,
+        width: 470,
+        height: 310,
+        hasStatusBar: true,
+        statusText: ''
+      });
+      renderFinderContents();
+    }
+
+    function renderFinderContents() {
+      const bodyEl = document.getElementById('win-body-finder');
+      const statusEl = document.getElementById('win-status-finder');
+      const titleEl = document.getElementById('win-title-finder');
+      if (!bodyEl) return;
+
+      const currentFolder = systemState.currentFinderPath[systemState.currentFinderPath.length - 1];
+      const items = fileSystem[currentFolder] || [];
+
+      if (titleEl) titleEl.textContent = currentFolder;
+      if (systemState.windows['finder']) {
+        systemState.windows['finder'].title = currentFolder;
+      }
+
+      const canGoBack = systemState.currentFinderPath.length > 1;
+
+      let toolbarHTML = `
+        <div class="bg-[#e4e4e4] border-b border-[#999] px-2 py-1.5 flex items-center justify-between gap-2 sticky top-0 z-10">
+          <div class="flex items-center gap-1.5">
+            <button class="plat-btn py-0.5 px-2 ${!canGoBack ? 'opacity-40 pointer-events-none' : ''}" onclick="finderGoBack()">◀ Назад</button>
+            <button class="plat-btn py-0.5 px-2" onclick="finderCreateNewFolder()">+ Нова папка</button>
+            ${currentFolder === 'Trash' && items.length > 0
+              ? `<button class="plat-btn py-0.5 px-2" onclick="emptyTrash()">Очистити кошик</button>`
+              : ''}
+          </div>
+          <div class="text-[10px] text-[#444] truncate">${systemState.currentFinderPath.join(' ▸ ')}</div>
+        </div>
+      `;
+
+      if (items.length === 0) {
+        bodyEl.innerHTML = toolbarHTML + `
+          <div class="h-[200px] flex flex-col items-center justify-center text-[#666] text-center p-4 bg-white">
+            <div class="text-2xl mb-1">${currentFolder === 'Trash' ? '🗑️' : '📂'}</div>
+            <div>Ця папка порожня.</div>
+          </div>
+        `;
+      } else if (systemState.finderViewMode === 'icons') {
+        const gridItems = items.map(item => `
+          <div class="finder-item flex flex-col items-center text-center p-2 rounded cursor-pointer border border-transparent ${systemState.selectedFinderItemId === item.id ? 'bg-[#333399]/15 border-[#333399]' : 'hover:bg-[#eee]'}"
+               draggable="true"
+               ondragstart="event.dataTransfer.setData('text/plain', '${item.id}')"
+               onclick="selectFinderItem('${item.id}')"
+               ondblclick="activateFinderItem('${item.id}')">
+            <div class="mb-1">${getMacIconSVG(item.icon, 36)}</div>
+            <div class="text-[11px] leading-tight px-1 rounded ${systemState.selectedFinderItemId === item.id ? 'bg-[#333399] text-white' : 'text-[#111]'}"
+                 ondblclick="event.stopPropagation(); renameFinderItem('${item.id}')"
+                 title="Подвійний клік на назві для перейменування">
+              ${item.name}
+            </div>
+          </div>
+        `).join('');
+
+        bodyEl.innerHTML = toolbarHTML + `
+          <div class="bg-white min-h-full p-3 grid grid-cols-3 sm:grid-cols-4 gap-2 content-start">
+            ${gridItems}
+          </div>
+        `;
+      } else {
+        const rows = items.map(item => `
+          <tr class="border-b border-[#e5e5e5] cursor-pointer ${systemState.selectedFinderItemId === item.id ? 'bg-[#333399] text-white' : 'hover:bg-[#f0f4ff]'}"
+              draggable="true"
+              ondragstart="event.dataTransfer.setData('text/plain', '${item.id}')"
+              onclick="selectFinderItem('${item.id}')"
+              ondblclick="activateFinderItem('${item.id}')">
+            <td class="py-1.5 px-2 flex items-center gap-2">
+              ${getMacIconSVG(item.icon, 18)}
+              <span ondblclick="event.stopPropagation(); renameFinderItem('${item.id}')">${item.name}</span>
+            </td>
+            <td class="py-1.5 px-2 text-[10px]">${item.size}</td>
+            <td class="py-1.5 px-2 text-[10px]">${item.date}</td>
+          </tr>
+        `).join('');
+
+        bodyEl.innerHTML = toolbarHTML + `
+          <div class="bg-white min-h-full">
+            <table class="w-full text-left border-collapse text-[11px]">
+              <thead>
+                <tr class="bg-[#e8e8e8] border-b border-[#999] text-[10px]">
+                  <th class="py-1 px-2">Назва</th>
+                  <th class="py-1 px-2">Розмір</th>
+                  <th class="py-1 px-2">Дата зміни</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      if (statusEl) {
+        statusEl.innerHTML = `
+          <span>Об'єктів: ${items.length}</span>
+          <span>Доступно на Macintosh HD: 4.2 ГБ</span>
+        `;
+      }
+    }
+
+    function selectFinderItem(itemId) {
+      soundEngine.playClick();
+      systemState.selectedFinderItemId = itemId;
+      renderFinderContents();
+    }
+
+    function activateFinderItem(itemId) {
+      const currentFolder = systemState.currentFinderPath[systemState.currentFinderPath.length - 1];
+      const item = (fileSystem[currentFolder] || []).find(i => i.id === itemId);
+      if (!item) return;
+
+      if (item.type === 'folder') {
+        soundEngine.playWindowOpen();
+        if (!fileSystem[item.name]) fileSystem[item.name] = [];
+        systemState.currentFinderPath.push(item.name);
+        systemState.selectedFinderItemId = null;
+        renderFinderContents();
+      } else if (item.type === 'app' && item.appId) {
+        openApp(item.appId);
+      } else if (item.type === 'doc') {
+        createMacWindow({
+          id: 'doc-' + item.id,
+          appId: 'simpletext',
+          title: item.name + ' — SimpleText',
+          icon: '📄',
+          memoryMB: 2,
+          width: 360,
+          height: 240,
+          contentHTML: `<div class="bg-white h-full p-3 text-[12px] leading-relaxed whitespace-pre-wrap font-mono">${item.content || 'Порожній документ.'}</div>`
+        });
+      }
+    }
+
+    function finderGoBack() {
+      if (systemState.currentFinderPath.length > 1) {
+        soundEngine.playClick();
+        systemState.currentFinderPath.pop();
+        systemState.selectedFinderItemId = null;
+        renderFinderContents();
+      }
+    }
+
+    function finderCreateNewFolder() {
+      if (!systemState.windows['finder']) {
+        openFinderWindow('Macintosh HD');
+      }
+      const currentFolder = systemState.currentFinderPath[systemState.currentFinderPath.length - 1];
+      if (currentFolder === 'Trash') {
+        soundEngine.playAlert('sosumi');
+        showMacAlert('Помилка Finder', 'Неможливо створити нову папку всередині кошика (Trash).');
+        return;
+      }
+      soundEngine.playClick();
+      const count = (fileSystem[currentFolder] || []).filter(i => i.name.startsWith('untitled folder')).length;
+      const folderName = count === 0 ? 'untitled folder' : `untitled folder ${count + 1}`;
+      const newId = 'folder-' + Date.now();
+      fileSystem[currentFolder].push({
+        id: newId,
+        name: folderName,
+        type: 'folder',
+        icon: 'folder',
+        size: '--',
+        date: 'Сьогодні'
+      });
+      fileSystem[folderName] = [];
+      systemState.selectedFinderItemId = newId;
+      renderFinderContents();
+    }
+
+    function renameFinderItem(itemId) {
+      const currentFolder = systemState.currentFinderPath[systemState.currentFinderPath.length - 1];
+      const item = (fileSystem[currentFolder] || []).find(i => i.id === itemId);
+      if (!item) return;
+
+      // Вбудований діалог перейменування без prompt()
+      const backdrop = document.getElementById('mac-alert-backdrop');
+      document.getElementById('mac-alert-icon').textContent = '✏️';
+      document.getElementById('mac-alert-title').textContent = 'Перейменувати об\'єкт';
+      document.getElementById('mac-alert-msg').innerHTML = `
+        <div class="mb-2">Введіть нову назву для «${item.name}»:</div>
+        <input id="rename-input-field" type="text" value="${item.name}" class="w-full plat-bevel-in px-2 py-1 text-[12px] outline-none" />
+      `;
+      document.getElementById('mac-alert-buttons').innerHTML = `
+        <button class="plat-btn" onclick="closeMacAlert()">Скасувати</button>
+        <button class="plat-btn plat-btn-default" onclick="confirmRenameItem('${currentFolder}', '${itemId}')">Зберегти</button>
+      `;
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+      setTimeout(() => {
+        const inp = document.getElementById('rename-input-field');
+        if (inp) { inp.focus(); inp.select(); }
+      }, 30);
+    }
+
+    function confirmRenameItem(folderName, itemId) {
+      const inp = document.getElementById('rename-input-field');
+      const newName = inp ? inp.value.trim() : '';
+      if (newName) {
+        const item = (fileSystem[folderName] || []).find(i => i.id === itemId);
+        if (item) {
+          if (item.type === 'folder' && fileSystem[item.name]) {
+            fileSystem[newName] = fileSystem[item.name];
+            delete fileSystem[item.name];
+          }
+          item.name = newName;
+        }
+      }
+      closeMacAlert();
+      renderFinderContents();
+    }
+
+    function moveItemToTrashById(itemId) {
+      const currentFolder = systemState.currentFinderPath[systemState.currentFinderPath.length - 1];
+      if (currentFolder === 'Trash') return;
+      const idx = (fileSystem[currentFolder] || []).findIndex(i => i.id === itemId);
+      if (idx === -1) return;
+
+      const [removed] = fileSystem[currentFolder].splice(idx, 1);
+      if (removed.id === 'folder-sys') {
+        fileSystem[currentFolder].splice(idx, 0, removed);
+        soundEngine.playAlert('uhoh');
+        showMacAlert('Захист системи', 'Папку «System Folder» не можна перемістити у кошик, оскільки вона потрібна для роботи Mac OS 9.');
+        return;
+      }
+      fileSystem['Trash'].push(removed);
+      soundEngine.playClick();
+      renderFinderContents();
+      renderDesktopIcons();
+    }
+
+    function finderMoveSelectedToTrash() {
+      if (systemState.selectedFinderItemId) {
+        moveItemToTrashById(systemState.selectedFinderItemId);
+        systemState.selectedFinderItemId = null;
+      }
+    }
+
+    function finderOpenSelected() {
+      if (systemState.selectedFinderItemId) {
+        activateFinderItem(systemState.selectedFinderItemId);
+      } else if (systemState.selectedDesktopId) {
+        const item = desktopIcons.find(i => i.id === systemState.selectedDesktopId);
+        if (item) item.action();
+      }
+    }
+
+    function setFinderViewMode(mode) {
+      soundEngine.playClick();
+      systemState.finderViewMode = mode;
+      document.getElementById('view-check-icons').innerHTML = mode === 'icons' ? '✓ as Icons' : '&nbsp;&nbsp;as Icons';
+      document.getElementById('view-check-list').innerHTML = mode === 'list' ? '✓ as List' : '&nbsp;&nbsp;as List';
+      renderFinderContents();
+    }
+
+    function emptyTrash() {
+      if (fileSystem['Trash'].length === 0) return;
+      soundEngine.playTrashEmpty();
+      fileSystem['Trash'] = [];
+      renderDesktopIcons();
+      renderFinderContents();
+    }
+
+    /* ---------------- 6.2 ABOUT THIS COMPUTER & EASTER EGG ---------------- */
+    function handleAboutClick() {
+      if (systemState.altPressed) {
+        openApp('easteregg');
+      } else {
+        openApp('about');
+      }
+    }
+
+    function openAboutComputer() {
+      const openWins = Object.values(systemState.windows);
+      const totalRAM = 128;
+      const macOSUsed = 28;
+      let appsUsed = 0;
+
+      const appBars = openWins.map(w => {
+        appsUsed += w.memoryMB;
+        const pct = Math.min(60, Math.round((w.memoryMB / totalRAM) * 100));
+        return `
+          <div class="flex items-center justify-between text-[11px] py-1 border-b border-[#d0d0d0]">
+            <div class="flex items-center gap-1.5 truncate w-40">
+              <span>${w.icon}</span>
+              <span class="truncate">${w.title}</span>
+            </div>
+            <div class="flex items-center gap-2 flex-1 justify-end">
+              <span class="text-[10px] text-[#444]">${w.memoryMB} MB</span>
+              <div class="w-28 h-3 plat-bevel-in p-[1px]">
+                <div class="h-full bg-[#4477cc]" style="width: ${Math.max(10, pct * 2)}%"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const largestUnused = Math.max(12, totalRAM - macOSUsed - appsUsed);
+
+      createMacWindow({
+        id: 'about',
+        appId: 'about',
+        title: 'About This Computer',
+        icon: '🖥️',
+        memoryMB: 2,
+        width: 430,
+        height: 310,
+        resizable: false,
+        contentHTML: `
+          <div class="p-4 text-[11px]">
+            <div class="flex items-center justify-between pb-3 border-b border-[#999]">
+              <div class="flex items-center gap-3">
+                <div class="text-3xl">🍎</div>
+                <div>
+                  <div class="text-[16px] font-bold" style="font-family: var(--font-chicago);">Mac OS 9.0.4</div>
+                  <div class="text-[10px] text-[#444]">© Apple Computer, Inc. 1983–1999</div>
+                </div>
+              </div>
+              <div class="text-right text-[10px] leading-snug">
+                <div><strong>Процесор:</strong> PowerPC G3 (400 MHz)</div>
+                <div><strong>Вбудована пам'ять:</strong> 128 MB</div>
+                <div><strong>Віртуальна пам'ять:</strong> 256 MB (Macintosh HD)</div>
+                <div><strong>Найбільший вільний блок:</strong> ${largestUnused} MB</div>
+              </div>
+            </div>
+
+            <div class="mt-3">
+              <div class="font-bold mb-1 text-[10px] text-[#333]">Розподіл оперативної пам'яті (Memory Usage):</div>
+              <div class="plat-bevel-in p-2 max-h-[145px] overflow-y-auto bg-white">
+                <div class="flex items-center justify-between text-[11px] py-1 border-b border-[#d0d0d0]">
+                  <div class="flex items-center gap-1.5"><span>😊</span><span>Mac OS 9 System</span></div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-[10px] text-[#444]">${macOSUsed} MB</span>
+                    <div class="w-28 h-3 plat-bevel-in p-[1px]">
+                      <div class="h-full bg-[#333399]" style="width: 44%"></div>
+                    </div>
+                  </div>
+                </div>
+                ${appBars || '<div class="text-[10px] text-[#777] py-2 text-center">Немає додаткових запущених програм</div>'}
+              </div>
+            </div>
+          </div>
+        `
+      });
+    }
+
+    // Пасхалка: Alt + About The Finder (Ретро-листівка кампусу Apple у Купертіно 1999)
+    function openAboutFinderEasterEgg() {
+      soundEngine.playStartupChime();
+      createMacWindow({
+        id: 'easteregg',
+        appId: 'finder',
+        title: 'About The Finder — 1 Infinite Loop, Cupertino',
+        icon: '🏞️',
+        memoryMB: 4,
+        width: 460,
+        height: 320,
+        resizable: false,
+        contentHTML: `
+          <div class="p-3 flex flex-col items-center text-center bg-[#dfe8f2] h-full">
+            <div class="plat-bevel-in p-1 bg-white mb-2 w-full">
+              <!-- SVG ілюстрація кампусу Apple в стилі піксель-арту 1999 -->
+              <svg viewBox="0 0 420 175" class="w-full h-[165px] block">
+                <defs>
+                  <linearGradient id="sky1999" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#3b7dd8"/>
+                    <stop offset="100%" stop-color="#a8d8ff"/>
+                  </linearGradient>
+                </defs>
+                <rect width="420" height="125" fill="url(#sky1999)"/>
+                <!-- Гори Санта-Крус -->
+                <polygon points="0,125 65,68 145,125" fill="#5d7b9c"/>
+                <polygon points="105,125 195,58 285,125" fill="#4b6888"/>
+                <polygon points="240,125 340,72 420,125" fill="#6382a3"/>
+                <!-- Хмари -->
+                <ellipse cx="85" cy="34" rx="28" ry="10" fill="#ffffff" opacity="0.9"/>
+                <ellipse cx="320" cy="40" rx="34" ry="11" fill="#ffffff" opacity="0.9"/>
+                <!-- Зелений газон кампусу -->
+                <rect y="120" width="420" height="55" fill="#4caf50"/>
+                <!-- Будівля 1 Infinite Loop -->
+                <rect x="75" y="92" width="270" height="34" fill="#eceff1" stroke="#263238" stroke-width="1.5"/>
+                <rect x="75" y="92" width="270" height="7" fill="#b0bec5"/>
+                <rect x="92" y="103" width="38" height="14" fill="#4fc3f7" stroke="#263238"/>
+                <rect x="145" y="103" width="38" height="14" fill="#4fc3f7" stroke="#263238"/>
+                <rect x="235" y="103" width="38" height="14" fill="#4fc3f7" stroke="#263238"/>
+                <rect x="288" y="103" width="38" height="14" fill="#4fc3f7" stroke="#263238"/>
+                <rect x="196" y="100" width="26" height="26" fill="#37474f"/>
+                <!-- Дерева -->
+                <circle cx="42" cy="116" r="14" fill="#2e7d32"/>
+                <rect x="40" y="125" width="4" height="10" fill="#5d4037"/>
+                <circle cx="378" cy="116" r="14" fill="#2e7d32"/>
+                <rect x="376" y="125" width="4" height="10" fill="#5d4037"/>
+              </svg>
+            </div>
+            <div class="font-bold text-[12px]" style="font-family: var(--font-chicago);">The Finder™ 9.0 — Apple Computer, Inc.</div>
+            <div class="text-[10px] text-[#333] mt-1 leading-snug">
+              Секретна великодня листівка розробників Mac OS 9 (Cupertino, California, 1999).<br/>
+              Спеціально для користувача: <strong>${systemState.userName}</strong>.
+            </div>
+          </div>
+        `
+      });
+    }
+
+    /* ---------------- 6.3 CONTROL PANELS (APPEARANCE & SOUND) ---------------- */
+    function openControlPanels() {
+      createMacWindow({
+        id: 'controlpanels',
+        appId: 'controlpanels',
+        title: 'Control Panels — Appearance & Sound',
+        icon: '🎛️',
+        memoryMB: 6,
+        width: 440,
+        height: 330,
+        contentHTML: `
+          <div class="p-3 text-[11px] space-y-3">
+            <!-- Секція Appearance -->
+            <div class="plat-bevel-out p-3">
+              <div class="font-bold mb-2 flex items-center gap-1.5" style="font-family: var(--font-chicago);">
+                <span>🎨</span> Appearance (Оформлення Platinum UI)
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[10px] font-bold mb-1">Акцентна тема інтерфейсу:</label>
+                  <select onchange="applyTheme(this.value)" class="w-full plat-bevel-out px-2 py-1 text-[11px]">
+                    <option value="theme-platinum" ${systemState.theme === 'theme-platinum' ? 'selected' : ''}>Classic Platinum</option>
+                    <option value="theme-bondi" ${systemState.theme === 'theme-bondi' ? 'selected' : ''}>Bondi Blue (iMac)</option>
+                    <option value="theme-green" ${systemState.theme === 'theme-green' ? 'selected' : ''}>Hi-Tech Green</option>
+                    <option value="theme-graphite" ${systemState.theme === 'theme-graphite' ? 'selected' : ''}>Graphite Pro</option>
+                    <option value="theme-gold" ${systemState.theme === 'theme-gold' ? 'selected' : ''}>Sunny Gold</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold mb-1">Візерунок робочого столу:</label>
+                  <select onchange="applyWallpaper(this.value)" class="w-full plat-bevel-out px-2 py-1 text-[11px]">
+                    <option value="wallpaper-macos" ${systemState.wallpaper === 'wallpaper-macos' ? 'selected' : ''}>Mac OS Pattern</option>
+                    <option value="wallpaper-azul" ${systemState.wallpaper === 'wallpaper-azul' ? 'selected' : ''}>Azul Gradient</option>
+                    <option value="wallpaper-quantum" ${systemState.wallpaper === 'wallpaper-quantum' ? 'selected' : ''}>Quantum Foam</option>
+                    <option value="wallpaper-rio" ${systemState.wallpaper === 'wallpaper-rio' ? 'selected' : ''}>Rio Azul Stripes</option>
+                    <option value="wallpaper-grid" ${systemState.wallpaper === 'wallpaper-grid' ? 'selected' : ''}>Pixel Grid 1999</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Секція Sound -->
+            <div class="plat-bevel-out p-3">
+              <div class="font-bold mb-2 flex items-center gap-1.5" style="font-family: var(--font-chicago);">
+                <span>🔊</span> Sound (Системні звуки Web Audio API)
+              </div>
+              <div class="flex items-center justify-between mb-2">
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" ${!soundEngine.muted ? 'checked' : ''} onchange="setSoundMuted(!this.checked)" />
+                  <span>Увімкнути звукові ефекти інтерфейсу</span>
+                </label>
+                <button class="plat-btn py-0.5 px-2" onclick="soundEngine.playStartupChime()">Чим запуску</button>
+              </div>
+              <div class="text-[10px] font-bold mb-1">Оберіть та протестуйте звук помилки (Alert Sound):</div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                <button class="plat-btn" onclick="selectAlertSound('sosumi')">Sosumi</button>
+                <button class="plat-btn" onclick="selectAlertSound('wildeep')">Wild Eep</button>
+                <button class="plat-btn" onclick="selectAlertSound('indigo')">Indigo</button>
+                <button class="plat-btn" onclick="selectAlertSound('uhoh')">Uh-oh!</button>
+              </div>
+            </div>
+          </div>
+        `
+      });
+    }
+
+    function applyTheme(themeClass) {
+      soundEngine.playClick();
+      document.body.classList.remove('theme-platinum', 'theme-bondi', 'theme-green', 'theme-graphite', 'theme-gold');
+      document.body.classList.add(themeClass);
+      systemState.theme = themeClass;
+    }
+
+    function applyWallpaper(wpClass) {
+      soundEngine.playClick();
+      const desk = document.getElementById('desktop');
+      desk.classList.remove('wallpaper-macos', 'wallpaper-azul', 'wallpaper-quantum', 'wallpaper-rio', 'wallpaper-grid');
+      desk.classList.add(wpClass);
+      systemState.wallpaper = wpClass;
+    }
+
+    function selectAlertSound(name) {
+      soundEngine.alertSound = name;
+      soundEngine.playAlert(name);
+    }
+
+    /* ---------------- 6.4 STICKIES (СТІКЕРИ НА РОБОЧИЙ СТІЛ) ---------------- */
+    const stickyColors = [
+      { name: 'Жовтий', bg: '#fff59d', bar: '#fbc02d' },
+      { name: 'Рожевий', bg: '#f8bbd0', bar: '#f06292' },
+      { name: 'Блакитний', bg: '#b3e5fc', bar: '#4fc3f7' },
+      { name: 'Зелений', bg: '#c8e6c9', bar: '#81c784' },
+      { name: 'Фіолетовий', bg: '#e1bee7', bar: '#ba68c8' }
+    ];
+
+    function createStickyNote(initialText = '', colorIdx = 0, customX = null, customY = null) {
+      systemState.stickiesCount++;
+      const stickyId = 'sticky-' + systemState.stickiesCount;
+      const palette = stickyColors[colorIdx % stickyColors.length];
+
+      const winEl = createMacWindow({
+        id: stickyId,
+        appId: 'stickies',
+        title: `Stickies #${systemState.stickiesCount}`,
+        icon: '📝',
+        memoryMB: 2,
+        width: 235,
+        height: 185,
+        x: customX !== null ? customX : 28 + (systemState.stickiesCount * 24) % 180,
+        y: customY !== null ? customY : 26 + (systemState.stickiesCount * 24) % 140,
+        contentHTML: `
+          <div class="h-full flex flex-col" id="sticky-wrap-${stickyId}" style="background: ${palette.bg};">
+            <div class="px-2 py-1 border-b border-black/20 flex items-center justify-between text-[10px]" style="background: ${palette.bar};">
+              <div class="flex items-center gap-1">
+                ${stickyColors.map((c, idx) => `
+                  <button onclick="changeStickyColor('${stickyId}', ${idx})"
+                          class="w-3 h-3 border border-black/60 rounded-sm cursor-pointer"
+                          style="background: ${c.bar};"
+                          title="Колір: ${c.name}"></button>
+                `).join('')}
+              </div>
+              <button onclick="createStickyNote('')" class="px-1.5 bg-white/70 border border-black/40 rounded text-[9px] font-bold hover:bg-white">+ Новий</button>
+            </div>
+            <textarea class="sticky-textarea flex-1" placeholder="Введіть текст нотатки...">${initialText}</textarea>
+          </div>
+        `
+      });
+      winEl.classList.add('sticky-window');
+    }
+
+    function changeStickyColor(stickyId, colorIdx) {
+      soundEngine.playClick();
+      const wrap = document.getElementById('sticky-wrap-' + stickyId);
+      const palette = stickyColors[colorIdx % stickyColors.length];
+      if (wrap) {
+        wrap.style.background = palette.bg;
+        wrap.firstElementChild.style.background = palette.bar;
+      }
+    }
+
+    /* ---------------- 6.5 CALCULATOR (КЛАСИЧНИЙ КАЛЬКУЛЯТОР MAC OS) ---------------- */
+    let calcState = { display: '0', prev: null, op: null, resetNext: false };
+
+    function openCalculator() {
+      calcState = { display: '0', prev: null, op: null, resetNext: false };
+      createMacWindow({
+        id: 'calculator',
+        appId: 'calculator',
+        title: 'Calculator',
+        icon: '🧮',
+        memoryMB: 2,
+        width: 230,
+        height: 295,
+        resizable: false,
+        contentHTML: `
+          <div class="p-3 bg-[#4a4a4a] h-full flex flex-col justify-between text-white">
+            <div id="calc-display" class="retro-lcd px-2.5 py-1.5 text-right text-[24px] tracking-wider overflow-hidden">0</div>
+            <div class="grid grid-cols-4 gap-1.5 mt-2">
+              <button class="plat-btn font-bold" onclick="calcInput('C')">C</button>
+              <button class="plat-btn font-bold" onclick="calcInput('±')">±</button>
+              <button class="plat-btn font-bold" onclick="calcInput('/')">÷</button>
+              <button class="plat-btn font-bold" onclick="calcInput('*')">×</button>
+
+              <button class="plat-btn" onclick="calcInput('7')">7</button>
+              <button class="plat-btn" onclick="calcInput('8')">8</button>
+              <button class="plat-btn" onclick="calcInput('9')">9</button>
+              <button class="plat-btn font-bold" onclick="calcInput('-')">−</button>
+
+              <button class="plat-btn" onclick="calcInput('4')">4</button>
+              <button class="plat-btn" onclick="calcInput('5')">5</button>
+              <button class="plat-btn" onclick="calcInput('6')">6</button>
+              <button class="plat-btn font-bold" onclick="calcInput('+')">+</button>
+
+              <button class="plat-btn" onclick="calcInput('1')">1</button>
+              <button class="plat-btn" onclick="calcInput('2')">2</button>
+              <button class="plat-btn" onclick="calcInput('3')">3</button>
+              <button class="plat-btn font-bold row-span-2" onclick="calcInput('=')">=</button>
+
+              <button class="plat-btn col-span-2" onclick="calcInput('0')">0</button>
+              <button class="plat-btn" onclick="calcInput('.')">.</button>
+            </div>
+          </div>
+        `
+      });
+    }
+
+    function calcInput(val) {
+      soundEngine.playClick();
+      const disp = document.getElementById('calc-display');
+      if (!disp) return;
+
+      if (val === 'C') {
+        calcState = { display: '0', prev: null, op: null, resetNext: false };
+      } else if (val === '±') {
+        calcState.display = String(parseFloat(calcState.display) * -1);
+      } else if (['+', '-', '*', '/'].includes(val)) {
+        calcState.prev = parseFloat(calcState.display);
+        calcState.op = val;
+        calcState.resetNext = true;
+      } else if (val === '=') {
+        if (calcState.op && calcState.prev !== null) {
+          const cur = parseFloat(calcState.display);
+          let res = 0;
+          if (calcState.op === '+') res = calcState.prev + cur;
+          if (calcState.op === '-') res = calcState.prev - cur;
+          if (calcState.op === '*') res = calcState.prev * cur;
+          if (calcState.op === '/') res = cur === 0 ? 'Error' : Number((calcState.prev / cur).toFixed(6));
+          calcState.display = String(res);
+          calcState.prev = null;
+          calcState.op = null;
+          calcState.resetNext = true;
+        }
+      } else {
+        if (calcState.resetNext || calcState.display === '0' || calcState.display === 'Error') {
+          calcState.display = val === '.' ? '0.' : val;
+          calcState.resetNext = false;
+        } else {
+          if (val === '.' && calcState.display.includes('.')) return;
+          if (calcState.display.length < 11) calcState.display += val;
+        }
+      }
+      disp.textContent = calcState.display;
+    }
+
+    /* ---------------- 6.6 QUICKTIME PLAYER 4 (BRUSHED METAL) ---------------- */
+    let qtInterval = null;
+    let qtCurrentTrack = 0;
+    const qtTracks = [
+      { title: '01. Mac OS 9 Startup Symphony', notes: [261.63, 329.63, 392.00, 523.25, 392.00, 659.25, 523.25, 783.99], tempo: 240 },
+      { title: '02. Cyber Surf 56k Modem Groove', notes: [220, 220, 261.63, 293.66, 329.63, 293.66, 261.63, 196.00], tempo: 190 },
+      { title: '03. Cupertino Neon 1999', notes: [349.23, 440.00, 523.25, 587.33, 523.25, 440.00, 392.00, 329.63], tempo: 210 }
+    ];
+
+    function openQuickTimePlayer() {
+      createMacWindow({
+        id: 'quicktime',
+        appId: 'quicktime',
+        title: 'QuickTime™ Player 4.0',
+        icon: '🎬',
+        memoryMB: 8,
+        width: 340,
+        height: 225,
+        resizable: false,
+        onClose: () => stopQuickTime(),
+        contentHTML: `
+          <div class="brushed-metal h-full p-3 flex flex-col justify-between">
+            <!-- Металевий верх з LCD дисплеєм -->
+            <div class="retro-lcd p-2.5 rounded">
+              <div class="flex items-center justify-between text-[12px] opacity-80">
+                <span>QUICKTIME STEREO</span>
+                <span id="qt-time-text">00:00</span>
+              </div>
+              <div id="qt-track-title" class="text-[16px] font-bold truncate my-0.5">${qtTracks[qtCurrentTrack].title}</div>
+              <!-- Візуалізатор хвилі -->
+              <div id="qt-visualizer" class="h-6 flex items-end gap-1 mt-1">
+                ${Array.from({ length: 18 }).map(() => `<div class="flex-1 bg-[#1e4d5c] transition-all duration-100" style="height: 20%;"></div>`).join('')}
+              </div>
+            </div>
+
+            <!-- Вибір треку -->
+            <div class="flex items-center gap-2 mt-2">
+              <select id="qt-track-select" onchange="selectQtTrack(this.value)" class="flex-1 plat-bevel-out px-2 py-1 text-[11px]">
+                ${qtTracks.map((t, idx) => `<option value="${idx}" ${idx === qtCurrentTrack ? 'selected' : ''}>${t.title}</option>`).join('')}
+              </select>
+            </div>
+
+            <!-- Кнопки керування QuickTime -->
+            <div class="flex items-center justify-center gap-2 mt-2">
+              <button class="plat-btn px-3 py-1.5" onclick="prevQtTrack()" title="Попередній">⏮</button>
+              <button class="plat-btn px-4 py-1.5 font-bold" onclick="playQuickTime()" title="Відтворити">▶ Play</button>
+              <button class="plat-btn px-3 py-1.5" onclick="stopQuickTime()" title="Стоп">⏹</button>
+              <button class="plat-btn px-3 py-1.5" onclick="nextQtTrack()" title="Наступний">⏭</button>
+            </div>
+          </div>
+        `
+      });
+    }
+
+    function selectQtTrack(idx) {
+      qtCurrentTrack = parseInt(idx, 10);
+      const titleEl = document.getElementById('qt-track-title');
+      if (titleEl) titleEl.textContent = qtTracks[qtCurrentTrack].title;
+      if (qtInterval) {
+        stopQuickTime();
+        playQuickTime();
+      }
+    }
+
+    function prevQtTrack() {
+      qtCurrentTrack = (qtCurrentTrack - 1 + qtTracks.length) % qtTracks.length;
+      const sel = document.getElementById('qt-track-select');
+      if (sel) sel.value = qtCurrentTrack;
+      selectQtTrack(qtCurrentTrack);
+    }
+
+    function nextQtTrack() {
+      qtCurrentTrack = (qtCurrentTrack + 1) % qtTracks.length;
+      const sel = document.getElementById('qt-track-select');
+      if (sel) sel.value = qtCurrentTrack;
+      selectQtTrack(qtCurrentTrack);
+    }
+
+    function playQuickTime() {
+      stopQuickTime();
+      const track = qtTracks[qtCurrentTrack];
+      let step = 0;
+      let seconds = 0;
+
+      qtInterval = setInterval(() => {
+        const note = track.notes[step % track.notes.length];
+        soundEngine.playTone(note, 0.18, 'triangle', 0.08);
+        step++;
+        if (step % 4 === 0) {
+          seconds++;
+          const timeEl = document.getElementById('qt-time-text');
+          if (timeEl) {
+            const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+            const s = String(seconds % 60).padStart(2, '0');
+            timeEl.textContent = `${m}:${s}`;
+          }
+        }
+        const vis = document.getElementById('qt-visualizer');
+        if (vis) {
+          Array.from(vis.children).forEach(bar => {
+            bar.style.height = (15 + Math.floor(Math.random() * 85)) + '%';
+          });
+        }
+      }, track.tempo);
+    }
+
+    function stopQuickTime() {
+      if (qtInterval) {
+        clearInterval(qtInterval);
+        qtInterval = null;
+      }
+      const vis = document.getElementById('qt-visualizer');
+      if (vis) {
+        Array.from(vis.children).forEach(bar => { bar.style.height = '20%'; });
+      }
+    }
+
+    /* ---------------- 6.7 ГРА «BARRACK» (ЕКСКЛЮЗИВ MAC OS НА CANVAS) ---------------- */
+    let barrackAnimId = null;
+
+    function openBarrackGame() {
+      createMacWindow({
+        id: 'barrack',
+        appId: 'barrack',
+        title: 'Barrack (Mac OS Classic Arcade)',
+        icon: '🕹️',
+        memoryMB: 16,
+        width: 480,
+        height: 410,
+        resizable: false,
+        onClose: () => {
+          if (barrackAnimId) cancelAnimationFrame(barrackAnimId);
+          barrackAnimId = null;
+        },
+        contentHTML: `
+          <div class="p-2.5 bg-[#222831] text-white h-full flex flex-col justify-between">
+            <!-- Верхня панель статистики -->
+            <div class="flex items-center justify-between bg-[#15191f] px-3 py-1.5 border border-[#444] rounded text-[11px]">
+              <div>Рівень: <strong id="brk-level" class="text-[#ffd369]">1</strong></div>
+              <div>Очки: <strong id="brk-score" class="text-[#69f0ae]">0</strong></div>
+              <div>Закрито: <strong id="brk-pct" class="text-[#4fc3f7]">0%</strong> / 80%</div>
+              <div>Життя: <strong id="brk-lives" class="text-[#ff5252]">❤️❤️❤️</strong></div>
+            </div>
+
+            <!-- Ігрове поле Canvas -->
+            <div class="relative my-2 border-2 border-[#666] bg-[#0f131a] flex-1 flex items-center justify-center overflow-hidden">
+              <canvas id="barrack-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+              <div id="brk-overlay" class="absolute inset-0 bg-black/75 flex flex-col items-center justify-center text-center p-4 hidden">
+                <div id="brk-overlay-title" class="text-[16px] font-bold text-[#ffd369] mb-1" style="font-family: var(--font-chicago);">Рівень пройдено!</div>
+                <div id="brk-overlay-desc" class="text-[11px] text-[#ddd] mb-3">Ви відрізали понад 80% поля!</div>
+                <button id="brk-overlay-btn" class="plat-btn plat-btn-default">Продовжити ▶</button>
+              </div>
+            </div>
+
+            <!-- Кнопки керування під полотном -->
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[10px]">
+              <div class="text-[#ccc]">Клік — будувати лінію | Пробіл / ПКМ — напрямок (<span id="brk-dir-label" class="text-[#ffd369] font-bold">Вертикально ↕</span>)</div>
+              <div class="flex items-center gap-1.5">
+                <button class="plat-btn py-0.5 px-2" onclick="toggleBarrackDir()">↕/↔ Напрямок</button>
+                <button class="plat-btn py-0.5 px-2" onclick="restartBarrackGame()">🔄 Нова гра</button>
+              </div>
+            </div>
+          </div>
+        `
+      });
+
+      setTimeout(initBarrackEngine, 40);
+    }
+
+    let brkState = null;
+
+    function toggleBarrackDir() {
+      if (!brkState) return;
+      soundEngine.playClick();
+      brkState.vertical = !brkState.vertical;
+      const lbl = document.getElementById('brk-dir-label');
+      if (lbl) lbl.textContent = brkState.vertical ? 'Вертикально ↕' : 'Горизонтально ↔';
+    }
+
+    function restartBarrackGame() {
+      soundEngine.playClick();
+      initBarrackEngine();
+    }
+
+    function initBarrackEngine() {
+      const canvas = document.getElementById('barrack-canvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(300, Math.floor(rect.width));
+      canvas.height = Math.max(220, Math.floor(rect.height));
+
+      const COLS = 44;
+      const ROWS = 30;
+
+      brkState = {
+        canvas,
+        ctx: canvas.getContext('2d'),
+        COLS,
+        ROWS,
+        cellW: canvas.width / COLS,
+        cellH: canvas.height / ROWS,
+        grid: [], // 0 = порожньо, 1 = захоплено
+        level: 1,
+        score: 0,
+        lives: 3,
+        vertical: true,
+        mouseX: canvas.width / 2,
+        mouseY: canvas.height / 2,
+        cutter: null, // { gx, gy, vertical, stepA, stepB, doneA, doneB }
+        balls: [],
+        bonuses: [],
+        paused: false
+      };
+
+      setupBarrackLevel(1);
+
+      canvas.onmousemove = (e) => {
+        const r = canvas.getBoundingClientRect();
+        brkState.mouseX = e.clientX - r.left;
+        brkState.mouseY = e.clientY - r.top;
+      };
+
+      canvas.ontouchmove = (e) => {
+        const r = canvas.getBoundingClientRect();
+        const t = e.touches[0];
+        brkState.mouseX = t.clientX - r.left;
+        brkState.mouseY = t.clientY - r.top;
+      };
+
+      canvas.onclick = () => startBarrackCut();
+      canvas.oncontextmenu = (e) => {
+        e.preventDefault();
+        toggleBarrackDir();
+      };
+
+      if (barrackAnimId) cancelAnimationFrame(barrackAnimId);
+      barrackLoop();
+    }
+
+    function setupBarrackLevel(lvl) {
+      const { COLS, ROWS } = brkState;
+      brkState.level = lvl;
+      brkState.cutter = null;
+      brkState.paused = false;
+
+      // Створюємо сітку з рамкою по краях
+      brkState.grid = Array.from({ length: ROWS }, (_, r) =>
+        Array.from({ length: COLS }, (_, c) => (r === 0 || r === ROWS - 1 || c === 0 || c === COLS - 1) ? 1 : 0)
+      );
+
+      // Генеруємо ядра (кульки) всередині відкритого поля
+      const ballCount = Math.min(6, lvl + 1);
+      brkState.balls = [];
+      for (let i = 0; i < ballCount; i++) {
+        const speed = 1.6 + lvl * 0.25;
+        const angle = Math.random() * Math.PI * 2;
+        brkState.balls.push({
+          x: (6 + Math.random() * (COLS - 12)) * brkState.cellW,
+          y: (6 + Math.random() * (ROWS - 12)) * brkState.cellH,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          r: 6
+        });
+      }
+
+      // Генеруємо бонуси на полі
+      brkState.bonuses = [
+        { gx: Math.floor(COLS * 0.3), gy: Math.floor(ROWS * 0.35), type: '2x', label: '2X', color: '#ffd369', collected: false },
+        { gx: Math.floor(COLS * 0.7), gy: Math.floor(ROWS * 0.65), type: 'life', label: '+1♥', color: '#ff5252', collected: false }
+      ];
+
+      document.getElementById('brk-overlay')?.classList.add('hidden');
+      updateBarrackHUD();
+    }
+
+    function startBarrackCut() {
+      if (!brkState || brkState.cutter || brkState.paused) return;
+      const gx = Math.floor(brkState.mouseX / brkState.cellW);
+      const gy = Math.floor(brkState.mouseY / brkState.cellH);
+      if (gx <= 0 || gx >= brkState.COLS - 1 || gy <= 0 || gy >= brkState.ROWS - 1) return;
+      if (brkState.grid[gy][gx] === 1) return;
+
+      soundEngine.playTone(580, 0.05, 'square', 0.04);
+      brkState.cutter = {
+        gx,
+        gy,
+        vertical: brkState.vertical,
+        minPos: brkState.vertical ? gy : gx,
+        maxPos: brkState.vertical ? gy : gx,
+        doneMin: false,
+        doneMax: false
+      };
+    }
+
+    function fillCapturedBarrackRegions() {
+      const { COLS, ROWS, grid, balls, cellW, cellH } = brkState;
+      // Позначаємо клітинки, де є кульки, за допомогою BFS (Flood Fill)
+      const visited = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
+      const queue = [];
+
+      balls.forEach(b => {
+        const bgx = Math.min(COLS - 2, Math.max(1, Math.floor(b.x / cellW)));
+        const bgy = Math.min(ROWS - 2, Math.max(1, Math.floor(b.y / cellH)));
+        if (grid[bgy][bgx] === 0 && !visited[bgy][bgx]) {
+          visited[bgy][bgx] = true;
+          queue.push([bgy, bgx]);
+        }
+      });
+
+      while (queue.length > 0) {
+        const [r, c] = queue.shift();
+        const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+        for (const [dr, dc] of dirs) {
+          const nr = r + dr, nc = c + dc;
+          if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && grid[nr][nc] === 0 && !visited[nr][nc]) {
+            visited[nr][nc] = true;
+            queue.push([nr, nc]);
+          }
+        }
+      }
+
+      // Усі порожні клітинки без кульок стають захопленими!
+      let newlyCaptured = 0;
+      for (let r = 1; r < ROWS - 1; r++) {
+        for (let c = 1; c < COLS - 1; c++) {
+          if (grid[r][c] === 0 && !visited[r][c]) {
+            grid[r][c] = 1;
+            newlyCaptured++;
+          }
+        }
+      }
+
+      // Перевірка бонусів
+      brkState.bonuses.forEach(bonus => {
+        if (!bonus.collected && grid[bonus.gy][bonus.gx] === 1) {
+          bonus.collected = true;
+          soundEngine.playAlert('wildeep');
+          if (bonus.type === '2x') brkState.score += 500;
+          if (bonus.type === 'life') brkState.lives++;
+        }
+      });
+
+      brkState.score += newlyCaptured * 10;
+      soundEngine.playTone(740, 0.08, 'triangle', 0.08);
+      updateBarrackHUD();
+    }
+
+    function updateBarrackHUD() {
+      if (!brkState) return;
+      const { COLS, ROWS, grid } = brkState;
+      const totalInner = (COLS - 2) * (ROWS - 2);
+      let filledInner = 0;
+      for (let r = 1; r < ROWS - 1; r++) {
+        for (let c = 1; c < COLS - 1; c++) {
+          if (grid[r][c] === 1) filledInner++;
+        }
+      }
+      const pct = Math.round((filledInner / totalInner) * 100);
+
+      const lvlEl = document.getElementById('brk-level');
+      const scoreEl = document.getElementById('brk-score');
+      const pctEl = document.getElementById('brk-pct');
+      const livesEl = document.getElementById('brk-lives');
+
+      if (lvlEl) lvlEl.textContent = brkState.level;
+      if (scoreEl) scoreEl.textContent = brkState.score;
+      if (pctEl) pctEl.textContent = pct + '%';
+      if (livesEl) livesEl.textContent = '❤️'.repeat(Math.max(0, brkState.lives));
+
+      // Перевірка перемоги на рівні (>= 80%)
+      if (pct >= 80 && !brkState.paused) {
+        brkState.paused = true;
+        soundEngine.playStartupChime();
+        const ov = document.getElementById('brk-overlay');
+        document.getElementById('brk-overlay-title').textContent = `Рівень ${brkState.level} пройдено!`;
+        document.getElementById('brk-overlay-desc').textContent = `Захоплено ${pct}% поля! Бонус +1000 очок.`;
+        brkState.score += 1000;
+        const btn = document.getElementById('brk-overlay-btn');
+        btn.textContent = `Рівень ${brkState.level + 1} ▶`;
+        btn.onclick = () => setupBarrackLevel(brkState.level + 1);
+        ov.classList.remove('hidden');
+      }
+    }
+
+    function barrackLoop() {
+      if (!brkState || !document.getElementById('barrack-canvas')) return;
+      const { ctx, canvas, COLS, ROWS, cellW, cellH, grid, balls, bonuses } = brkState;
+
+      if (!brkState.paused) {
+        // 1. Оновлення лінії-розділювача (cutter)
+        if (brkState.cutter) {
+          const cut = brkState.cutter;
+          if (cut.vertical) {
+            if (!cut.doneMin) {
+              if (grid[cut.minPos - 1][cut.gx] === 1) cut.doneMin = true;
+              else cut.minPos--;
+            }
+            if (!cut.doneMax) {
+              if (grid[cut.maxPos + 1][cut.gx] === 1) cut.doneMax = true;
+              else cut.maxPos++;
+            }
+          } else {
+            if (!cut.doneMin) {
+              if (grid[cut.gy][cut.minPos - 1] === 1) cut.doneMin = true;
+              else cut.minPos--;
+            }
+            if (!cut.doneMax) {
+              if (grid[cut.gy][cut.maxPos + 1] === 1) cut.doneMax = true;
+              else cut.maxPos++;
+            }
+          }
+
+          // Якщо обидва кінці лінії досягли стінок — фіксуємо стіну
+          if (cut.doneMin && cut.doneMax) {
+            if (cut.vertical) {
+              for (let r = cut.minPos; r <= cut.maxPos; r++) grid[r][cut.gx] = 1;
+            } else {
+              for (let c = cut.minPos; c <= cut.maxPos; c++) grid[cut.gy][c] = 1;
+            }
+            brkState.cutter = null;
+            fillCapturedBarrackRegions();
+          }
+        }
+
+        // 2. Рух кульок та перевірка зіткнень
+        for (const b of balls) {
+          const nextX = b.x + b.vx;
+          const nextY = b.y + b.vy;
+          const gx = Math.min(COLS - 1, Math.max(0, Math.floor(nextX / cellW)));
+          const gy = Math.min(ROWS - 1, Math.max(0, Math.floor(nextY / cellH)));
+          const curGx = Math.min(COLS - 1, Math.max(0, Math.floor(b.x / cellW)));
+          const curGy = Math.min(ROWS - 1, Math.max(0, Math.floor(b.y / cellH)));
+
+          // Перевірка зіткнення кульки з незавершеною лінією
+          if (brkState.cutter) {
+            const cut = brkState.cutter;
+            const hitLine = cut.vertical
+              ? (gx === cut.gx && gy >= cut.minPos && gy <= cut.maxPos)
+              : (gy === cut.gy && gx >= cut.minPos && gx <= cut.maxPos);
+
+            if (hitLine) {
+              brkState.cutter = null;
+              brkState.lives--;
+              soundEngine.playAlert('uhoh');
+              updateBarrackHUD();
+              if (brkState.lives <= 0) {
+                brkState.paused = true;
+                const ov = document.getElementById('brk-overlay');
+                document.getElementById('brk-overlay-title').textContent = 'Гру закінчено!';
+                document.getElementById('brk-overlay-desc').textContent = `Ваш фінальний рахунок: ${brkState.score} очок.`;
+                const btn = document.getElementById('brk-overlay-btn');
+                btn.textContent = 'Спробувати знову 🔄';
+                btn.onclick = () => restartBarrackGame();
+                ov.classList.remove('hidden');
+              }
+              break;
+            }
+          }
+
+          if (grid[curGy][gx] === 1) b.vx *= -1;
+          else b.x = nextX;
+
+          if (grid[gy][curGx] === 1) b.vy *= -1;
+          else b.y = nextY;
+        }
+      }
+
+      // 3. Рендеринг кадру
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Захоплені клітинки
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          if (grid[r][c] === 1) {
+            ctx.fillStyle = (r === 0 || r === ROWS - 1 || c === 0 || c === COLS - 1) ? '#455a64' : '#2980b9';
+            ctx.fillRect(c * cellW, r * cellH, cellW + 0.5, cellH + 0.5);
+          }
+        }
+      }
+
+      // Бонуси
+      bonuses.forEach(bonus => {
+        if (!bonus.collected) {
+          ctx.fillStyle = bonus.color;
+          ctx.beginPath();
+          ctx.arc((bonus.gx + 0.5) * cellW, (bonus.gy + 0.5) * cellH, 8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#111';
+          ctx.font = 'bold 8px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(bonus.label, (bonus.gx + 0.5) * cellW, (bonus.gy + 0.5) * cellH + 3);
+        }
+      });
+
+      // Активна лінія розрізу
+      if (brkState.cutter) {
+        const cut = brkState.cutter;
+        ctx.fillStyle = '#ffeb3b';
+        if (cut.vertical) {
+          ctx.fillRect(cut.gx * cellW, cut.minPos * cellH, cellW, (cut.maxPos - cut.minPos + 1) * cellH);
+        } else {
+          ctx.fillRect(cut.minPos * cellW, cut.gy * cellH, (cut.maxPos - cut.minPos + 1) * cellW, cellH);
+        }
+      }
+
+      // Кульки-ядра
+      balls.forEach(b => {
+        ctx.fillStyle = '#ff5252';
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      });
+
+      // Приціл напрямку гравця
+      const mgx = Math.floor(brkState.mouseX / cellW);
+      const mgy = Math.floor(brkState.mouseY / cellH);
+      if (mgx > 0 && mgx < COLS - 1 && mgy > 0 && mgy < ROWS - 1 && grid[mgy][mgx] === 0) {
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        if (brkState.vertical) {
+          ctx.moveTo((mgx + 0.5) * cellW, mgy * cellH - 10);
+          ctx.lineTo((mgx + 0.5) * cellW, (mgy + 1) * cellH + 10);
+        } else {
+          ctx.moveTo(mgx * cellW - 10, (mgy + 0.5) * cellH);
+          ctx.lineTo((mgx + 1) * cellW + 10, (mgy + 0.5) * cellH);
+        }
+        ctx.stroke();
+      }
+
+      barrackAnimId = requestAnimationFrame(barrackLoop);
+    }
+
+    /*************************************************************************
+     * 7. SHERLOCK 2 AI — ІНТЕЛЕКТУАЛЬНИЙ ПОМІЧНИК НА БАЗІ GEMINI API
+     *************************************************************************/
+    let sherlockLastAnswer = '';
+    let sherlockChannel = 'internet';
+
+    function openSherlock2(prefillQuery = '') {
+      createMacWindow({
+        id: 'sherlock',
+        appId: 'sherlock',
+        title: 'Sherlock 2 — Internet & AI Assistant',
+        icon: '🔍',
+        memoryMB: 24,
+        width: 520,
+        height: 410,
+        contentHTML: `
+          <div class="brushed-metal h-full flex flex-col p-3 text-[11px]">
+            <!-- Верхні канали Sherlock 2 (культові круглі вкладки) -->
+            <div class="flex items-center justify-between gap-1.5 mb-2.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button id="sh-tab-internet" onclick="setSherlockChannel('internet')"
+                        class="plat-btn px-2.5 py-1 rounded-full font-bold bg-[#333399] text-white">
+                  🌐 Інтернет 1999
+                </button>
+                <button id="sh-tab-macos" onclick="setSherlockChannel('macos')"
+                        class="plat-btn px-2.5 py-1 rounded-full">
+                  🍎 Довідка Mac OS 9
+                </button>
+                <button id="sh-tab-sticky" onclick="setSherlockChannel('sticky')"
+                        class="plat-btn px-2.5 py-1 rounded-full">
+                  📝 Генератор стікерів
+                </button>
+              </div>
+              <div class="text-[10px] font-bold text-[#333] hidden sm:block">Gemini AI Engine</div>
+            </div>
+
+            <!-- Поле введення пошукового запиту -->
+            <div class="plat-bevel-out p-2 bg-[#d5dbe3] mb-2.5">
+              <div class="text-[10px] font-bold mb-1 text-[#222]" id="sh-prompt-hint">
+                Введіть запит для пошуку в мережі або запитайте Sherlock 2:
+              </div>
+              <div class="flex items-center gap-2">
+                <input id="sherlock-query-input" type="text" value="${prefillQuery}"
+                       onkeydown="if(event.key==='Enter') runSherlockSearch()"
+                       placeholder="Наприклад: Що цікавого в інтернеті 1999 року? або Створи список справ..."
+                       class="flex-1 plat-bevel-in px-2.5 py-1.5 text-[12px] outline-none bg-[#f2f9ff]" />
+                <button onclick="runSherlockSearch()" class="plat-btn plat-btn-default px-3 py-1.5">
+                  🔍 Знайти
+                </button>
+              </div>
+            </div>
+
+            <!-- Область результатів (світло-блакитне поле Sherlock 2) -->
+            <div class="flex-1 plat-bevel-in bg-[#eef6fc] p-3 overflow-y-auto flex flex-col justify-between" id="sherlock-results-box">
+              <div id="sherlock-output" class="text-[12px] leading-relaxed text-[#111] whitespace-pre-wrap">
+                <div class="flex items-center gap-2 text-[#2b547e] font-bold mb-1">
+                  <span>🕵️‍♂️</span>
+                  <span>Sherlock 2 готовий до роботи!</span>
+                </div>
+                <p class="text-[11px] text-[#333]">
+                  Я — ваш інтелектуальний пошуковий агент у Mac OS 9 (підключений до нейросерверів Gemini через високошвидкісний канал).
+                  Запитайте мене про культуру 1999 року, секрети Mac OS 9 або попросіть написати текст для стікера на робочий стіл!
+                </p>
+              </div>
+            </div>
+
+            <!-- Нижня панель дій Sherlock 2 -->
+            <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <button onclick="sherlockCreateStickyFromResult()" class="plat-btn py-1 px-2.5"
+                        data-balloon="Створити новий паперовий стікер на робочому столі з тексту відповіді Sherlock 2.">
+                  📝 Створити стікер із відповіді
+                </button>
+                <button onclick="sherlockSpeakPlainTalk()" class="plat-btn py-1 px-2.5"
+                        data-balloon="Озвучити відповідь за допомогою фірмового синтезатора мовлення Mac OS PlainTalk.">
+                  🗣️ Озвучити (PlainTalk)
+                </button>
+              </div>
+              <div id="sherlock-modem-status" class="text-[10px] text-[#333] font-mono">Модем 56k: Готовий</div>
+            </div>
+          </div>
+        `
+      });
+
+      if (prefillQuery) {
+        setTimeout(runSherlockSearch, 150);
+      }
+    }
+
+    function setSherlockChannel(channel) {
+      soundEngine.playClick();
+      sherlockChannel = channel;
+      const hint = document.getElementById('sh-prompt-hint');
+      const input = document.getElementById('sherlock-query-input');
+
+      ['internet', 'macos', 'sticky'].forEach(ch => {
+        const btn = document.getElementById('sh-tab-' + ch);
+        if (btn) {
+          btn.style.background = ch === channel ? 'var(--plat-accent)' : '';
+          btn.style.color = ch === channel ? '#ffffff' : '';
+        }
+      });
+
+      if (channel === 'internet') {
+        hint.textContent = 'Канал «Інтернет 1999»: запитайте про будь-що у стилі епохи iMac G3 та Yahoo!:';
+        input.placeholder = 'Які найпопулярніші сайти 1999 року?';
+      } else if (channel === 'macos') {
+        hint.textContent = 'Канал «Довідка Mac OS 9»: дізнайтеся, як працюють програми та фішки системи:';
+        input.placeholder = 'Як працює WindowShade або пасхалка в меню Apple?';
+      } else if (channel === 'sticky') {
+        hint.textContent = 'Канал «Генератор стікерів»: опишіть тему, і ШІ створить коротку нотатку для столу:';
+        input.placeholder = 'Нагадування про зустріч або список покупок на вихідні...';
+      }
+    }
+
+    async function runSherlockSearch() {
+      const input = document.getElementById('sherlock-query-input');
+      const output = document.getElementById('sherlock-output');
+      const statusEl = document.getElementById('sherlock-modem-status');
+      if (!input || !output) return;
+
+      const userQuery = input.value.trim();
+      if (!userQuery) {
+        soundEngine.playAlert('sosumi');
+        return;
+      }
+
+      soundEngine.playClick();
+      statusEl.textContent = 'З\'єднання через модем 56k...';
+
+      // Ретро-анімація підключення модему 56k
+      output.innerHTML = `
+        <div class="flex flex-col items-center justify-center py-6 text-center">
+          <div class="text-2xl mb-2 animate-bounce">📡</div>
+          <div class="font-bold text-[12px] text-[#333399]" style="font-family: var(--font-chicago);">
+            З'єднання з мережею через модем 56k...
+          </div>
+          <div class="text-[10px] text-[#555] mt-1">Опитування каталогів Yahoo!, AltaVista та серверів Gemini AI...</div>
+          <div class="w-48 h-3 plat-bevel-in mt-3 p-0.5 overflow-hidden">
+            <div class="h-full bg-[#333399] animate-pulse" style="width: 75%;"></div>
+          </div>
+        </div>
+      `;
+
+      // Імітація звуку набору номера модему 56k
+      soundEngine.playTone(1200, 0.08, 'sine', 0.04, 0);
+      soundEngine.playTone(1800, 0.08, 'sine', 0.04, 0.09);
+      soundEngine.playTone(2100, 0.12, 'sawtooth', 0.03, 0.18);
+
+      let channelInstruction = '';
+      if (sherlockChannel === 'macos') {
+        channelInstruction = 'Користувач відкрив канал довідки Mac OS 9. Поясни роботу функцій цієї симуляції (WindowShade, Control Strip, Finder, Barrack, Stickies, QuickTime 4, пасхалка Alt+About This Computer).';
+      } else if (sherlockChannel === 'sticky') {
+        channelInstruction = 'Користувач хоче створити короткий текст для паперового стікера (Stickies) на робочий стіл. Напиши лаконічну, структуровану нотатку (до 5-6 рядків) без зайвих вступів, щоб її можна було одразу приклеїти на екран.';
+      } else {
+        channelInstruction = 'Відповідай як доброзичливий комп\'ютерний помічник Sherlock 2 з 1999 року, з легкою ностальгією згадуючи епоху dial-up інтернету, модемів 56k, порталів Yahoo!, eBay, AltaVista та яскравих комп\'ютерів iMac G3.';
+      }
+
+      const systemPrompt = `Ти — Sherlock 2, легендарний пошуковий помічник операційної системи Apple Mac OS 9 (1999 рік). Відповідай українською мовою живо, чітко та інформативно (1-3 абзаци або структурований список). ${channelInstruction}`;
+
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const payload = {
+        contents: [{ parts: [{ text: userQuery }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] }
+      };
+
+      // Виклик Gemini API з експоненційною затримкою (Exponential Backoff)
+      let responseText = null;
+      const delays = [1000, 2000, 4000, 8000, 16000];
+
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (text) {
+            responseText = text;
+            break;
+          }
+          throw new Error('Empty response');
+        } catch (err) {
+          if (attempt < delays.length) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+          }
+        }
+      }
+
+      if (responseText) {
+        sherlockLastAnswer = responseText;
+        statusEl.textContent = 'Модем 56k: Отримано (52.0 kbps)';
+        soundEngine.playTone(660, 0.08, 'triangle', 0.07);
+        output.innerHTML = `
+          <div class="border-b border-[#b8d0e8] pb-1.5 mb-2 flex items-center justify-between text-[10px] text-[#2b547e]">
+            <span><strong>Запит:</strong> ${escapeHtml(userQuery)}</span>
+            <span>Sherlock 2 • 1999</span>
+          </div>
+          <div class="text-[12px] leading-relaxed text-[#111]">${escapeHtml(responseText)}</div>
+        `;
+      } else {
+        statusEl.textContent = 'Модем 56k: Помилка лінії';
+        soundEngine.playAlert('uhoh');
+        output.innerHTML = `
+          <div class="text-[#990000] font-bold mb-1">⚠️ Помилка з'єднання Open Transport</div>
+          <div class="text-[11px] text-[#333]">Не вдалося отримати відповідь від сервера Gemini API. Перевірте підключення до інтернету та спробуйте ще раз.</div>
+        `;
+      }
+    }
+
+    function sherlockCreateStickyFromResult() {
+      if (!sherlockLastAnswer) {
+        soundEngine.playAlert('sosumi');
+        showMacAlert('Sherlock 2', 'Спочатку виконайте пошук у Sherlock 2, щоб створити стікер із відповіді!');
+        return;
+      }
+      const shortText = sherlockLastAnswer.length > 260
+        ? sherlockLastAnswer.slice(0, 257) + '...'
+        : sherlockLastAnswer;
+      createStickyNote(shortText, Math.floor(Math.random() * stickyColors.length));
+    }
+
+    function sherlockSpeakPlainTalk() {
+      if (!sherlockLastAnswer) {
+        soundEngine.playAlert('sosumi');
+        showMacAlert('PlainTalk Speech', 'Немає тексту для озвучення. Введіть запит у Sherlock 2!');
+        return;
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(sherlockLastAnswer);
+        utter.lang = 'uk-UA';
+        utter.rate = 0.96;
+        utter.pitch = 1.05;
+        window.speechSynthesis.speak(utter);
+      } else {
+        showMacAlert('PlainTalk Speech', 'Ваш браузер не підтримує Web Speech API.');
+      }
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    /*************************************************************************
+     * 8. МЕНЮ, APPLICATION SWITCHER, CONTROL STRIP, BALLOON HELP, BOOT
+     *************************************************************************/
+    function closeAllMenus() {
+      document.querySelectorAll('.menu-dropdown').forEach(d => d.classList.remove('open'));
+      document.querySelectorAll('.menu-trigger').forEach(t => t.classList.remove('active'));
+    }
+
+    function initMenuBar() {
+      document.querySelectorAll('.menu-trigger').forEach(trigger => {
+        trigger.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const targetId = trigger.getAttribute('data-menu');
+          const dropdown = document.getElementById(targetId);
+          const wasOpen = dropdown && dropdown.classList.contains('open');
+          closeAllMenus();
+          if (!wasOpen && dropdown) {
+            soundEngine.playClick();
+            updateAppleMenuEasterEgg();
+            dropdown.classList.add('open');
+            trigger.classList.add('active');
+          }
+        });
+      });
+
+      document.addEventListener('click', () => {
+        closeAllMenus();
+        systemState.selectedDesktopId = null;
+        renderDesktopIcons();
+      });
+
+      // Відстеження затиснутої клавіші Alt (Option) для пасхалки
+      window.addEventListener('keydown', (e) => {
+        if (e.altKey) {
+          systemState.altPressed = true;
+          updateAppleMenuEasterEgg();
+        }
+        if (e.code === 'Space' && systemState.activeWindowId === 'barrack') {
+          e.preventDefault();
+          toggleBarrackDir();
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        if (!e.altKey) {
+          systemState.altPressed = false;
+          updateAppleMenuEasterEgg();
+        }
+      });
+    }
+
+    function updateAppleMenuEasterEgg() {
+      const lbl = document.getElementById('menu-about-label');
+      if (!lbl) return;
+      if (systemState.altPressed) {
+        lbl.textContent = 'About The Finder ✨';
+        lbl.style.fontWeight = 'bold';
+      } else {
+        lbl.textContent = 'About This Computer';
+        lbl.style.fontWeight = 'normal';
+      }
+    }
+
+    function updateAppSwitcher() {
+      const listEl = document.getElementById('app-switcher-list');
+      if (!listEl) return;
+
+      const wins = Object.values(systemState.windows);
+      let html = `
+        <div class="menu-option" onclick="openApp('finder')">
+          <span>😊 Finder</span>
+          ${!systemState.activeWindowId || systemState.activeWindowId === 'finder' ? '<span>✓</span>' : ''}
+        </div>
+      `;
+
+      wins.forEach(w => {
+        if (w.id === 'finder') return;
+        const isCurrent = systemState.activeWindowId === w.id;
+        html += `
+          <div class="menu-option" onclick="focusWindow('${w.id}')">
+            <span class="truncate max-w-[145px]">${w.icon} ${w.title}</span>
+            ${isCurrent ? '<span>✓</span>' : ''}
+          </div>
+        `;
+      });
+
+      listEl.innerHTML = html;
+    }
+
+    // Годинник реального часу у верхньому барі
+    function startSystemClock() {
+      const clockEl = document.getElementById('menubar-clock');
+      clockEl.addEventListener('click', () => {
+        soundEngine.playClick();
+        systemState.clock24h = !systemState.clock24h;
+        updateClock();
+      });
+
+      function updateClock() {
+        const now = new Date();
+        let hours = now.getHours();
+        const mins = String(now.getMinutes()).padStart(2, '0');
+        if (systemState.clock24h) {
+          clockEl.textContent = `${String(hours).padStart(2, '0')}:${mins}`;
+        } else {
+          const ampm = hours >= 12 ? 'PM' : 'AM';
+          hours = hours % 12 || 12;
+          clockEl.textContent = `${hours}:${mins} ${ampm}`;
+        }
+      }
+
+      updateClock();
+      setInterval(updateClock, 1000);
+    }
+
+    // Control Strip керування
+    function toggleControlStrip() {
+      soundEngine.playClick();
+      const cs = document.getElementById('control-strip');
+      const arrow = document.getElementById('cs-tab-arrow');
+      cs.classList.toggle('collapsed');
+      arrow.textContent = cs.classList.contains('collapsed') ? '▶' : '◀';
+    }
+
+    function toggleMuteSound() {
+      setSoundMuted(!soundEngine.muted);
+    }
+
+    function setSoundMuted(muteState) {
+      soundEngine.muted = muteState;
+      document.getElementById('cs-sound-icon').textContent = muteState ? '🔇' : '🔊';
+      document.getElementById('cs-sound-text').textContent = muteState ? 'Вимк.' : 'Увімк.';
+      if (!muteState) soundEngine.playClick();
+    }
+
+    function cycleColorDepth() {
+      soundEngine.playClick();
+      const depths = [
+        { cls: 'depth-millions', label: 'Millions' },
+        { cls: 'depth-256', label: '256 Col' },
+        { cls: 'depth-bw', label: 'B & W' }
+      ];
+      const idx = depths.findIndex(d => d.cls === systemState.colorDepth);
+      const next = depths[(idx + 1) % depths.length];
+      document.documentElement.classList.remove('depth-millions', 'depth-256', 'depth-bw');
+      document.documentElement.classList.add(next.cls);
+      systemState.colorDepth = next.cls;
+      document.getElementById('cs-depth-text').textContent = next.label;
+    }
+
+    // Balloon Help (Комікс-підказки)
+    function toggleBalloonHelp() {
+      soundEngine.playClick();
+      systemState.balloonHelp = !systemState.balloonHelp;
+      document.getElementById('balloon-menu-label').textContent =
+        systemState.balloonHelp ? '✓ Hide Balloons' : 'Show Balloons';
+      if (!systemState.balloonHelp) {
+        document.getElementById('balloon-tooltip').style.display = 'none';
+      }
+    }
+
+    function initBalloonHelpListener() {
+      const balloonEl = document.getElementById('balloon-tooltip');
+      document.addEventListener('mousemove', (e) => {
+        if (!systemState.balloonHelp) return;
+        const target = e.target.closest('[data-balloon]');
+        if (target) {
+          balloonEl.textContent = target.getAttribute('data-balloon');
+          balloonEl.style.display = 'block';
+          const left = Math.min(window.innerWidth - 255, Math.max(8, e.clientX + 12));
+          const top = Math.max(28, e.clientY - balloonEl.offsetHeight - 14);
+          balloonEl.style.left = left + 'px';
+          balloonEl.style.top = top + 'px';
+        } else {
+          balloonEl.style.display = 'none';
+        }
+      });
+    }
+
+    // Системні діалогові вікна (без alert/confirm)
+    function showMacAlert(title, msg, icon = '💬') {
+      const backdrop = document.getElementById('mac-alert-backdrop');
+      document.getElementById('mac-alert-icon').textContent = icon;
+      document.getElementById('mac-alert-title').textContent = title;
+      document.getElementById('mac-alert-msg').textContent = msg;
+      document.getElementById('mac-alert-buttons').innerHTML = `
+        <button class="plat-btn plat-btn-default" onclick="closeMacAlert()">OK</button>
+      `;
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+    }
+
+    function closeMacAlert() {
+      soundEngine.playClick();
+      const backdrop = document.getElementById('mac-alert-backdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+    }
+
+    function selectAllDesktopOrFinder() {
+      soundEngine.playClick();
+      if (systemState.activeWindowId === 'finder') {
+        const currentFolder = systemState.currentFinderPath[systemState.currentFinderPath.length - 1];
+        const first = (fileSystem[currentFolder] || [])[0];
+        if (first) selectFinderItem(first.id);
+      } else {
+        systemState.selectedDesktopId = 'desk-hd';
+        renderDesktopIcons();
+      }
+    }
+
+    /*************************************************************************
+     * 9. SETUP ASSISTANT, RESTART ТА SHUT DOWN
+     *************************************************************************/
+    function openSetupAssistant() {
+      closeAllMenus();
+      document.getElementById('setup-assistant-overlay').classList.remove('hidden');
+    }
+
+    function finishSetup(skipped) {
+      soundEngine.init();
+      const nameInput = document.getElementById('setup-username');
+      if (!skipped && nameInput && nameInput.value.trim()) {
+        systemState.userName = nameInput.value.trim();
+      }
+      document.getElementById('setup-assistant-overlay').classList.add('hidden');
+      soundEngine.playStartupChime();
+
+      // Створюємо вітальний стікер при першому вході, якщо стікерів ще немає
+      if (systemState.stickiesCount === 0) {
+        createStickyNote(
+          `Привіт, ${systemState.userName}! 👋\n\n• Нагодувати кота 🐱\n• Перевірити пошту через модем 56k\n• Запитати щось у Sherlock 2 AI 🔍`,
+          0,
+          28,
+          24
+        );
+      }
+    }
+
+    function triggerRestart() {
+      closeAllMenus();
+      stopQuickTime();
+      const boot = document.getElementById('boot-screen');
+      const bar = document.getElementById('boot-progress-bar');
+      const status = document.getElementById('boot-status-text');
+      const extRow = document.getElementById('boot-extensions-row');
+
+      boot.classList.remove('hidden');
+      bar.style.width = '0%';
+      extRow.innerHTML = '';
+      soundEngine.playStartupChime();
+
+      const extensions = ['🍎', '🌐', '🎬', '🔍', '🎛️', '🕹️'];
+      const steps = [
+        { pct: 20, text: 'Ініціалізація PowerPC G3 та пам\'яті...' },
+        { pct: 45, text: 'Завантаження Open Transport 56k...' },
+        { pct: 70, text: 'Підключення розширень QuickTime 4...' },
+        { pct: 90, text: 'Активація Sherlock 2 AI...' },
+        { pct: 100, text: 'Запуск Finder 9.0.4...' }
+      ];
+
+      steps.forEach((step, idx) => {
+        setTimeout(() => {
+          bar.style.width = step.pct + '%';
+          status.textContent = step.text;
+          if (extensions[idx]) {
+            const span = document.createElement('span');
+            span.textContent = extensions[idx];
+            extRow.appendChild(span);
+          }
+        }, (idx + 1) * 420);
+      });
+
+      setTimeout(() => {
+        boot.classList.add('hidden');
+      }, 2450);
+    }
+
+    function triggerShutDown() {
+      closeAllMenus();
+      stopQuickTime();
+      soundEngine.playWindowClose();
+      document.getElementById('shutdown-screen').classList.remove('hidden');
+    }
+
+    function powerOnMac() {
+      document.getElementById('shutdown-screen').classList.add('hidden');
+      triggerRestart();
+    }
+
+    // Ініціалізація системи при завантаженні сторінки
+    window.onload = function () {
+      initMenuBar();
+      startSystemClock();
+      renderDesktopIcons();
+      initBalloonHelpListener();
+      updateAppSwitcher();
+    };
+  </script>
+</body>
+</html>
