@@ -1,0 +1,2842 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Microsoft Windows 95 [Build 4.10.999 - Nashville]</title>
+  <style>
+    /* ==========================================================================
+       БАЗОВІ СТИЛІ ТА КЛАСИЧНА ПАЛІТРА WINDOWS 95 / NASHVILLE (1996)
+       ========================================================================== */
+    :root {
+      --win-gray: #c0c0c0;
+      --win-dark-gray: #808080;
+      --win-darker-gray: #404040;
+      --win-light: #dfdfdf;
+      --win-white: #ffffff;
+      --win-black: #000000;
+      --win-blue: #000080;
+      --win-blue-light: #1084d0;
+      --win-teal: #008080;
+      --win-link: #0000ff;
+      --font-ui: "Tahoma", "MS Sans Serif", "Segoe UI", sans-serif;
+      --font-dos: "Lucida Console", "Courier New", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #000;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      color: var(--win-black);
+    }
+
+    /* Класичні рельєфні рамки Windows 95 */
+    .win-outset {
+      background-color: var(--win-gray);
+      border-top: 2px solid var(--win-white);
+      border-left: 2px solid var(--win-white);
+      border-right: 2px solid var(--win-darker-gray);
+      border-bottom: 2px solid var(--win-darker-gray);
+      box-shadow: inset -1px -1px 0 var(--win-dark-gray), inset 1px 1px 0 var(--win-light);
+    }
+
+    .win-inset {
+      background-color: var(--win-white);
+      border-top: 2px solid var(--win-dark-gray);
+      border-left: 2px solid var(--win-dark-gray);
+      border-right: 2px solid var(--win-white);
+      border-bottom: 2px solid var(--win-white);
+      box-shadow: inset 1px 1px 0 var(--win-darker-gray), inset -1px -1px 0 var(--win-light);
+    }
+
+    .win-btn {
+      background-color: var(--win-gray);
+      border-top: 2px solid var(--win-white);
+      border-left: 2px solid var(--win-white);
+      border-right: 2px solid var(--win-darker-gray);
+      border-bottom: 2px solid var(--win-darker-gray);
+      box-shadow: inset -1px -1px 0 var(--win-dark-gray);
+      padding: 3px 10px;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      color: var(--win-black);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .win-btn:active, .win-btn.active {
+      border-top: 2px solid var(--win-darker-gray);
+      border-left: 2px solid var(--win-darker-gray);
+      border-right: 2px solid var(--win-white);
+      border-bottom: 2px solid var(--win-white);
+      box-shadow: inset 1px 1px 0 var(--win-dark-gray);
+      padding-top: 4px;
+      padding-left: 11px;
+      padding-right: 9px;
+      padding-bottom: 2px;
+    }
+
+    .win-btn:focus {
+      outline: 1px dotted #000;
+      outline-offset: -4px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       1. ЕКРАНИ ЗАВАНТАЖЕННЯ: BIOS, BOOT MENU (F8), SPLASH SCREEN, HANG
+       ========================================================================== */
+    #boot-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: #000;
+      color: #c0c0c0;
+      font-family: var(--font-dos);
+    }
+
+    /* BIOS POST */
+    #bios-screen {
+      padding: 20px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .bios-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .energy-star {
+      border: 2px solid #c0c0c0;
+      padding: 6px 12px;
+      text-align: center;
+      color: #ffff55;
+      font-weight: bold;
+    }
+
+    /* MS-DOS Boot Menu (F8) */
+    #boot-menu-screen {
+      padding: 28px 36px;
+      height: 100%;
+      font-size: 15px;
+      line-height: 1.5;
+      color: #d4d4d4;
+    }
+
+    .boot-menu-title {
+      color: #ffffff;
+      font-weight: bold;
+      margin-bottom: 12px;
+    }
+
+    .boot-option {
+      padding: 3px 10px;
+      margin: 2px 0;
+      cursor: pointer;
+      max-width: 540px;
+    }
+
+    .boot-option.selected {
+      background-color: #c0c0c0;
+      color: #000000;
+      font-weight: bold;
+    }
+
+    /* Windows 95 Authentic Splash Screen (Nashville used Win95 logo!) */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(180deg, #5ea2d7 0%, #99c7eb 45%, #e6f2fa 72%, #8fbbe0 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-ui);
+      color: #000;
+      overflow: hidden;
+    }
+
+    .splash-clouds {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(ellipse 180px 70px at 20% 28%, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0) 70%),
+        radial-gradient(ellipse 240px 90px at 72% 22%, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 75%),
+        radial-gradient(ellipse 300px 100px at 45% 65%, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0) 75%),
+        radial-gradient(ellipse 220px 80px at 85% 75%, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0) 70%);
+      pointer-events: none;
+    }
+
+    .splash-center {
+      position: relative;
+      z-index: 2;
+      margin-top: auto;
+      margin-bottom: auto;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .win95-flag-big {
+      display: inline-grid;
+      grid-template-columns: 36px 36px;
+      grid-template-rows: 36px 36px;
+      gap: 4px;
+      transform: skewY(-8deg);
+      margin-bottom: 14px;
+      filter: drop-shadow(3px 4px 0 rgba(0,0,0,0.25));
+    }
+
+    .flag-red { background: #ff3b1f; }
+    .flag-green { background: #3bb44a; }
+    .flag-blue { background: #1e73be; }
+    .flag-yellow { background: #f9c80e; }
+
+    .splash-ms {
+      font-size: 22px;
+      font-weight: bold;
+      letter-spacing: -0.5px;
+      color: #111;
+    }
+
+    .splash-win {
+      font-size: 56px;
+      font-weight: 900;
+      letter-spacing: -2px;
+      line-height: 1;
+      color: #000;
+      text-shadow: 2px 2px 0 rgba(255,255,255,0.7);
+    }
+
+    .splash-win span {
+      color: #ffffff;
+      text-shadow: 2px 2px 0 #000, -1px -1px 0 #000;
+    }
+
+    .splash-sub {
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #003366;
+      background: rgba(255,255,255,0.65);
+      padding: 3px 10px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    /* Повідомлення про зависання чипсета у Normal Mode */
+    #hang-overlay {
+      position: relative;
+      z-index: 5;
+      margin-top: 16px;
+      background: #000080;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      padding: 14px 18px;
+      max-width: 520px;
+      text-align: left;
+      font-family: var(--font-dos);
+      font-size: 12px;
+      box-shadow: 6px 6px 0 rgba(0,0,0,0.5);
+    }
+
+    .splash-bar-wrap {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 18px;
+      background: #103a7a;
+      overflow: hidden;
+    }
+
+    .splash-bar-runner {
+      width: 35%;
+      height: 100%;
+      background: linear-gradient(90deg, #103a7a, #6dc2ff, #ffffff, #6dc2ff, #103a7a);
+      animation: splashSlide 1.6s linear infinite;
+    }
+
+    .splash-bar-runner.frozen {
+      animation: none;
+      background: #aa2222;
+      width: 62%;
+    }
+
+    @keyframes splashSlide {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(300%); }
+    }
+
+    /* ==========================================================================
+       2. РОБОЧИЙ СТІЛ WINDOWS NASHVILLE (BUILD 4.10.999)
+       ========================================================================== */
+    #desktop {
+      position: fixed;
+      inset: 0;
+      bottom: 28px;
+      background-color: #000000; /* Safe Mode Black за замовчуванням */
+      overflow: hidden;
+      transition: background-color 0.25s ease;
+    }
+
+    #desktop.teal-bg {
+      background-color: var(--win-teal);
+    }
+
+    /* Водяні знаки Safe Mode по кутах і зверху */
+    .watermark {
+      position: absolute;
+      color: #ffffff;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: bold;
+      pointer-events: none;
+      z-index: 1;
+      text-shadow: 1px 1px 0 #000;
+    }
+    .wm-tl { top: 6px; left: 8px; }
+    .wm-tr { top: 6px; right: 8px; }
+    .wm-bl { bottom: 6px; left: 8px; }
+    .wm-br { bottom: 6px; right: 8px; }
+    .wm-tc { top: 6px; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+
+    /* Сітка значків Active Desktop */
+    #desktop-icons {
+      position: relative;
+      z-index: 5;
+      padding: 26px 14px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 10px 14px;
+      height: 100%;
+    }
+
+    .desktop-icon {
+      width: 78px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 4px 2px;
+      cursor: pointer; /* Active Desktop pointer */
+      border: 1px solid transparent;
+    }
+
+    .desktop-icon .icon-img {
+      width: 32px;
+      height: 32px;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .desktop-icon .icon-label {
+      color: #ffffff;
+      font-size: 11px;
+      line-height: 1.2;
+      padding: 1px 3px;
+      word-break: break-word;
+      text-shadow: 1px 1px 0 #000;
+    }
+
+    /* Реальна поведінка Nashville Active Desktop: підкреслення як веб-посилання при наведенні */
+    .desktop-icon:hover .icon-label {
+      text-decoration: underline;
+      color: #7cc4ff;
+    }
+
+    .desktop-icon.selected .icon-label {
+      background-color: var(--win-blue);
+      color: #ffffff;
+      outline: 1px dotted #ffff00;
+    }
+
+    /* ==========================================================================
+       3. ПАНЕЛЬ ЗАВДАНЬ ТА МЕНЮ "ПУСК" (START)
+       ========================================================================== */
+    #taskbar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 28px;
+      z-index: 9000;
+      display: flex;
+      align-items: center;
+      padding: 2px 3px;
+      gap: 4px;
+    }
+
+    #start-btn {
+      font-weight: bold;
+      height: 22px;
+      padding: 0 7px;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .taskbar-divider {
+      width: 2px;
+      height: 20px;
+      border-left: 1px solid var(--win-dark-gray);
+      border-right: 1px solid var(--win-white);
+      margin: 0 2px;
+      flex-shrink: 0;
+    }
+
+    #taskbar-windows {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      overflow-x: auto;
+      height: 22px;
+    }
+
+    .taskbar-item {
+      height: 22px;
+      min-width: 110px;
+      max-width: 165px;
+      padding: 0 6px;
+      justify-content: flex-start;
+      font-size: 11px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .taskbar-item.focused {
+      font-weight: bold;
+      background-color: #d6d6d6;
+      border-top: 2px solid var(--win-darker-gray);
+      border-left: 2px solid var(--win-darker-gray);
+      border-right: 2px solid var(--win-white);
+      border-bottom: 2px solid var(--win-white);
+    }
+
+    #systray {
+      height: 22px;
+      padding: 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      flex-shrink: 0;
+      background: var(--win-gray);
+      border-top: 1px solid var(--win-dark-gray);
+      border-left: 1px solid var(--win-dark-gray);
+      border-right: 1px solid var(--win-white);
+      border-bottom: 1px solid var(--win-white);
+    }
+
+    /* Start Menu */
+    #start-menu {
+      position: fixed;
+      left: 2px;
+      bottom: 28px;
+      width: 220px;
+      z-index: 9500;
+      display: flex;
+      box-shadow: 3px 3px 6px rgba(0,0,0,0.45);
+    }
+
+    .start-sidebar {
+      width: 24px;
+      background: linear-gradient(180deg, #000080 0%, #1084d0 100%);
+      color: #c0c0c0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 8px;
+    }
+
+    .start-sidebar-text {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      color: #ffffff;
+    }
+
+    .start-sidebar-text span {
+      font-weight: normal;
+      color: #dfdfdf;
+    }
+
+    .start-items {
+      flex: 1;
+      padding: 2px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .start-item {
+      padding: 5px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      position: relative;
+      font-size: 12px;
+    }
+
+    .start-item:hover {
+      background-color: var(--win-blue);
+      color: #ffffff;
+    }
+
+    .start-item-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .start-sep {
+      height: 1px;
+      background: var(--win-dark-gray);
+      border-bottom: 1px solid var(--win-white);
+      margin: 3px 2px;
+    }
+
+    /* Підменю Програми */
+    .start-submenu {
+      position: absolute;
+      left: 100%;
+      top: -2px;
+      width: 215px;
+      display: none;
+      flex-direction: column;
+      padding: 2px;
+      z-index: 9600;
+      color: #000;
+      box-shadow: 3px 3px 6px rgba(0,0,0,0.45);
+    }
+
+    .start-item:hover > .start-submenu {
+      display: flex;
+    }
+
+    /* ==========================================================================
+       4. ВІКНА ОПЕРАЦІЙНОЇ СИСТЕМИ
+       ========================================================================== */
+    .win-window {
+      position: absolute;
+      min-width: 260px;
+      min-height: 160px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 3px 3px 8px rgba(0,0,0,0.5);
+    }
+
+    .win-window.maximized {
+      left: 0 !important;
+      top: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    .win-titlebar {
+      height: 20px;
+      background: var(--win-dark-gray);
+      color: #dfdfdf;
+      padding: 2px 3px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: bold;
+      font-size: 11px;
+      cursor: move;
+      margin: 2px 2px 0 2px;
+    }
+
+    .win-window.active-win .win-titlebar {
+      background: linear-gradient(90deg, #000080, #1084d0);
+      color: #ffffff;
+    }
+
+    .win-title-left {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .win-controls {
+      display: flex;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .win-ctrl-btn {
+      width: 16px;
+      height: 14px;
+      padding: 0;
+      font-size: 9px;
+      font-weight: bold;
+      line-height: 1;
+    }
+
+    .win-menubar {
+      display: flex;
+      gap: 10px;
+      padding: 2px 8px;
+      font-size: 11px;
+      border-bottom: 1px solid var(--win-dark-gray);
+    }
+
+    .win-menubar span {
+      cursor: pointer;
+    }
+
+    .win-menubar span:hover {
+      background: var(--win-blue);
+      color: #fff;
+    }
+
+    .win-body {
+      flex: 1;
+      padding: 6px;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .win-statusbar {
+      height: 20px;
+      margin: 0 2px 2px 2px;
+      padding: 2px 6px;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--win-dark-gray);
+      border-left: 1px solid var(--win-dark-gray);
+      border-right: 1px solid var(--win-white);
+      border-bottom: 1px solid var(--win-white);
+    }
+
+    /* ==========================================================================
+       5. ОНОВЛЕНИЙ ПРОВІДНИК NASHVILLE (EXPLORER.EXE + АНІМАЦІЯ ПАПОК)
+       ========================================================================== */
+    .explorer-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 4px;
+      border-bottom: 1px solid var(--win-dark-gray);
+    }
+
+    .explorer-address {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 4px;
+      border-bottom: 1px solid var(--win-dark-gray);
+    }
+
+    .explorer-address input {
+      flex: 1;
+      height: 20px;
+      font-family: var(--font-ui);
+      font-size: 11px;
+      padding: 0 4px;
+      border: none;
+      outline: none;
+    }
+
+    .explorer-main {
+      flex: 1;
+      display: flex;
+      gap: 4px;
+      min-height: 200px;
+      overflow: hidden;
+    }
+
+    .explorer-tree {
+      width: 155px;
+      padding: 6px;
+      overflow-y: auto;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    .tree-node {
+      padding: 2px 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .tree-node:hover {
+      text-decoration: underline;
+      color: var(--win-link);
+    }
+
+    .tree-node.active {
+      background: var(--win-blue);
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .explorer-content-wrap {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* Web View ліва панель Nashville */
+    .nashville-webview-banner {
+      width: 145px;
+      background: linear-gradient(180deg, #dce8f7 0%, #ffffff 100%);
+      border-right: 1px solid #b5c7de;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .nashville-webview-banner h4 {
+      margin: 0;
+      font-size: 13px;
+      color: #003399;
+    }
+
+    .nashville-rainbow {
+      height: 3px;
+      background: linear-gradient(90deg, #ff3b1f, #f9c80e, #3bb44a, #1e73be);
+    }
+
+    .explorer-files {
+      flex: 1;
+      padding: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 12px;
+      overflow-y: auto;
+    }
+
+    /* Характерна анімація розгортання вмісту папок збірки 4.10.999 */
+    .nashville-anim .explorer-files {
+      animation: nashvilleFolderExpand 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+      transform-origin: top left;
+    }
+
+    @keyframes nashvilleFolderExpand {
+      0% {
+        opacity: 0.15;
+        transform: scale(0.84) translate(-12px, -10px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translate(0, 0);
+      }
+    }
+
+    .file-item {
+      width: 76px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 4px;
+      cursor: pointer;
+    }
+
+    .file-item:hover .file-name {
+      text-decoration: underline;
+      color: var(--win-link);
+    }
+
+    .file-name {
+      font-size: 11px;
+      margin-top: 3px;
+      word-break: break-word;
+    }
+
+    /* ==========================================================================
+       6. ВЛАСТИВОСТІ СИСТЕМИ (SYSTEM PROPERTIES) ТА ВКЛАДКИ
+       ========================================================================== */
+    .win-tabs {
+      display: flex;
+      gap: 2px;
+      padding: 0 4px;
+      margin-bottom: -1px;
+      z-index: 2;
+    }
+
+    .win-tab {
+      padding: 3px 10px;
+      background: var(--win-gray);
+      border-top: 2px solid var(--win-white);
+      border-left: 2px solid var(--win-white);
+      border-right: 2px solid var(--win-darker-gray);
+      border-radius: 3px 3px 0 0;
+      cursor: pointer;
+      font-size: 11px;
+    }
+
+    .win-tab.active {
+      padding-bottom: 5px;
+      margin-top: -2px;
+      font-weight: bold;
+    }
+
+    .win-tab-panel {
+      flex: 1;
+      padding: 12px;
+      overflow-y: auto;
+    }
+
+    /* ==========================================================================
+       7. MS-DOS PROMPT
+       ========================================================================== */
+    .dos-terminal {
+      flex: 1;
+      background: #000000;
+      color: #c0c0c0;
+      font-family: var(--font-dos);
+      font-size: 13px;
+      padding: 8px;
+      overflow-y: auto;
+      line-height: 1.35;
+      user-select: text;
+    }
+
+    .dos-line {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .dos-input-row {
+      display: flex;
+      align-items: center;
+    }
+
+    .dos-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-family: var(--font-dos);
+      font-size: 13px;
+      outline: none;
+      caret-color: #ffffff;
+    }
+
+    /* ==========================================================================
+       8. ГРА LINES 93 (КОЛЬОРОВІ ЛІНІЇ)
+       ========================================================================== */
+    .lines-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 4px;
+    }
+
+    .lines-top {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 8px;
+    }
+
+    .lines-next {
+      display: flex;
+      gap: 4px;
+      padding: 3px 6px;
+    }
+
+    .lines-next-ball {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+    }
+
+    .lines-arena {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .lines-board {
+      display: grid;
+      grid-template-columns: repeat(9, 28px);
+      grid-template-rows: repeat(9, 28px);
+      gap: 1px;
+      background: #808080;
+      border: 2px solid #404040;
+    }
+
+    .lines-cell {
+      width: 28px;
+      height: 28px;
+      background: #c0c0c0;
+      border-top: 1px solid #fff;
+      border-left: 1px solid #fff;
+      border-right: 1px solid #808080;
+      border-bottom: 1px solid #808080;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .lines-ball {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      box-shadow: inset -3px -3px 5px rgba(0,0,0,0.45), inset 2px 2px 4px rgba(255,255,255,0.75);
+      transition: transform 0.12s;
+    }
+
+    .lines-ball.selected {
+      animation: ballBounce 0.45s infinite alternate;
+    }
+
+    @keyframes ballBounce {
+      from { transform: translateY(-2px) scale(1.05); }
+      to { transform: translateY(2px) scale(0.95); }
+    }
+
+    /* Король на п'єдесталі Lines 93 */
+    .king-pedestal-box {
+      width: 72px;
+      height: 190px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 4px;
+      position: relative;
+    }
+
+    .king-sprite {
+      font-size: 26px;
+      line-height: 1;
+      transition: transform 0.4s ease;
+    }
+
+    .pedestal-steps {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .pedestal-step {
+      background: #a0a0a0;
+      border-top: 1px solid #fff;
+      border-left: 1px solid #fff;
+      border-right: 1px solid #404040;
+      border-bottom: 1px solid #404040;
+      height: 14px;
+      font-size: 9px;
+      text-align: center;
+      color: #222;
+    }
+
+    /* ==========================================================================
+       9. NASHVILLE AI AGENT (CLIPPY / WEB ASSISTANT 96)
+       ========================================================================== */
+    .ai-container {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      gap: 6px;
+    }
+
+    .ai-header-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px;
+      background: #ffffe1;
+      border: 1px solid #808080;
+    }
+
+    .ai-chat-log {
+      flex: 1;
+      padding: 8px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      user-select: text;
+    }
+
+    .ai-msg {
+      padding: 6px 8px;
+      border-radius: 2px;
+      font-size: 12px;
+      line-height: 1.4;
+      max-width: 92%;
+    }
+
+    .ai-msg.user {
+      align-self: flex-end;
+      background: #dce8f7;
+      border: 1px solid #7a9cc6;
+    }
+
+    .ai-msg.bot {
+      align-self: flex-start;
+      background: #ffffe1;
+      border: 1px solid #999966;
+    }
+
+    .ai-controls {
+      display: flex;
+      gap: 4px;
+    }
+
+    .ai-controls input {
+      flex: 1;
+      padding: 4px 6px;
+      font-family: var(--font-ui);
+      font-size: 12px;
+    }
+
+    /* ==========================================================================
+       10. CONTEXT MENU & DIALOGS
+       ========================================================================== */
+    #context-menu {
+      position: fixed;
+      width: 170px;
+      z-index: 9800;
+      padding: 2px;
+      box-shadow: 2px 2px 4px rgba(0,0,0,0.4);
+    }
+
+    .ctx-item {
+      padding: 4px 12px;
+      cursor: pointer;
+      font-size: 11px;
+    }
+
+    .ctx-item:hover {
+      background: var(--win-blue);
+      color: #fff;
+    }
+
+    @media (max-width: 640px) {
+      .nashville-webview-banner {
+        display: none;
+      }
+      .explorer-tree {
+        width: 115px;
+      }
+      .win-window {
+        max-width: 98vw;
+        max-height: calc(100vh - 34px);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       ЕКРАН ЗАВАНТАЖЕННЯ: BIOS -> F8 MENU -> WIN95 SPLASH (NASHVILLE 4.10.999)
+       ======================================================================== -->
+  <div id="boot-layer">
+    <!-- Етап 1: BIOS POST -->
+    <div id="bios-screen">
+      <div>
+        <div class="bios-header">
+          <div>
+            <div>Award Modular BIOS v4.51PG, An Energy Star Ally</div>
+            <div>Copyright (C) 1984-96, Award Software, Inc.</div>
+            <br />
+            <div>PENTIUM PRO-S / CyrixInstead CPU at 166MHz</div>
+            <div id="bios-ram-counter">Memory Test : 32768K OK</div>
+          </div>
+          <div class="energy-star">
+            EPA POLLUTION<br />PREVENTER<br />★ ENERGY ★
+          </div>
+        </div>
+        <br />
+        <div>Award Plug and Play BIOS Extension v1.0A</div>
+        <div>Detecting HDD Primary Master ... QUANTUM FIREBALL 2110A (FAT16)</div>
+        <div>Detecting HDD Primary Slave  ... None</div>
+        <div>Detecting HDD Secondary Master... NEC CD-ROM DRIVE:282</div>
+        <br />
+        <div style="color:#ffffff;">Starting Windows 95... (Build 4.10.999 Nashville Pre-Release)</div>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <span>Press <b>DEL</b> to enter SETUP, <b>F8</b> for Startup Menu</span>
+        <button class="win-btn" onclick="goToBootMenu()">Натиснути F8 (Startup Menu)</button>
+      </div>
+    </div>
+
+    <!-- Етап 2: Microsoft Windows 95 Startup Menu (F8) -->
+    <div id="boot-menu-screen" class="hidden">
+      <div class="boot-menu-title">Microsoft Windows 95 Startup Menu (Build 4.10.999)</div>
+      <div>=======================================================</div>
+      <br />
+      <div id="boot-opt-1" class="boot-option selected" onclick="selectBootOption(1)">
+        1. Normal Mode
+      </div>
+      <div id="boot-opt-2" class="boot-option" onclick="selectBootOption(2)">
+        2. Safe Mode (Безпечний режим)
+      </div>
+      <div id="boot-opt-3" class="boot-option" onclick="selectBootOption(3)">
+        3. Command prompt only (C:\NASHVI~1&gt;)
+      </div>
+      <br />
+      <div>Enter a choice: <span id="boot-choice-num">1</span></div>
+      <div style="margin-top:16px; color:#888888; font-size:13px;">
+        Підказка: У тестовій збірці 4.10.999 драйвери чипсета PCI у Normal Mode викликають конфлікт переривань.
+        Використовуйте клавіші ↑/↓ та Enter або клікніть потрібний пункт мишею.
+      </div>
+      <div style="margin-top:14px;">
+        <button class="win-btn" onclick="executeBootChoice()">Завантажити обраний режим (Enter)</button>
+      </div>
+    </div>
+
+    <!-- Етап 3: Оригінальний екран завантаження Windows 95 (для збірки Nashville) -->
+    <div id="splash-screen" class="hidden">
+      <div class="splash-clouds"></div>
+      <div class="splash-center">
+        <div class="win95-flag-big">
+          <div class="flag-red"></div>
+          <div class="flag-green"></div>
+          <div class="flag-blue"></div>
+          <div class="flag-yellow"></div>
+        </div>
+        <div class="splash-ms">Microsoft®</div>
+        <div class="splash-win">Windows<span>95</span></div>
+        <div class="splash-sub">Internal Test Release • Build 4.10.999 (Nashville)</div>
+
+        <!-- Повідомлення при зависанні Normal Mode -->
+        <div id="hang-overlay" class="hidden">
+          <div style="color:#ffff55; font-weight:bold; margin-bottom:6px;">
+            ⚠ SYSTEM HALTED: IRQ / Chipset Driver Conflict (VMM32.VXD)
+          </div>
+          <div style="margin-bottom:10px;">
+            Завантаження у <b>Normal Mode</b> зависло під час ініціалізації PCI Bridge та відеодрайвера збірки 4.10.999.
+            Перезавантажте систему та виберіть <b>2. Safe Mode (Безпечний режим)</b>.
+          </div>
+          <button class="win-btn" onclick="rebootToF8()">Перезавантажити у меню F8</button>
+        </div>
+      </div>
+
+      <div class="splash-bar-wrap">
+        <div id="splash-runner" class="splash-bar-runner"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       РОБОЧИЙ СТІЛ WINDOWS NASHVILLE (BUILD 4.10.999)
+       ======================================================================== -->
+  <div id="desktop" oncontextmenu="openDesktopContextMenu(event)" onclick="clearIconSelection(event)">
+    <!-- Водяні знаки Safe Mode -->
+    <div class="watermark wm-tl" id="wm-tl">Safe Mode</div>
+    <div class="watermark wm-tr" id="wm-tr">Safe Mode</div>
+    <div class="watermark wm-tc" id="wm-tc">Microsoft Windows 95 (Build 4.10.999)</div>
+    <div class="watermark wm-bl" id="wm-bl">Safe Mode</div>
+    <div class="watermark wm-br" id="wm-br">Safe Mode</div>
+
+    <!-- Контейнер іконок Active Desktop -->
+    <div id="desktop-icons"></div>
+
+    <!-- Контейнер для всіх відкритих вікон -->
+    <div id="windows-container"></div>
+  </div>
+
+  <!-- ========================================================================
+       МЕНЮ "ПУСК" (START MENU)
+       ======================================================================== -->
+  <div id="start-menu" class="win-outset hidden">
+    <div class="start-sidebar">
+      <div class="start-sidebar-text">Windows<span>95</span></div>
+    </div>
+    <div class="start-items">
+      <div class="start-item">
+        <div class="start-item-left">
+          <span>📁</span>
+          <span><u>P</u>rograms</span>
+        </div>
+        <span>▶</span>
+        <div class="start-submenu win-outset">
+          <div class="start-item" onclick="openApp('explorer', {nashville: true}); closeStartMenu();">
+            <div class="start-item-left"><span>🌐</span><span>Windows Nashville Explorer</span></div>
+          </div>
+          <div class="start-item" onclick="openApp('dos'); closeStartMenu();">
+            <div class="start-item-left"><span>💻</span><span>MS-DOS Prompt</span></div>
+          </div>
+          <div class="start-item" onclick="openApp('notepad'); closeStartMenu();">
+            <div class="start-item-left"><span>📝</span><span>Notepad</span></div>
+          </div>
+          <div class="start-item" onclick="openApp('ai'); closeStartMenu();">
+            <div class="start-item-left"><span>📎</span><span>Nashville AI Agent 96</span></div>
+          </div>
+          <div class="start-sep"></div>
+          <div class="start-item" onclick="openApp('lines'); closeStartMenu();">
+            <div class="start-item-left"><span>🔴</span><span>Lines 93 (Кольорові лінії)</span></div>
+          </div>
+          <div class="start-item" onclick="openApp('keen'); closeStartMenu();">
+            <div class="start-item-left"><span>🚀</span><span>Commander Keen (DOS)</span></div>
+          </div>
+          <div class="start-item" onclick="triggerRetroGameError('Aladdin.exe'); closeStartMenu();">
+            <div class="start-item-left"><span>🧞</span><span>Disney's Aladdin (DOS)</span></div>
+          </div>
+          <div class="start-item" onclick="triggerRetroGameError('Half-Life Uplink'); closeStartMenu();">
+            <div class="start-item-left"><span>☢️</span><span>Half-Life Uplink (Early)</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="start-item" onclick="openApp('explorer', {path: 'C:\\NASHVI~1', nashville: true}); closeStartMenu();">
+        <div class="start-item-left"><span>📄</span><span><u>D</u>ocuments (NASHVI~1)</span></div>
+      </div>
+
+      <div class="start-item">
+        <div class="start-item-left"><span>⚙️</span><span><u>S</u>ettings</span></div>
+        <span>▶</span>
+        <div class="start-submenu win-outset">
+          <div class="start-item" onclick="openApp('sysprop'); closeStartMenu();">
+            <div class="start-item-left"><span>🖥️</span><span>System Properties</span></div>
+          </div>
+          <div class="start-item" onclick="toggleDesktopWallpaper(); closeStartMenu();">
+            <div class="start-item-left"><span>🎨</span><span>Фон: Чорний / Бірюзовий (#008080)</span></div>
+          </div>
+          <div class="start-item" onclick="toggleSafeModeWatermarks(); closeStartMenu();">
+            <div class="start-item-left"><span>🏷️</span><span>Водяні знаки Safe Mode</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="start-item" onclick="openApp('about'); closeStartMenu();">
+        <div class="start-item-left"><span>❓</span><span><u>A</u>bout Windows 96 (4.10.999)</span></div>
+      </div>
+
+      <div class="start-item" onclick="openApp('run'); closeStartMenu();">
+        <div class="start-item-left"><span>▶️</span><span><u>R</u>un...</span></div>
+      </div>
+
+      <div class="start-sep"></div>
+
+      <div class="start-item" onclick="rebootToF8(); closeStartMenu();">
+        <div class="start-item-left"><span>🔌</span><span>Sh<u>u</u>t Down / Restart (F8)...</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Контекстне меню робочого столу -->
+  <div id="context-menu" class="win-outset hidden">
+    <div class="ctx-item" onclick="openApp('explorer', {nashville: true}); hideContextMenu();">Open Nashville Explorer</div>
+    <div class="ctx-item" onclick="toggleDesktopWallpaper(); hideContextMenu();">Перемкнути фон (#008080)</div>
+    <div class="ctx-item" onclick="createNewTextFileOnDesktop(); hideContextMenu();">New Text Document</div>
+    <div class="start-sep"></div>
+    <div class="ctx-item" onclick="openApp('sysprop'); hideContextMenu();">Properties (Build 4.10.999)</div>
+  </div>
+
+  <!-- ========================================================================
+       ПАНЕЛЬ ЗАВДАНЬ (TASKBAR)
+       ======================================================================== -->
+  <div id="taskbar" class="win-outset">
+    <button id="start-btn" class="win-btn" onclick="toggleStartMenu(event)">
+      <span style="display:inline-grid;grid-template-columns:6px 6px;gap:1px;transform:skewY(-6deg);">
+        <span style="background:#ff3b1f;height:6px;"></span>
+        <span style="background:#3bb44a;height:6px;"></span>
+        <span style="background:#1e73be;height:6px;"></span>
+        <span style="background:#f9c80e;height:6px;"></span>
+      </span>
+      <span>Start</span>
+    </button>
+    <div class="taskbar-divider"></div>
+    <div id="taskbar-windows"></div>
+    <div id="systray">
+      <span title="Nashville Active Desktop Web Integration" style="cursor:pointer;" onclick="openApp('about')">🌐</span>
+      <span title="Safe Mode: Звукову карту не виявлено" style="cursor:pointer;" onclick="openApp('sysprop')">🔇</span>
+      <span id="tray-clock">12:00 PM</span>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       ГЛОБАЛЬНИЙ СТАН ОС WINDOWS NASHVILLE (BUILD 4.10.999)
+       ========================================================================== */
+    const OS_STATE = {
+      bootStage: 'bios', // 'bios' | 'menu' | 'splash' | 'desktop'
+      bootChoice: 1,
+      isTealBg: false,
+      showWatermarks: true,
+      zIndexCounter: 100,
+      activeWindowId: null,
+      windows: {},
+      geminiApiKey: '',
+      highScoreLines: 120,
+      // Віртуальна файлова система FAT16 (Диск C:)
+      fs: {
+        'C:': {
+          type: 'drive',
+          children: ['NASHVI~1', 'WINDOWS', 'DOS', 'GAMES']
+        },
+        'C:\\NASHVI~1': {
+          type: 'folder',
+          desc: 'Nashville Pre-Release Core & Active Desktop Web Components (Build 4.10.999)',
+          files: [
+            { name: 'README.TXT', type: 'txt', size: '4 KB', content: 'MICROSOFT WINDOWS NASHVILLE (BUILD 4.10.999)\r\nInternal Test Build - 1996\r\n\r\nНововведення збірки:\r\n- Active Desktop: поведінка значків як гіперпосилань (hover underline + single click).\r\n- Інтеграція Internet Explorer 3.0 безпосередньо в оболонку explorer.exe.\r\n- Оновлена анімація відкриття папок у Провіднику.\r\n- Підтримка FAT16 до 2 ГБ.' },
+            { name: 'WELCOME.HTM', type: 'htm', size: '6 KB', content: '<h2>Ласкаво просимо до Windows Nashville (4.10.999)!</h2><p>Це реальна тестова збірка 1996 року, що стала перехідною ланкою між Windows 95 та Windows 98 (Memphis).</p><ul><li>Одинарний клік відкриває об\'єкти як у браузері.</li><li>Запустіть <b>explorer.exe</b> у терміналі MS-DOS для перегляду анімації папок.</li></ul>' },
+            { name: 'EXPLORER.EXE', type: 'exe', size: '248 KB', action: () => openApp('explorer', { nashville: true }) }
+          ]
+        },
+        'C:\\WINDOWS': {
+          type: 'folder',
+          desc: 'Системні файли Microsoft Windows 95 [Version 4.10.999]',
+          files: [
+            { name: 'WIN.COM', type: 'exe', size: '24 KB', content: 'Windows 95 Loader [Build 4.10.999]' },
+            { name: 'SYSTEM.INI', type: 'txt', size: '2 KB', content: '[boot]\r\nshell=Explorer.exe\r\nsystem.drv=system.drv\r\ndrivers=mmsystem.dll\r\n[386Enh]\r\nwoafont=dosapp.fon' },
+            { name: 'HIMEM.SYS', type: 'sys', size: '33 KB', content: 'XMS Driver v3.95 - Extended Memory Manager (32768 KB)' }
+          ]
+        },
+        'C:\\DOS': {
+          type: 'folder',
+          desc: 'Утиліти MS-DOS 7.0 (Nashville Kernel)',
+          files: [
+            { name: 'COMMAND.COM', type: 'exe', size: '93 KB', action: () => openApp('dos') },
+            { name: 'FDISK.EXE', type: 'exe', size: '63 KB', action: () => openApp('dos', { initialCmd: 'fdisk' }) },
+            { name: 'EDIT.COM', type: 'exe', size: '69 KB', action: () => openApp('notepad') }
+          ]
+        },
+        'C:\\GAMES': {
+          type: 'folder',
+          desc: 'Ігри епохи DOS та ранньої Windows 95/96',
+          files: [
+            { name: 'LINES93.EXE', type: 'exe', size: '112 KB', action: () => openApp('lines') },
+            { name: 'KEEN4E.EXE', type: 'exe', size: '184 KB', action: () => openApp('keen') },
+            { name: 'ALADDIN.EXE', type: 'exe', size: '540 KB', action: () => triggerRetroGameError('Aladdin.exe') },
+            { name: 'UPLINK.EXE', type: 'exe', size: '890 KB', action: () => triggerRetroGameError('Half-Life Uplink') }
+          ]
+        }
+      },
+      // Значки на робочому столі (Active Desktop)
+      desktopIcons: [
+        { id: 'mycomp', label: 'My Computer', icon: '🖥️', action: () => openApp('explorer', { path: 'C:', nashville: false }) },
+        { id: 'net', label: 'Network Neighborhood', icon: '🌐', action: () => showWinDialog('Network Neighborhood', 'У безпечному режимі (Safe Mode) мережеві протоколи NetBEUI та TCP/IP вимкнено.', 'warning') },
+        { id: 'inbox', label: 'Inbox', icon: '📥', action: () => showWinDialog('Microsoft Exchange', 'Профіль Windows Messaging не налаштовано. Немає нових повідомлень.', 'info') },
+        { id: 'recycle', label: 'Recycle Bin', icon: '🗑️', action: () => showWinDialog('Recycle Bin', 'Кошик порожній (0 байт на диску C: FAT16).', 'info') },
+        { id: 'internet', label: 'The Internet (Web Link)', icon: '🌍', action: () => openApp('explorer', { path: 'C:\\NASHVI~1', nashville: true, webFile: 'WELCOME.HTM' }) },
+        { id: 'dos', label: 'MS-DOS Prompt', icon: '💻', action: () => openApp('dos') },
+        { id: 'about', label: 'About Windows 96', icon: '🪟', action: () => openApp('about') },
+        { id: 'lines', label: 'Lines 93 (Гра)', icon: '🔴', action: () => openApp('lines') },
+        { id: 'ai', label: 'AI Nashville Assistant', icon: '📎', action: () => openApp('ai') }
+      ]
+    };
+
+    /* ==========================================================================
+       1. ЛОГІКА ЗАВАНТАЖЕННЯ (BIOS -> F8 -> SPLASH -> SAFE MODE)
+       ========================================================================== */
+    let biosAutoTimer = null;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderDesktopIcons();
+      updateClock();
+      setInterval(updateClock, 10000);
+
+      // Через 2.2 сек після BIOS показуємо меню F8, щоб користувач міг обрати режим
+      biosAutoTimer = setTimeout(() => {
+        if (OS_STATE.bootStage === 'bios') {
+          goToBootMenu();
+        }
+      }, 2200);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (OS_STATE.bootStage === 'bios' && (e.key === 'F8' || e.key === 'Enter')) {
+        e.preventDefault();
+        goToBootMenu();
+      } else if (OS_STATE.bootStage === 'menu') {
+        if (e.key === 'ArrowUp') {
+          selectBootOption(OS_STATE.bootChoice > 1 ? OS_STATE.bootChoice - 1 : 3);
+        } else if (e.key === 'ArrowDown') {
+          selectBootOption(OS_STATE.bootChoice < 3 ? OS_STATE.bootChoice + 1 : 1);
+        } else if (e.key === '1' || e.key === '2' || e.key === '3') {
+          selectBootOption(parseInt(e.key, 10));
+          executeBootChoice();
+        } else if (e.key === 'Enter') {
+          executeBootChoice();
+        }
+      }
+    });
+
+    function goToBootMenu() {
+      clearTimeout(biosAutoTimer);
+      OS_STATE.bootStage = 'menu';
+      document.getElementById('bios-screen').classList.add('hidden');
+      document.getElementById('splash-screen').classList.add('hidden');
+      document.getElementById('boot-menu-screen').classList.remove('hidden');
+    }
+
+    function selectBootOption(num) {
+      OS_STATE.bootChoice = num;
+      document.getElementById('boot-choice-num').textContent = num;
+      [1, 2, 3].forEach(i => {
+        document.getElementById(`boot-opt-${i}`).classList.toggle('selected', i === num);
+      });
+    }
+
+    function executeBootChoice() {
+      const choice = OS_STATE.bootChoice;
+      document.getElementById('boot-menu-screen').classList.add('hidden');
+
+      if (choice === 3) {
+        // Command prompt only -> одразу на робочий стіл із відкритим MS-DOS
+        finishBootToDesktop();
+        openApp('dos');
+        return;
+      }
+
+      OS_STATE.bootStage = 'splash';
+      const splash = document.getElementById('splash-screen');
+      const hangOverlay = document.getElementById('hang-overlay');
+      const runner = document.getElementById('splash-runner');
+
+      splash.classList.remove('hidden');
+      hangOverlay.classList.add('hidden');
+      runner.classList.remove('frozen');
+
+      if (choice === 1) {
+        // Normal Mode: через 3 секунди імітуємо зависання через конфлікт драйверів чипсета
+        setTimeout(() => {
+          if (OS_STATE.bootStage === 'splash' && OS_STATE.bootChoice === 1) {
+            runner.classList.add('frozen');
+            hangOverlay.classList.remove('hidden');
+          }
+        }, 3000);
+      } else if (choice === 2) {
+        // Safe Mode: успішне завантаження на робочий стіл через 1.8 сек
+        setTimeout(() => {
+          finishBootToDesktop();
+        }, 1800);
+      }
+    }
+
+    function rebootToF8() {
+      document.getElementById('boot-layer').classList.remove('hidden');
+      goToBootMenu();
+      selectBootOption(2); // Підсвічуємо Safe Mode для зручності
+    }
+
+    function finishBootToDesktop() {
+      OS_STATE.bootStage = 'desktop';
+      document.getElementById('boot-layer').classList.add('hidden');
+      // При першому вході в Safe Mode показуємо автентичне інформаційне вікно Windows Safe Mode
+      setTimeout(() => {
+        showWinDialog(
+          'Windows Safe Mode (Build 4.10.999)',
+          'Windows працює у безпечному режимі (Safe Mode).\n\nЦей спеціальний діагностичний режим використовується для усунення конфліктів драйверів збірки 4.10.999 (Nashville). Мережеві драйвери, звук та апаратне прискорення відео вимкнено.\n\nПорада: Ви можете перемкнути чорний фон на бірюзовий (#008080) у меню Start → Settings.',
+          'info'
+        );
+      }, 250);
+    }
+
+    /* ==========================================================================
+       2. РОБОЧИЙ СТІЛ, ACTIVE DESKTOP ТА START MENU
+       ========================================================================== */
+    function renderDesktopIcons() {
+      const container = document.getElementById('desktop-icons');
+      container.innerHTML = '';
+      OS_STATE.desktopIcons.forEach(item => {
+        const el = document.createElement('div');
+        el.className = 'desktop-icon';
+        el.dataset.id = item.id;
+        el.innerHTML = `
+          <div class="icon-img" style="font-size:26px;">${item.icon}</div>
+          <div class="icon-label">${item.label}</div>
+        `;
+        // Поведінка Nashville Active Desktop: одинарний клік виділяє та одразу відкриває об'єкт як гіперпосилання
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          document.querySelectorAll('.desktop-icon').forEach(ic => ic.classList.remove('selected'));
+          el.classList.add('selected');
+          item.action();
+        });
+        container.appendChild(el);
+      });
+    }
+
+    function clearIconSelection(e) {
+      if (e.target.id === 'desktop' || e.target.id === 'desktop-icons') {
+        document.querySelectorAll('.desktop-icon').forEach(ic => ic.classList.remove('selected'));
+      }
+      closeStartMenu();
+      hideContextMenu();
+    }
+
+    function toggleDesktopWallpaper() {
+      OS_STATE.isTealBg = !OS_STATE.isTealBg;
+      document.getElementById('desktop').classList.toggle('teal-bg', OS_STATE.isTealBg);
+    }
+
+    function toggleSafeModeWatermarks() {
+      OS_STATE.showWatermarks = !OS_STATE.showWatermarks;
+      document.querySelectorAll('.watermark').forEach(wm => {
+        wm.classList.toggle('hidden', !OS_STATE.showWatermarks);
+      });
+    }
+
+    function toggleStartMenu(e) {
+      e.stopPropagation();
+      hideContextMenu();
+      document.getElementById('start-menu').classList.toggle('hidden');
+    }
+
+    function closeStartMenu() {
+      document.getElementById('start-menu').classList.add('hidden');
+    }
+
+    function openDesktopContextMenu(e) {
+      if (e.target.id !== 'desktop' && e.target.id !== 'desktop-icons') return;
+      e.preventDefault();
+      closeStartMenu();
+      const menu = document.getElementById('context-menu');
+      menu.style.left = Math.min(e.clientX, window.innerWidth - 180) + 'px';
+      menu.style.top = Math.min(e.clientY, window.innerHeight - 140) + 'px';
+      menu.classList.remove('hidden');
+    }
+
+    function hideContextMenu() {
+      document.getElementById('context-menu').classList.add('hidden');
+    }
+
+    function updateClock() {
+      const now = new Date();
+      let h = now.getHours();
+      const m = String(now.getMinutes()).padStart(2, '0');
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      document.getElementById('tray-clock').textContent = `${h}:${m} ${ampm}`;
+    }
+
+    /* ==========================================================================
+       3. МЕНЕДЖЕР ВІКОН (DRAG, FOCUS, MINIMIZE, MAXIMIZE, CLOSE)
+       ========================================================================== */
+    function createWindow({ id, title, icon = '🪟', width = 520, height = 360, x, y, contentHtml, statusText = 'Ready' }) {
+      if (OS_STATE.windows[id]) {
+        restoreAndFocusWindow(id);
+        return OS_STATE.windows[id].el;
+      }
+
+      const container = document.getElementById('windows-container');
+      const offset = (Object.keys(OS_STATE.windows).length % 6) * 24;
+      const posX = x !== undefined ? x : Math.min(90 + offset, Math.max(10, window.innerWidth - width - 20));
+      const posY = y !== undefined ? y : Math.min(35 + offset, Math.max(10, window.innerHeight - height - 50));
+
+      const winEl = document.createElement('div');
+      winEl.className = 'win-window win-outset active-win';
+      winEl.id = `win-${id}`;
+      winEl.style.width = Math.min(width, window.innerWidth - 12) + 'px';
+      winEl.style.height = Math.min(height, window.innerHeight - 40) + 'px';
+      winEl.style.left = posX + 'px';
+      winEl.style.top = posY + 'px';
+      winEl.style.zIndex = ++OS_STATE.zIndexCounter;
+
+      winEl.innerHTML = `
+        <div class="win-titlebar" onmousedown="startWindowDrag(event, '${id}')" ontouchstart="startWindowDrag(event, '${id}')">
+          <div class="win-title-left">
+            <span>${icon}</span>
+            <span class="win-title-text">${title}</span>
+          </div>
+          <div class="win-controls" onmousedown="event.stopPropagation()">
+            <button class="win-btn win-ctrl-btn" title="Minimize" onclick="minimizeWindow('${id}')">_</button>
+            <button class="win-btn win-ctrl-btn" title="Maximize" onclick="toggleMaximizeWindow('${id}')">□</button>
+            <button class="win-btn win-ctrl-btn" title="Close" onclick="closeWindow('${id}')">✕</button>
+          </div>
+        </div>
+        <div class="win-body" id="win-body-${id}">${contentHtml}</div>
+        <div class="win-statusbar" id="win-status-${id}">
+          <span>${statusText}</span>
+          <span>Build 4.10.999</span>
+        </div>
+      `;
+
+      winEl.addEventListener('mousedown', () => focusWindow(id));
+      container.appendChild(winEl);
+
+      // Кнопка на панелі завдань
+      const tbBtn = document.createElement('button');
+      tbBtn.className = 'win-btn taskbar-item focused';
+      tbBtn.id = `tb-${id}`;
+      tbBtn.innerHTML = `<span>${icon}</span><span>${title}</span>`;
+      tbBtn.onclick = () => {
+        const w = OS_STATE.windows[id];
+        if (!w) return;
+        if (w.minimized) {
+          restoreAndFocusWindow(id);
+        } else if (OS_STATE.activeWindowId === id) {
+          minimizeWindow(id);
+        } else {
+          focusWindow(id);
+        }
+      };
+      document.getElementById('taskbar-windows').appendChild(tbBtn);
+
+      OS_STATE.windows[id] = { id, title, el: winEl, tbBtn, minimized: false, maximized: false };
+      focusWindow(id);
+      return winEl;
+    }
+
+    function focusWindow(id) {
+      Object.values(OS_STATE.windows).forEach(w => {
+        w.el.classList.remove('active-win');
+        w.tbBtn.classList.remove('focused');
+      });
+      const target = OS_STATE.windows[id];
+      if (target) {
+        target.el.classList.add('active-win');
+        target.el.style.zIndex = ++OS_STATE.zIndexCounter;
+        target.tbBtn.classList.add('focused');
+        OS_STATE.activeWindowId = id;
+      }
+    }
+
+    function minimizeWindow(id) {
+      const w = OS_STATE.windows[id];
+      if (!w) return;
+      w.minimized = true;
+      w.el.classList.add('hidden');
+      w.tbBtn.classList.remove('focused');
+      if (OS_STATE.activeWindowId === id) OS_STATE.activeWindowId = null;
+    }
+
+    function restoreAndFocusWindow(id) {
+      const w = OS_STATE.windows[id];
+      if (!w) return;
+      w.minimized = false;
+      w.el.classList.remove('hidden');
+      focusWindow(id);
+    }
+
+    function toggleMaximizeWindow(id) {
+      const w = OS_STATE.windows[id];
+      if (!w) return;
+      w.maximized = !w.maximized;
+      w.el.classList.toggle('maximized', w.maximized);
+      focusWindow(id);
+    }
+
+    function closeWindow(id) {
+      const w = OS_STATE.windows[id];
+      if (!w) return;
+      w.el.remove();
+      w.tbBtn.remove();
+      delete OS_STATE.windows[id];
+      if (OS_STATE.activeWindowId === id) OS_STATE.activeWindowId = null;
+    }
+
+    // Перетягування вікон (миша + тач)
+    function startWindowDrag(e, id) {
+      const w = OS_STATE.windows[id];
+      if (!w || w.maximized) return;
+      focusWindow(id);
+
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      const startLeft = w.el.offsetLeft;
+      const startTop = w.el.offsetTop;
+
+      function onMove(ev) {
+        const cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        const cy = ev.touches ? ev.touches[0].clientY : ev.clientY;
+        const newLeft = Math.max(0, Math.min(window.innerWidth - 80, startLeft + (cx - clientX)));
+        const newTop = Math.max(0, Math.min(window.innerHeight - 50, startTop + (cy - clientY)));
+        w.el.style.left = newLeft + 'px';
+        w.el.style.top = newTop + 'px';
+      }
+
+      function onUp() {
+        document.removeEventListener('mousemove', onMove);
+        document.removeEventListener('mouseup', onUp);
+        document.removeEventListener('touchmove', onMove);
+        document.removeEventListener('touchend', onUp);
+      }
+
+      document.addEventListener('mousemove', onMove);
+      document.addEventListener('mouseup', onUp);
+      document.addEventListener('touchmove', onMove);
+      document.addEventListener('touchend', onUp);
+    }
+
+    /* ==========================================================================
+       4. ДІАЛОГОВІ ВІКНА ТА РЕТРО-ПОМИЛКИ ІГОР У SAFE MODE
+       ========================================================================== */
+    function showWinDialog(title, message, type = 'info') {
+      const id = 'dlg-' + Date.now() + Math.floor(Math.random() * 100);
+      const iconMap = { info: 'ℹ️', warning: '⚠️', error: '❌' };
+      createWindow({
+        id,
+        title,
+        icon: iconMap[type] || 'ℹ️',
+        width: 380,
+        height: 195,
+        statusText: 'System Message',
+        contentHtml: `
+          <div style="display:flex; gap:14px; align-items:flex-start; padding:8px 4px; flex:1;">
+            <div style="font-size:30px; line-height:1;">${iconMap[type] || 'ℹ️'}</div>
+            <div style="font-size:12px; line-height:1.45; white-space:pre-line;">${message}</div>
+          </div>
+          <div style="display:flex; justify-content:center; padding-top:8px;">
+            <button class="win-btn" style="min-width:84px;" onclick="closeWindow('${id}')">OK</button>
+          </div>
+        `
+      });
+    }
+
+    function triggerRetroGameError(gameName) {
+      if (gameName === 'Aladdin.exe') {
+        showWinDialog(
+          'ALADDIN.EXE - MS-DOS Subsystem Error',
+          'Music Error: Sound hardware not detected in Safe Mode.\n\nПомилка ініціалізації Sound Blaster 16 (IRQ 5, DMA 1, Port 220h). У безпечному режимі Windows Nashville 4.10.999 звукові драйвери вимкнено.',
+          'error'
+        );
+      } else {
+        showWinDialog(
+          'Half-Life Uplink (Build 1996/97) - Video Error',
+          'Graphics mode not supported (Standard PCI Graphics Adapter VGA).\n\nПотрібен апаратний прискорювач 3Dfx Voodoo або DirectDraw HAL, недоступний у Safe Mode (640x480, 16 кольорів).',
+          'error'
+        );
+      }
+    }
+
+    /* ==========================================================================
+       5. МАРШРУТИЗАТОР ВБУДОВАНИХ ПРОГРАМ
+       ========================================================================== */
+    function openApp(appName, opts = {}) {
+      switch (appName) {
+        case 'explorer':
+          openExplorerWindow(opts);
+          break;
+        case 'sysprop':
+          openSystemPropertiesWindow();
+          break;
+        case 'about':
+          openAboutWindowsDialog();
+          break;
+        case 'dos':
+          openDosPromptWindow(opts);
+          break;
+        case 'lines':
+          openLines93Game();
+          break;
+        case 'keen':
+          openCommanderKeenWindow();
+          break;
+        case 'notepad':
+          openNotepadWindow(opts);
+          break;
+        case 'ai':
+          openNashvilleAiWindow();
+          break;
+        case 'run':
+          openRunDialog();
+          break;
+      }
+    }
+
+    /* ==========================================================================
+       6. ПРОВІДНИК WINDOWS NASHVILLE (EXPLORER.EXE З АНІМАЦІЄЮ ТА WEB VIEW)
+       ========================================================================== */
+    function openExplorerWindow({ path = 'C:\\NASHVI~1', nashville = true, webFile = null } = {}) {
+      const id = nashville ? 'explorer-nashville' : 'explorer-classic';
+      if (OS_STATE.windows[id]) {
+        restoreAndFocusWindow(id);
+        navigateExplorer(id, path, nashville, webFile);
+        return;
+      }
+
+      createWindow({
+        id,
+        title: nashville ? `Exploring - ${path} [Nashville Web View]` : `Exploring - ${path}`,
+        icon: nashville ? '🌐' : '📁',
+        width: 620,
+        height: 400,
+        statusText: 'FAT16 (32-bit) • Single-Click Navigation Active',
+        contentHtml: `
+          <div class="win-menubar">
+            <span><u>F</u>ile</span>
+            <span><u>E</u>dit</span>
+            <span onclick="toggleExplorerMode('${id}')"><u>V</u>iew (Перемкнути Nashville Web View)</span>
+            <span><u>G</u>o</span>
+            <span><u>H</u>elp</span>
+          </div>
+          <div class="explorer-toolbar">
+            <button class="win-btn" onclick="navigateExplorer('${id}', 'C:', ${nashville})">⬆️ Up</button>
+            <button class="win-btn" onclick="toggleExplorerMode('${id}')">🌐 Web View: <b id="exp-mode-lbl-${id}">${nashville ? 'ON' : 'OFF'}</b></button>
+            <button class="win-btn" onclick="openApp('sysprop')">🖥️ Properties</button>
+          </div>
+          <div class="explorer-address">
+            <span style="font-size:11px;">Address:</span>
+            <input id="exp-addr-${id}" class="win-inset" value="${path}" onkeydown="if(event.key==='Enter') navigateExplorer('${id}', this.value, ${nashville})" />
+            <button class="win-btn" onclick="navigateExplorer('${id}', document.getElementById('exp-addr-${id}').value, ${nashville})">Go</button>
+          </div>
+          <div class="explorer-main">
+            <div class="explorer-tree win-inset" id="exp-tree-${id}"></div>
+            <div class="explorer-content-wrap win-inset ${nashville ? 'nashville-anim' : ''}" id="exp-wrap-${id}">
+              <div class="nashville-webview-banner ${nashville ? '' : 'hidden'}" id="exp-banner-${id}">
+                <div class="nashville-rainbow"></div>
+                <h4 id="exp-banner-title-${id}">NASHVI~1</h4>
+                <div style="font-size:11px; color:#333; line-height:1.35;" id="exp-banner-desc-${id}">
+                  Select an item to view its description.
+                </div>
+                <div style="margin-top:auto; font-size:10px; color:#555;">
+                  Internet Explorer 3.0 Shell Integration (4.10.999)
+                </div>
+              </div>
+              <div class="explorer-files" id="exp-files-${id}"></div>
+            </div>
+          </div>
+        `
+      });
+
+      OS_STATE.windows[id].explorerState = { path, nashville };
+      navigateExplorer(id, path, nashville, webFile);
+    }
+
+    function toggleExplorerMode(id) {
+      const w = OS_STATE.windows[id];
+      if (!w) return;
+      w.explorerState.nashville = !w.explorerState.nashville;
+      const isNash = w.explorerState.nashville;
+      document.getElementById(`exp-mode-lbl-${id}`).textContent = isNash ? 'ON' : 'OFF';
+      document.getElementById(`exp-banner-${id}`).classList.toggle('hidden', !isNash);
+      navigateExplorer(id, w.explorerState.path, isNash);
+    }
+
+    function navigateExplorer(id, rawPath, forceNashville = null, webFile = null) {
+      const w = OS_STATE.windows[id];
+      if (!w) return;
+      const isNash = forceNashville !== null ? forceNashville : w.explorerState.nashville;
+      const cleanPath = rawPath.trim().toUpperCase().replace(/\/$/, '') || 'C:';
+      w.explorerState.path = cleanPath;
+
+      const addrInput = document.getElementById(`exp-addr-${id}`);
+      if (addrInput) addrInput.value = cleanPath;
+
+      const titleEl = w.el.querySelector('.win-title-text');
+      if (titleEl) {
+        titleEl.textContent = isNash ? `Exploring - ${cleanPath} [Nashville Web View]` : `Exploring - ${cleanPath}`;
+      }
+
+      // Рендер дерева папок ліворуч
+      const treeEl = document.getElementById(`exp-tree-${id}`);
+      const folders = ['C:', 'C:\\NASHVI~1', 'C:\\WINDOWS', 'C:\\DOS', 'C:\\GAMES'];
+      treeEl.innerHTML = folders.map(f => {
+        const label = f === 'C:' ? '💾 (C:) MS-DOS_6' : '📁 ' + f.replace('C:\\', '');
+        const indent = f === 'C:' ? 0 : 14;
+        return `<div class="tree-node ${cleanPath === f ? 'active' : ''}" style="padding-left:${indent}px;" onclick="navigateExplorer('${id}', '${f}', ${isNash})">${label}</div>`;
+      }).join('');
+
+      // Перезапуск характерної анімації Nashville при відкритті папки
+      const wrapEl = document.getElementById(`exp-wrap-${id}`);
+      wrapEl.classList.remove('nashville-anim');
+      void wrapEl.offsetWidth; // trigger reflow
+      if (isNash) wrapEl.classList.add('nashville-anim');
+
+      const filesEl = document.getElementById(`exp-files-${id}`);
+      const bannerTitle = document.getElementById(`exp-banner-title-${id}`);
+      const bannerDesc = document.getElementById(`exp-banner-desc-${id}`);
+
+      // Якщо передано HTML-файл для вбудованого Web View
+      if (webFile && OS_STATE.fs[cleanPath]) {
+        const htmlObj = OS_STATE.fs[cleanPath].files.find(x => x.name === webFile);
+        if (htmlObj) {
+          bannerTitle.textContent = htmlObj.name;
+          bannerDesc.textContent = 'HTML Document rendered inside Explorer Web View.';
+          filesEl.innerHTML = `
+            <div style="width:100%; background:#fff; padding:10px; border:1px solid #ccc; font-size:12px;">
+              <div style="margin-bottom:8px;">
+                <button class="win-btn" onclick="navigateExplorer('${id}', '${cleanPath}', ${isNash})">⬅ Назад до папки ${cleanPath}</button>
+              </div>
+              ${htmlObj.content}
+            </div>
+          `;
+          return;
+        }
+      }
+
+      if (cleanPath === 'C:') {
+        bannerTitle.textContent = 'Local Disk (C:)';
+        bannerDesc.textContent = 'Файлова система: FAT16 (32-bit)\nЄмність: 2.00 ГБ (2,047 МБ)';
+        filesEl.innerHTML = OS_STATE.fs['C:'].children.map(folder => `
+          <div class="file-item" onclick="navigateExplorer('${id}', 'C:\\\\${folder}', ${isNash})">
+            <div style="font-size:28px;">📁</div>
+            <div class="file-name">${folder}</div>
+          </div>
+        `).join('');
+        document.getElementById(`win-status-${id}`).firstElementChild.textContent = '4 object(s) • FAT16';
+        return;
+      }
+
+      const folderData = OS_STATE.fs[cleanPath];
+      if (!folderData) {
+        bannerTitle.textContent = 'Not Found';
+        bannerDesc.textContent = `Шлях ${cleanPath} не знайдено на диску C:.`;
+        filesEl.innerHTML = `<div style="padding:12px; color:#800000;">Папку <b>${cleanPath}</b> не знайдено.</div>`;
+        return;
+      }
+
+      bannerTitle.textContent = cleanPath.replace('C:\\', '');
+      bannerDesc.textContent = folderData.desc;
+
+      filesEl.innerHTML = folderData.files.map((file, idx) => {
+        const icon = file.type === 'exe' ? '⚙️' : (file.type === 'htm' ? '🌐' : (file.type === 'sys' ? '🔧' : '📄'));
+        return `
+          <div class="file-item" onclick="openVirtualFile('${cleanPath}', ${idx}, '${id}')">
+            <div style="font-size:28px;">${icon}</div>
+            <div class="file-name">${file.name}</div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById(`win-status-${id}`).firstElementChild.textContent = `${folderData.files.length} object(s) • FAT16`;
+    }
+
+    function openVirtualFile(folderPath, fileIdx, explorerId = null) {
+      const folder = OS_STATE.fs[folderPath];
+      if (!folder || !folder.files[fileIdx]) return;
+      const file = folder.files[fileIdx];
+
+      if (file.action) {
+        file.action();
+      } else if (file.type === 'htm') {
+        if (explorerId) {
+          navigateExplorer(explorerId, folderPath, true, file.name);
+        } else {
+          openApp('explorer', { path: folderPath, nashville: true, webFile: file.name });
+        }
+      } else {
+        openApp('notepad', { title: file.name, content: file.content || '' });
+      }
+    }
+
+    /* ==========================================================================
+       7. SYSTEM PROPERTIES & ABOUT WINDOWS (BUILD 4.10.999)
+       ========================================================================== */
+    function openSystemPropertiesWindow() {
+      const id = 'sysprop';
+      createWindow({
+        id,
+        title: 'System Properties',
+        icon: '🖥️',
+        width: 440,
+        height: 380,
+        statusText: 'Safe Mode Hardware Profile',
+        contentHtml: `
+          <div class="win-tabs">
+            <div class="win-tab active" id="tab-btn-gen" onclick="switchSysTab('gen')">General</div>
+            <div class="win-tab" id="tab-btn-dev" onclick="switchSysTab('dev')">Device Manager</div>
+            <div class="win-tab" id="tab-btn-perf" onclick="switchSysTab('perf')">Performance</div>
+          </div>
+
+          <!-- Вкладка General -->
+          <div class="win-tab-panel win-outset" id="tab-panel-gen">
+            <div style="display:flex; gap:16px; align-items:center; margin-bottom:14px;">
+              <div style="font-size:44px;">🖥️</div>
+              <div>
+                <div style="font-weight:bold;">System:</div>
+                <div>Microsoft Windows 95</div>
+                <div style="font-weight:bold; color:#000080;">4.10.999 (Nashville Pre-Release)</div>
+              </div>
+            </div>
+            <div style="margin-bottom:12px;">
+              <div style="font-weight:bold;">Registered to:</div>
+              <div style="padding-left:12px;">Microsoft Nashville Beta Tester<br/>Build Lab 96 - Redmond, WA</div>
+            </div>
+            <div>
+              <div style="font-weight:bold;">Computer:</div>
+              <div style="padding-left:12px;">
+                CyrixInstead / Pentium Pro Processor<br/>
+                32.0 MB RAM<br/>
+                File System: FAT16 (32-bit)
+              </div>
+            </div>
+          </div>
+
+          <!-- Вкладка Device Manager (жовті знаки оклику у Safe Mode) -->
+          <div class="win-tab-panel win-outset hidden" id="tab-panel-dev">
+            <div style="font-size:11px; margin-bottom:6px;">
+              У режимі <b>Safe Mode</b> деякі пристрої мають конфлікти або працюють на стандартних драйверах:
+            </div>
+            <div class="win-inset" style="padding:8px; height:210px; overflow-y:auto; font-size:11px; line-height:1.6;">
+              <div>🖥️ <b>Computer</b></div>
+              <div style="padding-left:16px;">├─ 💾 Disk drives: QUANTUM FIREBALL 2110A (FAT16)</div>
+              <div style="padding-left:16px;">├─ ⌨️ Keyboard: Standard 101/102-Key</div>
+              <div style="padding-left:16px;">├─ 🖱️ Mouse: Standard PS/2 Port Mouse</div>
+              <div style="padding-left:16px; color:#800000; font-weight:bold;">
+                ├─ ⚠️ Display adapters: Standard PCI Graphics Adapter (VGA) [Code 24 - Safe Mode]
+              </div>
+              <div style="padding-left:16px; color:#800000; font-weight:bold;">
+                └─ ⚠️ Sound, video and game controllers: Creative Sound Blaster 16 [Disabled in Safe Mode]
+              </div>
+            </div>
+          </div>
+
+          <!-- Вкладка Performance -->
+          <div class="win-tab-panel win-outset hidden" id="tab-panel-perf">
+            <div style="line-height:1.7;">
+              <div><b>Memory:</b> 32.0 MB of RAM (HIMEM.SYS Active)</div>
+              <div><b>System Resources:</b> 84% free</div>
+              <div><b>File System:</b> FAT16 (32-bit compatibility mode)</div>
+              <div><b>Virtual Memory:</b> 32-bit (C:\\WIN386.SWP)</div>
+              <div style="margin-top:8px; padding:6px; background:#ffffe1; border:1px solid #808080;">
+                Windows is running in Safe Mode. Some hardware acceleration features are disabled.
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:flex-end; gap:6px; margin-top:8px;">
+            <button class="win-btn" style="min-width:75px;" onclick="closeWindow('${id}')">OK</button>
+            <button class="win-btn" style="min-width:75px;" onclick="closeWindow('${id}')">Cancel</button>
+          </div>
+        `
+      });
+    }
+
+    function switchSysTab(tabName) {
+      ['gen', 'dev', 'perf'].forEach(t => {
+        document.getElementById(`tab-btn-${t}`).classList.toggle('active', t === tabName);
+        document.getElementById(`tab-panel-${t}`).classList.toggle('hidden', t !== tabName);
+      });
+    }
+
+    function openAboutWindowsDialog() {
+      const id = 'about-win';
+      createWindow({
+        id,
+        title: 'About Windows',
+        icon: '🪟',
+        width: 410,
+        height: 275,
+        statusText: 'Version 4.10.999',
+        contentHtml: `
+          <div style="background:linear-gradient(90deg, #000080, #1084d0); color:#fff; padding:10px 14px; display:flex; align-items:center; gap:12px; margin-bottom:10px;">
+            <div class="win95-flag-big" style="grid-template-columns:16px 16px; grid-template-rows:16px 16px; gap:2px; margin:0;">
+              <div class="flag-red"></div><div class="flag-green"></div>
+              <div class="flag-blue"></div><div class="flag-yellow"></div>
+            </div>
+            <div>
+              <div style="font-size:17px; font-weight:bold;">Microsoft® Windows 95</div>
+              <div style="font-size:11px; color:#dce8f7;">Internal Codename: "Nashville" (Windows 96)</div>
+            </div>
+          </div>
+          <div style="padding:0 8px; line-height:1.55; flex:1;">
+            <div><b>Version:</b> 4.10.999 (Test Release, 1996)</div>
+            <div>Copyright © 1981-1996 Microsoft Corp.</div>
+            <div style="margin-top:8px; border-top:1px solid #808080; padding-top:8px;">
+              This product is licensed to:<br/>
+              <b>Windows Nashville Evaluation Tester</b><br/>
+              Physical Memory Available to Windows: <b>32,768 KB</b> (FAT16)
+            </div>
+          </div>
+          <div style="display:flex; justify-content:flex-end; padding-top:6px;">
+            <button class="win-btn" style="min-width:80px;" onclick="closeWindow('${id}')">OK</button>
+          </div>
+        `
+      });
+    }
+
+    /* ==========================================================================
+       8. ІНТЕРАКТИВНИЙ ТЕРМІНАЛ MS-DOS PROMPT (C:\NASHVI~1>)
+       ========================================================================== */
+    function openDosPromptWindow({ initialCmd = '' } = {}) {
+      const id = 'dos-prompt';
+      if (OS_STATE.windows[id]) {
+        restoreAndFocusWindow(id);
+        if (initialCmd) runDosCommand(initialCmd);
+        return;
+      }
+
+      createWindow({
+        id,
+        title: 'MS-DOS Prompt - COMMAND.COM',
+        icon: '💻',
+        width: 560,
+        height: 360,
+        statusText: 'C:\\NASHVI~1> • Type HELP for commands',
+        contentHtml: `
+          <div class="dos-terminal" id="dos-screen" onclick="document.getElementById('dos-cmd-input').focus()">
+            <div class="dos-line">Microsoft(R) Windows 95</div>
+            <div class="dos-line">   (C)Copyright Microsoft Corp 1981-1996.</div>
+            <div class="dos-line">&nbsp;</div>
+            <div id="dos-history"></div>
+            <div class="dos-input-row">
+              <span id="dos-prompt-label">C:\\NASHVI~1&gt;</span>
+              <input id="dos-cmd-input" class="dos-input" autocomplete="off" spellcheck="false"
+                onkeydown="handleDosKey(event)" />
+            </div>
+          </div>
+        `
+      });
+
+      OS_STATE.dosCwd = 'C:\\NASHVI~1';
+      setTimeout(() => {
+        const inp = document.getElementById('dos-cmd-input');
+        if (inp) inp.focus();
+        if (initialCmd) runDosCommand(initialCmd);
+      }, 60);
+    }
+
+    function handleDosKey(e) {
+      if (e.key === 'Enter') {
+        const inp = e.target;
+        const cmd = inp.value;
+        inp.value = '';
+        runDosCommand(cmd);
+      }
+    }
+
+    function appendDosOutput(text) {
+      const hist = document.getElementById('dos-history');
+      if (!hist) return;
+      const div = document.createElement('div');
+      div.className = 'dos-line';
+      div.textContent = text;
+      hist.appendChild(div);
+      const scr = document.getElementById('dos-screen');
+      if (scr) scr.scrollTop = scr.scrollHeight;
+    }
+
+    function runDosCommand(raw) {
+      const cwd = OS_STATE.dosCwd || 'C:\\NASHVI~1';
+      appendDosOutput(`${cwd}>${raw}`);
+      const parts = raw.trim().split(/\s+/);
+      const cmd = (parts[0] || '').toLowerCase();
+      const arg = (parts[1] || '').toUpperCase();
+
+      if (!cmd) return;
+
+      switch (cmd) {
+        case 'help':
+          appendDosOutput(
+            'Доступні команди MS-DOS 7.0 (Windows Nashville Build 4.10.999):\n' +
+            '  DIR        - Показати вміст поточної папки (FAT16)\n' +
+            '  CD <dir>   - Змінити каталог (напр. CD \\GAMES, CD .., CD \\NASHVI~1)\n' +
+            '  VER        - Вивести версію операційної системи\n' +
+            '  EXPLORER   - Запустити оновлений провідник Nashville з анімацією папок\n' +
+            '  FDISK      - Інформація про розділи жорсткого диска FAT16\n' +
+            '  CLS        - Очистити екран термінала\n' +
+            '  LINES      - Запустити гру Lines 93\n' +
+            '  KEEN       - Запустити Commander Keen (DOS)\n' +
+            '  ALADDIN    - Спробувати запустити Aladdin.exe у Safe Mode'
+          );
+          break;
+
+        case 'ver':
+          appendDosOutput('\nWindows 95. [Version 4.10.999]\n');
+          break;
+
+        case 'cls':
+          document.getElementById('dos-history').innerHTML = '';
+          break;
+
+        case 'explorer':
+        case 'explorer.exe':
+          appendDosOutput('Launching Windows Nashville Explorer (Web View + Folder Animation)...');
+          openApp('explorer', { path: cwd, nashville: true });
+          break;
+
+        case 'fdisk':
+          appendDosOutput(
+            '\n                    Fixed Disk Setup Program (FDISK)\n' +
+            '                    Current fixed disk drive: 1\n\n' +
+            'Partition  Status   Type    Volume Label  Mbytes   System   Usage\n' +
+            ' C: 1         A    PRI DOS  MS-DOS_6       2047    FAT16     100%\n\n' +
+            'Total disk space is 2047 Mbytes (1 Mbyte = 1048576 bytes)\n' +
+            'Примітка: Максимальний розмір одного розділу FAT16 становить 2 ГБ.\n'
+          );
+          break;
+
+        case 'dir': {
+          appendDosOutput(`\n Volume in drive C is MS-DOS_6\n Volume Serial Number is 1996-0410\n Directory of ${cwd}\n`);
+          if (cwd === 'C:') {
+            appendDosOutput('NASHVI~1       <DIR>        08-14-96  4:10p');
+            appendDosOutput('WINDOWS        <DIR>        08-14-96  4:10p');
+            appendDosOutput('DOS            <DIR>        08-14-96  4:10p');
+            appendDosOutput('GAMES          <DIR>        08-14-96  4:10p');
+            appendDosOutput('         0 file(s)              0 bytes');
+            appendDosOutput('         4 dir(s)   1,842,110,464 bytes free\n');
+          } else {
+            const folder = OS_STATE.fs[cwd];
+            if (folder) {
+              appendDosOutput('.              <DIR>        08-14-96  4:10p');
+              appendDosOutput('..             <DIR>        08-14-96  4:10p');
+              folder.files.forEach(f => {
+                appendDosOutput(`${f.name.padEnd(15, ' ')} ${f.size.padStart(10, ' ')}  08-14-96  4:10p`);
+              });
+              appendDosOutput(`         ${folder.files.length} file(s)        FAT16 OK\n`);
+            }
+          }
+          break;
+        }
+
+        case 'cd': {
+          if (!arg || arg === '.') {
+            appendDosOutput(cwd);
+          } else if (arg === '..' || arg === '\\') {
+            OS_STATE.dosCwd = 'C:';
+          } else {
+            const target = arg.startsWith('C:') ? arg : (arg.startsWith('\\') ? 'C:' + arg : (cwd === 'C:' ? `C:\\${arg}` : `${cwd}\\${arg}`));
+            if (target === 'C:' || OS_STATE.fs[target]) {
+              OS_STATE.dosCwd = target;
+            } else {
+              appendDosOutput('Invalid directory');
+            }
+          }
+          document.getElementById('dos-prompt-label').textContent = `${OS_STATE.dosCwd}>`;
+          break;
+        }
+
+        case 'lines':
+        case 'lines93':
+        case 'lines93.exe':
+          appendDosOutput('Starting LINES93.EXE...');
+          openApp('lines');
+          break;
+
+        case 'keen':
+        case 'keen4e':
+        case 'keen4e.exe':
+          appendDosOutput('Loading Commander Keen in Goodbye Galaxy (CGA/EGA Mode)...');
+          openApp('keen');
+          break;
+
+        case 'aladdin':
+        case 'aladdin.exe':
+          appendDosOutput('Error: Sound hardware not detected in Safe Mode.');
+          triggerRetroGameError('Aladdin.exe');
+          break;
+
+        case 'uplink':
+        case 'uplink.exe':
+          appendDosOutput('Error: Graphics mode not supported (Standard PCI Graphics Adapter VGA).');
+          triggerRetroGameError('Half-Life Uplink');
+          break;
+
+        default:
+          appendDosOutput(`Bad command or file name: "${cmd}". Type HELP for available commands.`);
+      }
+    }
+
+    /* ==========================================================================
+       9. ПОВНОЦІННА МІНІ-ГРА «LINES 93» (9x9 + КОРОЛЬ НА П'ЄДЕСТАЛІ)
+       ========================================================================== */
+    const LINES_COLORS = ['#e6194b', '#3cb44b', '#ffe119', '#4363d8', '#f58231', '#911eb4', '#42d4f4'];
+    let linesState = null;
+
+    function openLines93Game() {
+      const id = 'lines93';
+      if (OS_STATE.windows[id]) {
+        restoreAndFocusWindow(id);
+        return;
+      }
+
+      createWindow({
+        id,
+        title: 'Lines 93 (Кольорові лінії - 1993)',
+        icon: '🔴',
+        width: 410,
+        height: 415,
+        statusText: 'Зберіть 5+ кульок одного кольору в лінію!',
+        contentHtml: `
+          <div class="lines-wrap">
+            <div class="lines-top win-outset">
+              <div>Score: <b id="lines-score">0</b></div>
+              <div class="lines-next win-inset" id="lines-next" title="Наступні кульки"></div>
+              <div>Record: <b id="lines-record">${OS_STATE.highScoreLines}</b></div>
+              <button class="win-btn" onclick="initLinesGame()">New</button>
+            </div>
+            <div class="lines-arena">
+              <div class="lines-board" id="lines-board"></div>
+              <div class="king-pedestal-box win-inset" title="Король піднімається на п'єдестал зі зростанням рахунку">
+                <div id="king-sprite" class="king-sprite">🤴</div>
+                <div class="pedestal-steps" id="king-steps"></div>
+              </div>
+            </div>
+            <div id="lines-msg" style="font-size:11px; color:#000080; font-weight:bold;">
+              Клікніть кульку, а потім вільну клітинку для переміщення.
+            </div>
+          </div>
+        `
+      });
+
+      initLinesGame();
+    }
+
+    function initLinesGame() {
+      linesState = {
+        grid: Array.from({ length: 9 }, () => Array(9).fill(null)),
+        score: 0,
+        selected: null,
+        nextColors: randomLinesColors(3)
+      };
+      spawnLinesBalls(linesState.nextColors);
+      linesState.nextColors = randomLinesColors(3);
+      renderLinesBoard();
+    }
+
+    function randomLinesColors(count) {
+      return Array.from({ length: count }, () => LINES_COLORS[Math.floor(Math.random() * LINES_COLORS.length)]);
+    }
+
+    function spawnLinesBalls(colors) {
+      const empty = [];
+      for (let r = 0; r < 9; r++) {
+        for (let c = 0; c < 9; c++) {
+          if (!linesState.grid[r][c]) empty.push([r, c]);
+        }
+      }
+      colors.forEach(col => {
+        if (empty.length === 0) return;
+        const idx = Math.floor(Math.random() * empty.length);
+        const [r, c] = empty.splice(idx, 1)[0];
+        linesState.grid[r][c] = col;
+      });
+    }
+
+    function hasPathBFS(r1, c1, r2, c2) {
+      const visited = Array.from({ length: 9 }, () => Array(9).fill(false));
+      const queue = [[r1, c1]];
+      visited[r1][c1] = true;
+      const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+
+      while (queue.length > 0) {
+        const [r, c] = queue.shift();
+        if (r === r2 && c === c2) return true;
+        for (const [dr, dc] of dirs) {
+          const nr = r + dr, nc = c + dc;
+          if (nr >= 0 && nr < 9 && nc >= 0 && nc < 9 && !visited[nr][nc] && !linesState.grid[nr][nc]) {
+            visited[nr][nc] = true;
+            queue.push([nr, nc]);
+          }
+        }
+      }
+      return false;
+    }
+
+    function checkAndClearLines() {
+      const toClear = new Set();
+      const dirs = [[0,1],[1,0],[1,1],[1,-1]];
+
+      for (let r = 0; r < 9; r++) {
+        for (let c = 0; c < 9; c++) {
+          const color = linesState.grid[r][c];
+          if (!color) continue;
+          for (const [dr, dc] of dirs) {
+            const line = [[r, c]];
+            let nr = r + dr, nc = c + dc;
+            while (nr >= 0 && nr < 9 && nc >= 0 && nc < 9 && linesState.grid[nr][nc] === color) {
+              line.push([nr, nc]);
+              nr += dr;
+              nc += dc;
+            }
+            if (line.length >= 5) {
+              line.forEach(([lr, lc]) => toClear.add(`${lr},${lc}`));
+            }
+          }
+        }
+      }
+
+      if (toClear.size > 0) {
+        toClear.forEach(key => {
+          const [r, c] = key.split(',').map(Number);
+          linesState.grid[r][c] = null;
+        });
+        const pts = toClear.size * 2 + (toClear.size - 5) * 3;
+        linesState.score += pts;
+        if (linesState.score > OS_STATE.highScoreLines) {
+          OS_STATE.highScoreLines = linesState.score;
+          document.getElementById('lines-msg').textContent = '👑 Новий рекорд! Король піднявся на вершину п\'єдесталу!';
+        } else {
+          document.getElementById('lines-msg').textContent = `Зібрано лінію! +${pts} очок.`;
+        }
+        return true;
+      }
+      return false;
+    }
+
+    function handleLinesCellClick(r, c) {
+      const cellColor = linesState.grid[r][c];
+      if (cellColor) {
+        linesState.selected = [r, c];
+        renderLinesBoard();
+        return;
+      }
+
+      if (linesState.selected) {
+        const [sr, sc] = linesState.selected;
+        if (hasPathBFS(sr, sc, r, c)) {
+          linesState.grid[r][c] = linesState.grid[sr][sc];
+          linesState.grid[sr][sc] = null;
+          linesState.selected = null;
+
+          const cleared = checkAndClearLines();
+          if (!cleared) {
+            spawnLinesBalls(linesState.nextColors);
+            linesState.nextColors = randomLinesColors(3);
+            checkAndClearLines();
+          }
+
+          // Перевірка кінця гри
+          const hasEmpty = linesState.grid.some(row => row.includes(null));
+          if (!hasEmpty) {
+            document.getElementById('lines-msg').textContent = 'Гра закінчена! Поле заповнено. Натисніть New.';
+          }
+          renderLinesBoard();
+        } else {
+          document.getElementById('lines-msg').textContent = 'Шлях заблоковано іншими кульками!';
+        }
+      }
+    }
+
+    function renderLinesBoard() {
+      const board = document.getElementById('lines-board');
+      if (!board || !linesState) return;
+
+      document.getElementById('lines-score').textContent = linesState.score;
+      document.getElementById('lines-record').textContent = OS_STATE.highScoreLines;
+
+      // Наступні кульки
+      const nextBox = document.getElementById('lines-next');
+      nextBox.innerHTML = linesState.nextColors.map(col =>
+        `<div class="lines-next-ball" style="background:${col};"></div>`
+      ).join('');
+
+      // Клітинки 9x9
+      board.innerHTML = '';
+      for (let r = 0; r < 9; r++) {
+        for (let c = 0; c < 9; c++) {
+          const cell = document.createElement('div');
+          cell.className = 'lines-cell';
+          const col = linesState.grid[r][c];
+          if (col) {
+            const isSel = linesState.selected && linesState.selected[0] === r && linesState.selected[1] === c;
+            cell.innerHTML = `<div class="lines-ball ${isSel ? 'selected' : ''}" style="background:${col};"></div>`;
+          }
+          cell.onclick = () => handleLinesCellClick(r, c);
+          board.appendChild(cell);
+        }
+      }
+
+      // П'єдестал короля (від 1 до 7 сходинок залежно від прогресу до рекорду)
+      const ratio = Math.min(1, linesState.score / Math.max(1, OS_STATE.highScoreLines));
+      const stepsCount = Math.max(1, Math.round(ratio * 7));
+      const stepsHtml = [];
+      for (let i = stepsCount; i >= 1; i--) {
+        const w = 34 + (7 - i) * 4;
+        stepsHtml.push(`<div class="pedestal-step" style="width:${w}px;">${i === 7 ? '👑' : i}</div>`);
+      }
+      document.getElementById('king-steps').innerHTML = stepsHtml.join('');
+    }
+
+    /* ==========================================================================
+       10. МІНІ-АРКАДА COMMANDER KEEN (УСПІШНИЙ ЗАПУСК У DOS-ВІКНІ)
+       ========================================================================== */
+    function openCommanderKeenWindow() {
+      const id = 'keen-dos';
+      if (OS_STATE.windows[id]) {
+        restoreAndFocusWindow(id);
+        return;
+      }
+
+      createWindow({
+        id,
+        title: 'Commander Keen 4 - MS-DOS Box (PC Speaker)',
+        icon: '🚀',
+        width: 440,
+        height: 310,
+        statusText: 'Running in DOS Virtual Machine (CGA/EGA Compatible)',
+        contentHtml: `
+          <div style="background:#0000aa; color:#55ffff; font-family:var(--font-dos); padding:8px; flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+            <div style="display:flex; justify-content:space-between; font-size:12px;">
+              <span>KEEN4E.EXE • SCORE: <b id="keen-score">0</b></span>
+              <span>PC SPEAKER: BEEP</span>
+            </div>
+            <div id="keen-stage" style="position:relative; height:150px; background:#000; border:2px solid #55ffff; overflow:hidden; margin:6px 0;">
+              <div id="keen-player" style="position:absolute; bottom:16px; left:28px; font-size:24px; transition:bottom 0.18s;">🧑‍🚀</div>
+              <div id="keen-gem" style="position:absolute; bottom:20px; right:20px; font-size:20px;">💎</div>
+              <div style="position:absolute; bottom:0; left:0; right:0; height:16px; background:#00aa00; border-top:2px solid #55ff55;"></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px;">
+              <span>Успішний запуск у Safe Mode (EGA 16 colors)!</span>
+              <button class="win-btn" onclick="keenJump()">Pogo Jump (Стрибок)</button>
+            </div>
+          </div>
+        `
+      });
+
+      let gemX = 360;
+      let keenScore = 0;
+      const timer = setInterval(() => {
+        if (!OS_STATE.windows[id]) {
+          clearInterval(timer);
+          return;
+        }
+        const gemEl = document.getElementById('keen-gem');
+        const playerEl = document.getElementById('keen-player');
+        if (!gemEl || !playerEl) return;
+
+        gemX -= 8;
+        if (gemX < -20) gemX = 380;
+        gemEl.style.left = gemX + 'px';
+
+        const playerBottom = parseInt(playerEl.style.bottom || '16', 10);
+        if (gemX > 20 && gemX < 55 && playerBottom < 35) {
+          keenScore += 100;
+          gemX = 380;
+          const scEl = document.getElementById('keen-score');
+          if (scEl) scEl.textContent = keenScore;
+        }
+      }, 60);
+    }
+
+    function keenJump() {
+      const p = document.getElementById('keen-player');
+      if (!p || p.dataset.jumping === '1') return;
+      p.dataset.jumping = '1';
+      p.style.bottom = '72px';
+      setTimeout(() => {
+        if (p) p.style.bottom = '16px';
+      }, 260);
+      setTimeout(() => {
+        if (p) p.dataset.jumping = '0';
+      }, 480);
+    }
+
+    /* ==========================================================================
+       11. NOTEPAD ТА RUN DIALOG
+       ========================================================================== */
+    function openNotepadWindow({ title = 'Untitled - Notepad', content = '' } = {}) {
+      const id = 'notepad-' + Date.now();
+      createWindow({
+        id,
+        title: title.includes('Notepad') ? title : `${title} - Notepad`,
+        icon: '📝',
+        width: 450,
+        height: 310,
+        statusText: 'ASCII Text Editor',
+        contentHtml: `
+          <div class="win-menubar">
+            <span onclick="saveNotepadToVirtualFs('${id}')"><u>F</u>ile (Save to NASHVI~1)</span>
+            <span><u>E</u>dit</span>
+            <span><u>H</u>elp</span>
+          </div>
+          <textarea id="np-text-${id}" class="win-inset" style="flex:1; width:100%; resize:none; padding:6px; font-family:var(--font-dos); font-size:12px; outline:none; user-select:text;">${content}</textarea>
+        `
+      });
+    }
+
+    function saveNotepadToVirtualFs(id) {
+      const ta = document.getElementById(`np-text-${id}`);
+      if (!ta) return;
+      const fname = `NOTE_${Math.floor(10 + Math.random() * 89)}.TXT`;
+      OS_STATE.fs['C:\\NASHVI~1'].files.push({
+        name: fname,
+        type: 'txt',
+        size: Math.max(1, Math.ceil(ta.value.length / 1024)) + ' KB',
+        content: ta.value
+      });
+      showWinDialog('Notepad', `Файл ${fname} успішно збережено до C:\\NASHVI~1 (FAT16).`, 'info');
+    }
+
+    function createNewTextFileOnDesktop() {
+      const fname = `NewDoc${Math.floor(10 + Math.random() * 89)}.txt`;
+      const content = 'Створено на Active Desktop Windows Nashville (Build 4.10.999).\n';
+      OS_STATE.desktopIcons.push({
+        id: 'desk-' + Date.now(),
+        label: fname,
+        icon: '📄',
+        action: () => openApp('notepad', { title: fname, content })
+      });
+      renderDesktopIcons();
+    }
+
+    function openRunDialog() {
+      const id = 'run-dlg';
+      createWindow({
+        id,
+        title: 'Run',
+        icon: '▶️',
+        width: 360,
+        height: 175,
+        statusText: 'Execute DOS or Windows program',
+        contentHtml: `
+          <div style="padding:6px; flex:1; display:flex; flex-direction:column; gap:10px;">
+            <div>Введіть ім'я програми, папки або документа (напр. <b>explorer</b>, <b>command</b>, <b>winver</b>):</div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span>Open:</span>
+              <input id="run-input" class="win-inset" style="flex:1; padding:3px 5px;" value="explorer"
+                onkeydown="if(event.key==='Enter') executeRunCmd('${id}')" />
+            </div>
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:6px;">
+            <button class="win-btn" style="min-width:72px;" onclick="executeRunCmd('${id}')">OK</button>
+            <button class="win-btn" style="min-width:72px;" onclick="closeWindow('${id}')">Cancel</button>
+          </div>
+        `
+      });
+    }
+
+    function executeRunCmd(id) {
+      const val = (document.getElementById('run-input')?.value || '').trim().toLowerCase();
+      closeWindow(id);
+      if (val === 'explorer' || val === 'explorer.exe') openApp('explorer', { nashville: true });
+      else if (val === 'command' || val === 'cmd' || val === 'dos') openApp('dos');
+      else if (val === 'winver') openApp('about');
+      else if (val === 'notepad') openApp('notepad');
+      else if (val === 'lines') openApp('lines');
+      else showWinDialog('Run', `Cannot find the file '${val}' (or one of its components).`, 'error');
+    }
+
+    /* ==========================================================================
+       12. NASHVILLE AI AGENT (CLIPPY / WEB ASSISTANT 96 + GEMINI API)
+       ========================================================================== */
+    function openNashvilleAiWindow() {
+      const id = 'nashville-ai';
+      if (OS_STATE.windows[id]) {
+        restoreAndFocusWindow(id);
+        return;
+      }
+
+      createWindow({
+        id,
+        title: 'Nashville AI Agent (Clippy / Web Assistant 96)',
+        icon: '📎',
+        width: 470,
+        height: 410,
+        statusText: 'Microsoft Lab 1996 • Gemini API Ready',
+        contentHtml: `
+          <div class="ai-container">
+            <div class="ai-header-card">
+              <div style="font-size:32px;">📎</div>
+              <div style="flex:1; font-size:11px; line-height:1.35;">
+                <b>Інженер Microsoft 1996 (Build 4.10.999)</b><br/>
+                Тестуємо інтеграцію Internet Explorer 3.0 та Active Desktop. Запитайте про FAT16, HIMEM.SYS або попросіть створити файл у Notepad чи на робочому столі!
+              </div>
+              <button class="win-btn" onclick="toggleAiKeyBox()">🔑 API Key</button>
+            </div>
+
+            <div id="ai-key-box" class="win-outset hidden" style="padding:6px; font-size:11px;">
+              <div style="margin-bottom:4px;">Введіть ключ Gemini API (або залиште порожнім для локального режиму інженера 1996 року):</div>
+              <div style="display:flex; gap:4px;">
+                <input id="ai-api-key-input" type="password" class="win-inset" style="flex:1; padding:2px 4px;" placeholder="AIzaSy..." value="${OS_STATE.geminiApiKey}" />
+                <button class="win-btn" onclick="saveAiApiKey()">Save</button>
+              </div>
+            </div>
+
+            <div class="ai-chat-log win-inset" id="ai-chat-log">
+              <div class="ai-msg bot">
+                Привіт! Я провідний інженер команди <b>Windows Nashville (Build 4.10.999)</b> із Редмонда, 1996 рік.<br/>
+                Чим допомогти у тестуванні цієї збірки? Ви можете написати, наприклад:<br/>
+                • <i>«Поясни різницю між FAT16 та HIMEM.SYS»</i><br/>
+                • <i>«Створи HTML-сторінку про Windows 96 на робочому столі»</i><br/>
+                • <i>«Напиши звіт тестування в Notepad»</i>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:4px;">
+              <button class="win-btn" style="font-size:10px; padding:2px 6px;" onclick="sendAiPreset('Поясни особливості FAT16, HIMEM.SYS та переходу від Windows 95 до Windows 98')">💾 FAT16 &amp; HIMEM</button>
+              <button class="win-btn" style="font-size:10px; padding:2px 6px;" onclick="sendAiPreset('Створи HTML-файл про збірку 4.10.999 у папку NASHVI~1 та на робочий стіл')">🌐 Створити HTML</button>
+              <button class="win-btn" style="font-size:10px; padding:2px 6px;" onclick="sendAiPreset('Згенеруй технічний звіт тестування збірки Nashville у Notepad')">📝 Звіт у Notepad</button>
+            </div>
+
+            <div class="ai-controls">
+              <input id="ai-user-input" class="win-inset" placeholder="Введіть запит до інженера Microsoft 1996..."
+                onkeydown="if(event.key==='Enter') handleSendAiMessage()" />
+              <button class="win-btn" onclick="handleSendAiMessage()">Send</button>
+            </div>
+          </div>
+        `
+      });
+    }
+
+    function toggleAiKeyBox() {
+      document.getElementById('ai-key-box').classList.toggle('hidden');
+    }
+
+    function saveAiApiKey() {
+      OS_STATE.geminiApiKey = (document.getElementById('ai-api-key-input')?.value || '').trim();
+      toggleAiKeyBox();
+      appendAiChatMessage('bot', OS_STATE.geminiApiKey
+        ? 'Ключ Gemini API збережено! Тепер запити обробляються через модель gemini-3-flash-preview.'
+        : 'Ключ очищено. Активовано автономний локальний режим інженера 1996 року.');
+    }
+
+    function sendAiPreset(text) {
+      const inp = document.getElementById('ai-user-input');
+      if (inp) inp.value = text;
+      handleSendAiMessage();
+    }
+
+    function appendAiChatMessage(sender, htmlText) {
+      const log = document.getElementById('ai-chat-log');
+      if (!log) return;
+      const div = document.createElement('div');
+      div.className = `ai-msg ${sender}`;
+      div.innerHTML = htmlText;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    async function handleSendAiMessage() {
+      const inp = document.getElementById('ai-user-input');
+      if (!inp) return;
+      const query = inp.value.trim();
+      if (!query) return;
+      inp.value = '';
+
+      appendAiChatMessage('user', escapeHtml(query));
+
+      // Перевірка на спеціальні дії створення файлів у ОС
+      const lower = query.toLowerCase();
+      const wantsHtml = lower.includes('html') || lower.includes('сторінк');
+      const wantsNotepad = lower.includes('notepad') || lower.includes('блокнот') || lower.includes('звіт');
+
+      if (!OS_STATE.geminiApiKey) {
+        // Автономний режим інженера Microsoft 1996 року
+        const reply = generateOfflineEngineerReply(query);
+        appendAiChatMessage('bot', reply);
+        executeAiSideEffects(query, stripHtml(reply), wantsHtml, wantsNotepad);
+        return;
+      }
+
+      // Виклик Gemini API (gemini-3-flash-preview) з експоненційним backoff
+      appendAiChatMessage('bot', '<i id="ai-typing">З\'єднання з сервером Redmond Lab (Gemini API)...</i>');
+      try {
+        const text = await callGeminiWithBackoff(query, OS_STATE.geminiApiKey);
+        const typingEl = document.getElementById('ai-typing');
+        if (typingEl) typingEl.parentElement.remove();
+        appendAiChatMessage('bot', escapeHtml(text).replace(/\n/g, '<br/>'));
+        executeAiSideEffects(query, text, wantsHtml, wantsNotepad);
+      } catch (err) {
+        const typingEl = document.getElementById('ai-typing');
+        if (typingEl) typingEl.parentElement.remove();
+        const fallback = generateOfflineEngineerReply(query);
+        appendAiChatMessage('bot', `<b>[Локальний режим 1996]</b> ${fallback}`);
+        executeAiSideEffects(query, stripHtml(fallback), wantsHtml, wantsNotepad);
+      }
+    }
+
+    async function callGeminiWithBackoff(userQuery, apiKey) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const sysPrompt =
+        'Ти — інженер Microsoft у 1996 році, який тестує реальну невипущену збірку Windows Nashville (внутрішня версія 4.10.999, брендинг Windows 95). ' +
+        'Відповідай українською мовою у стилі комп\'ютерної індустрії середини 1990-х. Пояснюй технічні деталі FAT16 (ліміт 2 ГБ), HIMEM.SYS / XMGR.SYS, ' +
+        'Active Desktop (одинарний клік, підкреслення іконок) та перехід від Windows 95 до Windows 98 (Memphis). Відповідай лаконічно та змістовно.';
+
+      const payload = {
+        contents: [{ parts: [{ text: userQuery }] }],
+        systemInstruction: { parts: [{ text: sysPrompt }] }
+      };
+
+      let delay = 1000;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (txt) return txt;
+        }
+        await new Promise(r => setTimeout(r, delay));
+        delay *= 2;
+      }
+      throw new Error('API unavailable');
+    }
+
+    function generateOfflineEngineerReply(q) {
+      const l = q.toLowerCase();
+      if (l.includes('fat16') || l.includes('himem') || l.includes('98')) {
+        return '<b>Технічна довідка (Redmond Lab, 1996):</b><br/>' +
+          '• <b>FAT16</b> у збірці 4.10.999 обмежує розділ диска C: розміром 2 ГБ (кластер 32 КБ). Підтримка FAT32 з\'явилася пізніше у Windows 95 OSR2 та Memphis (Windows 98).<br/>' +
+          '• <b>HIMEM.SYS / XMGR.SYS</b> керують розширеною пам\'яттю XMS вище 1 МБ (наші 32 МБ RAM), що критично для ядра VMM32.VXD.<br/>' +
+          '• <b>Windows Nashville (Windows 96)</b> мав стати мінорним оновленням з інтеграцією IE 3.0, але Microsoft об\'єднала його напрацювання з проєктом Memphis, який вийшов як <b>Windows 98</b>.';
+      }
+      if (l.includes('html') || l.includes('сторінк')) {
+        return 'Готово! Я згенерував веб-сторінку <b>NASH96.HTM</b> у папці <code>C:\\NASHVI~1</code> та додав ярлик на Active Desktop, щоб ви могли перевірити інтеграцію Internet Explorer 3.0 у Провідник.';
+      }
+      if (l.includes('notepad') || l.includes('звіт') || l.includes('блокнот')) {
+        return 'Я підготував звіт інженера про тестування збірки <b>4.10.999</b> у Safe Mode та відкрив його у <b>Notepad</b>.';
+      }
+      return 'Збірка <b>4.10.999 (Nashville)</b> працює у безпечному режимі. Ми тестуємо гіперпосилання на робочому столі (Active Desktop) та нову анімацію розгортання папок у <code>explorer.exe</code>. Спробуйте попросити мене створити HTML-сторінку або звіт у Notepad!';
+    }
+
+    function executeAiSideEffects(query, plainText, wantsHtml, wantsNotepad) {
+      if (wantsHtml) {
+        const fileName = `NASH_${Math.floor(10 + Math.random() * 89)}.HTM`;
+        const htmlBody = `<h2>Windows Nashville (Build 4.10.999) — Web Integration</h2><p>${escapeHtml(plainText)}</p><hr/><small>Generated by Nashville AI Agent 96 (FAT16)</small>`;
+        OS_STATE.fs['C:\\NASHVI~1'].files.push({
+          name: fileName,
+          type: 'htm',
+          size: '3 KB',
+          content: htmlBody
+        });
+        OS_STATE.desktopIcons.push({
+          id: 'ai-htm-' + Date.now(),
+          label: fileName,
+          icon: '🌐',
+          action: () => openApp('explorer', { path: 'C:\\NASHVI~1', nashville: true, webFile: fileName })
+        });
+        renderDesktopIcons();
+      }
+
+      if (wantsNotepad) {
+        openApp('notepad', {
+          title: 'REPORT_410999.TXT',
+          content: `MICROSOFT WINDOWS NASHVILLE (BUILD 4.10.999) - LAB REPORT\r\nЗапит: ${query}\r\n--------------------------------------------------\r\n${plainText}`
+        });
+      }
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function stripHtml(html) {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = html;
+      return tmp.textContent || tmp.innerText || '';
+    }
+  </script>
+</body>
+</html>

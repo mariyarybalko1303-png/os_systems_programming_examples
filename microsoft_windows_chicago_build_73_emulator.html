@@ -1,0 +1,3105 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Microsoft Windows Chicago (Build 73g / Build 122) — Interactive Emulator</title>
+  <style>
+    /* =========================================================================
+       1. GLOBAL RETRO RESET & AUTHENTIC WINDOWS CHICAGO (1994) PALETTE
+       ========================================================================= */
+    :root {
+      --win-bg: #c0c0c0;
+      --win-highlight: #ffffff;
+      --win-light: #dfdfdf;
+      --win-shadow: #808080;
+      --win-dark: #000000;
+      --win-title-active: #000080;
+      --win-title-active-end: #1084d0;
+      --win-title-inactive: #808080;
+      --win-title-text: #ffffff;
+      --win-text: #000000;
+      --desktop-bg: #008080;
+      --font-ui: "MS Sans Serif", "Tahoma", "Geneva", "Arial", sans-serif;
+      --font-mono: "Courier New", "Lucida Console", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      color: var(--win-text);
+      background-color: #000000;
+    }
+
+    /* Classic 3D Bevels */
+    .bevel-out {
+      background-color: var(--win-bg);
+      border-top: 2px solid var(--win-highlight);
+      border-left: 2px solid var(--win-highlight);
+      border-right: 2px solid var(--win-dark);
+      border-bottom: 2px solid var(--win-dark);
+      box-shadow: inset 1px 1px 0 var(--win-light), inset -1px -1px 0 var(--win-shadow);
+    }
+
+    .bevel-out-thin {
+      background-color: var(--win-bg);
+      border-top: 1px solid var(--win-highlight);
+      border-left: 1px solid var(--win-highlight);
+      border-right: 1px solid var(--win-shadow);
+      border-bottom: 1px solid var(--win-shadow);
+    }
+
+    .bevel-in {
+      background-color: #ffffff;
+      border-top: 2px solid var(--win-shadow);
+      border-left: 2px solid var(--win-shadow);
+      border-right: 2px solid var(--win-highlight);
+      border-bottom: 2px solid var(--win-highlight);
+      box-shadow: inset 1px 1px 0 var(--win-dark), inset -1px -1px 0 var(--win-light);
+    }
+
+    .bevel-in-thin {
+      border-top: 1px solid var(--win-shadow);
+      border-left: 1px solid var(--win-shadow);
+      border-right: 1px solid var(--win-highlight);
+      border-bottom: 1px solid var(--win-highlight);
+    }
+
+    /* Classic Retro Buttons */
+    .win-btn {
+      background-color: var(--win-bg);
+      border-top: 2px solid var(--win-highlight);
+      border-left: 2px solid var(--win-highlight);
+      border-right: 2px solid var(--win-dark);
+      border-bottom: 2px solid var(--win-dark);
+      box-shadow: inset -1px -1px 0 var(--win-shadow);
+      padding: 3px 10px;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      color: #000;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      outline: none;
+    }
+
+    .win-btn:active, .win-btn.pressed {
+      border-top: 2px solid var(--win-dark);
+      border-left: 2px solid var(--win-dark);
+      border-right: 2px solid var(--win-highlight);
+      border-bottom: 2px solid var(--win-highlight);
+      box-shadow: inset 1px 1px 0 var(--win-shadow);
+      padding: 4px 9px 2px 11px;
+    }
+
+    .win-btn:focus-visible {
+      outline: 1px dotted #000;
+      outline-offset: -4px;
+    }
+
+    .win-input {
+      background: #fff;
+      border-top: 2px solid var(--win-shadow);
+      border-left: 2px solid var(--win-shadow);
+      border-right: 2px solid var(--win-highlight);
+      border-bottom: 2px solid var(--win-highlight);
+      box-shadow: inset 1px 1px 0 #000;
+      padding: 3px 5px;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      color: #000;
+      user-select: text;
+      -webkit-user-select: text;
+      outline: none;
+    }
+
+    /* =========================================================================
+       2. BOOT SCREEN (1994 WINDOWS CHICAGO SPLASH)
+       ========================================================================= */
+    #boot-screen {
+      position: fixed;
+      inset: 0;
+      background: #000022;
+      background-image: radial-gradient(circle at 50% 42%, #002266 0%, #000018 75%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 99999;
+      color: #fff;
+    }
+
+    .boot-logo-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 40px;
+      border: 2px solid #335599;
+      background: rgba(0, 10, 40, 0.85);
+      box-shadow: 0 0 40px rgba(0, 100, 255, 0.35);
+      max-width: 92vw;
+    }
+
+    .pixel-flag {
+      display: grid;
+      grid-template-columns: repeat(2, 34px);
+      grid-template-rows: repeat(2, 34px);
+      gap: 4px;
+      transform: skewY(-6deg);
+      margin-bottom: 18px;
+      position: relative;
+    }
+
+    .pixel-flag::before {
+      content: "";
+      position: absolute;
+      left: -26px;
+      top: 2px;
+      width: 20px;
+      height: 70px;
+      background: repeating-linear-gradient(
+        to bottom,
+        #00a8ff 0px, #00a8ff 6px,
+        transparent 6px, transparent 10px
+      );
+      opacity: 0.7;
+    }
+
+    .flag-q1 { background: #ff3b30; box-shadow: inset -3px -3px 0 #a00000; }
+    .flag-q2 { background: #4cd964; box-shadow: inset -3px -3px 0 #1b7a2b; }
+    .flag-q3 { background: #007aff; box-shadow: inset -3px -3px 0 #003d80; }
+    .flag-q4 { background: #ffcc00; box-shadow: inset -3px -3px 0 #997a00; }
+
+    .boot-title-ms {
+      font-size: 16px;
+      letter-spacing: 2px;
+      color: #aaccff;
+      font-weight: bold;
+    }
+
+    .boot-title-main {
+      font-size: clamp(28px, 5vw, 44px);
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #ffffff;
+      text-shadow: 3px 3px 0 #003388;
+      margin: 2px 0;
+    }
+
+    .boot-title-sub {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: #ffcc00;
+      background: #112255;
+      padding: 3px 12px;
+      border: 1px solid #4477cc;
+      margin-top: 4px;
+    }
+
+    .boot-progress-wrap {
+      width: min(360px, 80vw);
+      height: 22px;
+      background: #00081a;
+      border: 2px solid #5588dd;
+      margin-top: 26px;
+      padding: 2px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .boot-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: repeating-linear-gradient(
+        90deg,
+        #00aaff 0px,
+        #00aaff 14px,
+        #004499 14px,
+        #004499 18px
+      );
+      transition: width 0.15s linear;
+    }
+
+    .boot-status {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #88bbff;
+      margin-top: 10px;
+      height: 16px;
+    }
+
+    .boot-skip-btn {
+      margin-top: 18px;
+      background: #1a2d5a;
+      color: #cce0ff;
+      border: 1px solid #4d79cc;
+      padding: 4px 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .boot-skip-btn:hover { background: #264180; }
+
+    /* =========================================================================
+       3. NETWORK LOGIN DIALOG (ENTER NETWORK PASSWORD)
+       ========================================================================= */
+    #login-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--desktop-bg);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 90000;
+    }
+
+    .login-dialog {
+      width: min(410px, 94vw);
+      padding: 3px;
+    }
+
+    .dialog-titlebar {
+      background: linear-gradient(90deg, var(--win-title-active), var(--win-title-active-end));
+      color: #fff;
+      font-weight: bold;
+      padding: 3px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+
+    .login-body {
+      padding: 16px;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .login-fields {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .login-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .login-row label {
+      min-width: 85px;
+    }
+
+    .login-row input {
+      flex: 1;
+      width: 100%;
+    }
+
+    .login-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .login-actions .win-btn {
+      width: 78px;
+    }
+
+    /* =========================================================================
+       4. DESKTOP WORKSPACE & WATERMARK
+       ========================================================================= */
+    #desktop {
+      position: fixed;
+      inset: 0;
+      background-color: var(--desktop-bg);
+      overflow: hidden;
+      display: none;
+    }
+
+    /* Pattern overlays for desktop personalization */
+    #desktop.pattern-bricks {
+      background-image:
+        linear-gradient(335deg, rgba(0,0,0,0.18) 23px, transparent 23px),
+        linear-gradient(155deg, rgba(0,0,0,0.18) 23px, transparent 23px),
+        linear-gradient(335deg, rgba(0,0,0,0.18) 23px, transparent 23px),
+        linear-gradient(155deg, rgba(0,0,0,0.18) 23px, transparent 23px);
+      background-size: 58px 58px;
+      background-position: 0px 2px, 4px 35px, 29px 31px, 34px 6px;
+    }
+
+    #desktop.pattern-grid {
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.12) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+
+    #desktop.pattern-dots {
+      background-image: radial-gradient(rgba(0, 0, 0, 0.25) 1px, transparent 1px);
+      background-size: 8px 8px;
+    }
+
+    /* Centered Beta Watermark */
+    .desktop-watermark {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.72;
+    }
+
+    .watermark-main {
+      font-size: clamp(16px, 2.4vw, 24px);
+      font-weight: bold;
+      color: #ffffff;
+      text-shadow: 1px 1px 0 #000000;
+      letter-spacing: 0.5px;
+    }
+
+    .watermark-sub {
+      font-size: clamp(12px, 1.5vw, 15px);
+      color: #e0f8ff;
+      text-shadow: 1px 1px 0 #000000;
+      margin-top: 4px;
+      font-family: var(--font-mono);
+    }
+
+    /* Corner Build Tag */
+    .build-corner-tag {
+      position: absolute;
+      right: 12px;
+      bottom: 42px;
+      color: #ffffff;
+      text-shadow: 1px 1px 0 #000000;
+      font-size: 11px;
+      font-family: var(--font-ui);
+      text-align: right;
+      pointer-events: none;
+      z-index: 2;
+      line-height: 1.35;
+    }
+
+    /* Desktop Icons Grid */
+    #desktop-icons {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      display: flex;
+      flex-direction: column;
+      flex-wrap: wrap;
+      max-height: calc(100% - 110px);
+      gap: 14px 18px;
+      z-index: 5;
+    }
+
+    .desktop-icon {
+      width: 76px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      padding: 4px 2px;
+      border: 1px solid transparent;
+    }
+
+    .desktop-icon.selected .icon-label {
+      background-color: #000080;
+      color: #ffffff;
+      outline: 1px dotted #ffff00;
+    }
+
+    .desktop-icon .icon-glyph {
+      width: 32px;
+      height: 32px;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .desktop-icon .icon-label {
+      color: #ffffff;
+      text-shadow: 1px 1px 1px #000000;
+      font-size: 11px;
+      line-height: 1.2;
+      padding: 1px 3px;
+      word-break: break-word;
+    }
+
+    /* Windows 3.1 Style Minimized Icons Area (Build 73 Feature!) */
+    #minimized-icons-dock {
+      position: absolute;
+      left: 10px;
+      bottom: 42px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      z-index: 8;
+      pointer-events: none;
+    }
+
+    .min-win-icon {
+      pointer-events: auto;
+      width: 78px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      padding: 3px;
+    }
+
+    .min-win-icon:hover .min-win-label {
+      background: #000080;
+      color: #fff;
+    }
+
+    .min-win-box {
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 2px;
+    }
+
+    .min-win-label {
+      background: #c0c0c0;
+      color: #000;
+      border: 1px solid #000;
+      font-size: 10px;
+      padding: 1px 4px;
+      max-width: 76px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* =========================================================================
+       5. DOCKABLE TASKBAR & THREE START BUTTONS (BUILD 73) / SINGLE START (122)
+       ========================================================================= */
+    #taskbar {
+      position: fixed;
+      background-color: var(--win-bg);
+      z-index: 5000;
+      display: flex;
+      align-items: center;
+      padding: 2px 3px;
+      gap: 4px;
+      border-top: 2px solid var(--win-highlight);
+      box-shadow: inset 0 1px 0 var(--win-light);
+    }
+
+    /* Dock positions */
+    #taskbar.dock-bottom {
+      left: 0; right: 0; bottom: 0; height: 32px;
+      flex-direction: row;
+      border-top: 2px solid var(--win-highlight);
+      border-bottom: none; border-left: none; border-right: none;
+    }
+    #taskbar.dock-top {
+      left: 0; right: 0; top: 0; height: 32px;
+      flex-direction: row;
+      border-bottom: 2px solid var(--win-dark);
+      border-top: none; border-left: none; border-right: none;
+    }
+    #taskbar.dock-left {
+      left: 0; top: 0; bottom: 0; width: 96px;
+      flex-direction: column;
+      align-items: stretch;
+      border-right: 2px solid var(--win-dark);
+      border-top: none; border-bottom: none; border-left: none;
+    }
+    #taskbar.dock-right {
+      right: 0; top: 0; bottom: 0; width: 96px;
+      flex-direction: column;
+      align-items: stretch;
+      border-left: 2px solid var(--win-highlight);
+      border-top: none; border-bottom: none; border-right: none;
+    }
+
+    .taskbar-drag-handle {
+      width: 6px;
+      height: 22px;
+      border-left: 1px solid var(--win-highlight);
+      border-right: 1px solid var(--win-shadow);
+      cursor: move;
+      flex-shrink: 0;
+      title: "Drag taskbar to any screen edge";
+    }
+    #taskbar.dock-left .taskbar-drag-handle,
+    #taskbar.dock-right .taskbar-drag-handle {
+      width: 100%;
+      height: 6px;
+      border-left: none;
+      border-right: none;
+      border-top: 1px solid var(--win-highlight);
+      border-bottom: 1px solid var(--win-shadow);
+    }
+
+    /* Build 73 Three Start Buttons Group */
+    .start-group-73 {
+      display: flex;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    #taskbar.dock-left .start-group-73,
+    #taskbar.dock-right .start-group-73 {
+      flex-direction: column;
+    }
+
+    .start-btn-73 {
+      height: 24px;
+      padding: 0 7px;
+      font-weight: bold;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    /* Build 122 Single Start Button */
+    .start-btn-122 {
+      height: 24px;
+      padding: 0 9px;
+      font-weight: bold;
+      font-size: 12px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    /* Taskbar Window Buttons Strip (Active in Build 122, or quick switcher) */
+    #taskbar-tasks {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      overflow: hidden;
+      min-width: 0;
+    }
+    #taskbar.dock-left #taskbar-tasks,
+    #taskbar.dock-right #taskbar-tasks {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .task-tab-btn {
+      height: 24px;
+      max-width: 150px;
+      min-width: 60px;
+      padding: 0 6px;
+      font-size: 11px;
+      justify-content: flex-start;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .task-tab-btn.active-tab {
+      font-weight: bold;
+      background-image: repeating-linear-gradient(
+        45deg,
+        #dfdfdf 0px, #dfdfdf 2px,
+        #ffffff 2px, #ffffff 4px
+      );
+    }
+
+    /* Build Mode Toggle Pill */
+    .build-switch-btn {
+      height: 24px;
+      padding: 0 7px;
+      font-size: 11px;
+      font-weight: bold;
+      color: #000080;
+      flex-shrink: 0;
+    }
+
+    /* System Tray */
+    .system-tray {
+      height: 24px;
+      padding: 0 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    .tray-sound-btn {
+      cursor: pointer;
+      font-size: 12px;
+      line-height: 1;
+    }
+
+    /* Dock Drop Preview Highlight */
+    #dock-preview {
+      position: fixed;
+      border: 3px dashed #ffffff;
+      background: rgba(255, 255, 255, 0.15);
+      z-index: 4999;
+      display: none;
+      pointer-events: none;
+    }
+
+    /* =========================================================================
+       6. POPUP START MENUS (BUILD 73 TRIPLE MENUS & BUILD 122 CASCADE MENU)
+       ========================================================================= */
+    .start-menu-popup {
+      position: fixed;
+      min-width: 210px;
+      z-index: 6000;
+      display: none;
+      padding: 2px;
+    }
+
+    .menu-banner-side {
+      display: flex;
+    }
+
+    .menu-vertical-strip {
+      width: 22px;
+      background: linear-gradient(180deg, #000080, #0055aa);
+      color: #ffffff;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      display: flex;
+      align-items: center;
+      padding: 8px 2px;
+      font-weight: bold;
+      font-size: 13px;
+      letter-spacing: 1px;
+    }
+
+    .menu-items-list {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 2px 0;
+    }
+
+    .menu-item {
+      padding: 5px 14px 5px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 12px;
+      position: relative;
+      white-space: nowrap;
+    }
+
+    .menu-item:hover {
+      background-color: #000080;
+      color: #ffffff;
+    }
+
+    .menu-item-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .menu-sep {
+      height: 1px;
+      background: var(--win-shadow);
+      border-bottom: 1px solid var(--win-highlight);
+      margin: 3px 4px;
+    }
+
+    /* Cascading submenu for Build 122 */
+    .submenu-popup {
+      position: absolute;
+      left: 100%;
+      top: -2px;
+      min-width: 185px;
+      display: none;
+      padding: 2px;
+      z-index: 6100;
+    }
+
+    .menu-item.has-sub:hover > .submenu-popup {
+      display: block;
+    }
+
+    /* =========================================================================
+       7. WINDOWS & AUTHENTIC BUILD 73 TITLEBAR CONTROLS
+       ========================================================================= */
+    .chicago-window {
+      position: absolute;
+      min-width: 240px;
+      min-height: 150px;
+      display: flex;
+      flex-direction: column;
+      padding: 3px;
+      z-index: 100;
+    }
+
+    .chicago-window.maximized {
+      left: 0 !important;
+      top: 0 !important;
+      width: 100% !important;
+      height: calc(100% - 32px) !important;
+    }
+
+    .win-titlebar {
+      height: 22px;
+      background: var(--win-title-inactive);
+      color: #dfdfdf;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 3px;
+      cursor: default;
+      flex-shrink: 0;
+    }
+
+    .chicago-window.focused .win-titlebar {
+      background: linear-gradient(90deg, var(--win-title-active), var(--win-title-active-end));
+      color: #ffffff;
+    }
+
+    /* Top-left System Control Box (Close via menu in Build 73) */
+    .win-sys-box {
+      width: 18px;
+      height: 18px;
+      background: var(--win-bg);
+      border-top: 1px solid #fff;
+      border-left: 1px solid #fff;
+      border-right: 1px solid #000;
+      border-bottom: 1px solid #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #000;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    .win-title-text {
+      flex: 1;
+      text-align: center;
+      font-weight: bold;
+      font-size: 12px;
+      padding: 0 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .win-controls-right {
+      display: flex;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .win-ctrl-btn {
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      font-size: 10px;
+      font-weight: bold;
+      line-height: 1;
+    }
+
+    /* System Dropdown Menu inside Window (Left Corner) */
+    .win-sys-dropdown {
+      position: absolute;
+      top: 25px;
+      left: 3px;
+      width: 145px;
+      z-index: 999;
+      display: none;
+      padding: 2px;
+    }
+
+    .win-menubar {
+      display: flex;
+      gap: 2px;
+      padding: 2px 4px;
+      border-bottom: 1px solid var(--win-shadow);
+      background: var(--win-bg);
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    .win-menubar-item {
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+    .win-menubar-item:hover {
+      background: #000080;
+      color: #fff;
+    }
+
+    .win-content {
+      flex: 1;
+      overflow: auto;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .win-statusbar {
+      height: 20px;
+      margin-top: 2px;
+      padding: 1px 6px;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    /* Resize Handle */
+    .win-resize-handle {
+      position: absolute;
+      right: 1px;
+      bottom: 1px;
+      width: 14px;
+      height: 14px;
+      cursor: nwse-resize;
+      background: linear-gradient(
+        135deg,
+        transparent 50%,
+        #808080 50%, #808080 60%,
+        transparent 60%, transparent 72%,
+        #808080 72%, #808080 82%,
+        transparent 82%
+      );
+      z-index: 20;
+    }
+
+    /* =========================================================================
+       8. APP-SPECIFIC STYLES (MS-DOS, PAINT, SOLITAIRE, AI ADVISOR, ETC.)
+       ========================================================================= */
+    /* MS-DOS Terminal */
+    .dos-terminal {
+      flex: 1;
+      background: #000000;
+      color: #c0c0c0;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      padding: 8px;
+      overflow-y: auto;
+      user-select: text;
+      -webkit-user-select: text;
+      line-height: 1.35;
+    }
+
+    .dos-input-line {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .dos-cmd-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    /* Paint */
+    .paint-workspace {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      background: #808080;
+    }
+    .paint-tools {
+      width: 48px;
+      background: var(--win-bg);
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      border-right: 1px solid var(--win-shadow);
+    }
+    .paint-canvas-wrap {
+      flex: 1;
+      padding: 8px;
+      overflow: auto;
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-start;
+    }
+    .paint-palette {
+      height: 34px;
+      background: var(--win-bg);
+      border-top: 1px solid var(--win-highlight);
+      display: flex;
+      align-items: center;
+      padding: 3px 6px;
+      gap: 4px;
+    }
+    .swatch {
+      width: 18px;
+      height: 18px;
+      border: 1px solid #000;
+      cursor: pointer;
+    }
+    .swatch.active {
+      outline: 2px solid #fff;
+      box-shadow: 0 0 0 3px #000;
+    }
+
+    /* Solitaire */
+    .solitaire-board {
+      flex: 1;
+      background: #008000;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow: auto;
+    }
+    .sol-top-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sol-group {
+      display: flex;
+      gap: 8px;
+    }
+    .sol-tableau {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(54px, 1fr));
+      gap: 6px;
+      flex: 1;
+      align-items: start;
+    }
+    .card-slot {
+      width: 56px;
+      height: 78px;
+      border: 1px dashed rgba(255, 255, 255, 0.55);
+      border-radius: 4px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255,255,255,0.6);
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .playing-card {
+      width: 56px;
+      height: 78px;
+      background: #ffffff;
+      border: 1px solid #000000;
+      border-radius: 4px;
+      box-shadow: 1px 1px 0 rgba(0,0,0,0.4);
+      padding: 3px 4px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-weight: bold;
+      font-size: 12px;
+      cursor: pointer;
+      position: relative;
+    }
+    .playing-card.red { color: #cc0000; }
+    .playing-card.black { color: #000000; }
+    .playing-card.face-down {
+      background: repeating-linear-gradient(
+        45deg,
+        #003399,
+        #003399 4px,
+        #3366cc 4px,
+        #3366cc 8px
+      );
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 1px #000000;
+    }
+    .playing-card.selected-card {
+      outline: 2px solid #ffff00;
+      transform: translateY(-3px);
+    }
+
+    /* =========================================================================
+       9. MODAL DIALOGS (ERROR, ABOUT, FIND, SUSPEND, SHUTDOWN)
+       ========================================================================= */
+    #modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.25);
+      z-index: 8000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .retro-modal {
+      width: min(380px, 92vw);
+      padding: 3px;
+    }
+
+    /* Suspend Screen (Build 122) */
+    #suspend-screen {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      color: #44aa44;
+      font-family: var(--font-mono);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 95000;
+      text-align: center;
+      padding: 20px;
+    }
+
+    /* Shutdown Screen */
+    #shutdown-screen {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 98000;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .shutdown-msg {
+      color: #ff8800;
+      font-family: var(--font-ui);
+      font-size: clamp(20px, 3.5vw, 30px);
+      font-weight: bold;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+    }
+
+    .shutdown-sub {
+      color: #aaaaaa;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 600px) {
+      .start-btn-73 span.btn-label { display: none; }
+      .build-switch-btn { padding: 0 5px; font-size: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =======================================================================
+       1. RETRO 1994 BOOT SCREEN
+       ======================================================================= -->
+  <div id="boot-screen">
+    <div class="boot-logo-box">
+      <div class="pixel-flag" aria-hidden="true">
+        <div class="flag-q1"></div>
+        <div class="flag-q2"></div>
+        <div class="flag-q3"></div>
+        <div class="flag-q4"></div>
+      </div>
+      <div class="boot-title-ms">MICROSOFT</div>
+      <div class="boot-title-main">Windows Chicago</div>
+      <div class="boot-title-sub">Preliminary Beta Release • Build 73g (1994)</div>
+      <div class="boot-progress-wrap">
+        <div class="boot-progress-bar" id="boot-bar"></div>
+      </div>
+      <div class="boot-status" id="boot-status">Initializing VMM32.VXD &amp; Protected Mode Kernel...</div>
+      <button class="boot-skip-btn" onclick="finishBoot()">[ Skip Boot / Пропустити заставку ]</button>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       2. ENTER NETWORK PASSWORD DIALOG
+       ======================================================================= -->
+  <div id="login-screen">
+    <div class="login-dialog bevel-out">
+      <div class="dialog-titlebar">
+        <span>Enter Network Password</span>
+        <span style="font-family: var(--font-mono); font-size: 10px;">Build 73g</span>
+      </div>
+      <div class="login-body">
+        <div style="flex-shrink: 0; padding-top: 4px;">
+          <!-- Retro Key + Network Computer SVG -->
+          <svg width="42" height="42" viewBox="0 0 32 32">
+            <rect x="2" y="4" width="18" height="14" fill="#c0c0c0" stroke="#000" stroke-width="1.5"/>
+            <rect x="4" y="6" width="14" height="10" fill="#008080"/>
+            <rect x="6" y="19" width="10" height="3" fill="#808080" stroke="#000"/>
+            <circle cx="23" cy="21" r="5" fill="#ffcc00" stroke="#000" stroke-width="1.5"/>
+            <circle cx="24" cy="20" r="1.5" fill="#000"/>
+            <path d="M18 22 L11 29 L14 29 L14 27 L16 27 L16 25 L19 22 Z" fill="#ffcc00" stroke="#000" stroke-width="1"/>
+          </svg>
+        </div>
+        <div class="login-fields">
+          <div style="font-size: 11px; line-height: 1.3;">
+            Type your user name and password to log on to Microsoft Networking (Chicago Beta):
+          </div>
+          <div class="login-row">
+            <label for="login-user"><u>U</u>ser name:</label>
+            <input id="login-user" class="win-input" type="text" value="BETA_TESTER" />
+          </div>
+          <div class="login-row">
+            <label for="login-pass"><u>P</u>assword:</label>
+            <input id="login-pass" class="win-input" type="password" value="chicago94" />
+          </div>
+          <div class="login-row">
+            <label for="login-domain"><u>D</u>omain:</label>
+            <input id="login-domain" class="win-input" type="text" value="REDMOND_LAB" />
+          </div>
+        </div>
+        <div class="login-actions">
+          <button class="win-btn" onclick="enterDesktop(true)">OK</button>
+          <button class="win-btn" onclick="enterDesktop(false)">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       3. DESKTOP WORKSPACE
+       ======================================================================= -->
+  <div id="desktop">
+    <!-- Beta Watermark -->
+    <div class="desktop-watermark">
+      <div class="watermark-main">Microsoft Windows Chicago — Under Construction</div>
+      <div class="watermark-sub" id="watermark-sub-text">У стадії розробки • Preliminary Release Build 73g</div>
+    </div>
+
+    <!-- Corner Build Version -->
+    <div class="build-corner-tag" id="corner-build-tag">
+      Windows Chicago<br />
+      Preliminary Release — Build 73g
+    </div>
+
+    <!-- Desktop Shortcuts -->
+    <div id="desktop-icons"></div>
+
+    <!-- Windows 3.1 Style Minimized Icons Area (Build 73) -->
+    <div id="minimized-icons-dock"></div>
+
+    <!-- Dock Preview Rectangle -->
+    <div id="dock-preview"></div>
+
+    <!-- =====================================================================
+         TASKBAR (DOCKABLE TO ANY EDGE + TRIPLE START BUTTONS)
+         ===================================================================== -->
+    <div id="taskbar" class="dock-bottom">
+      <div class="taskbar-drag-handle" id="taskbar-drag-handle" title="Перетягніть панель завдань до будь-якого краю екрана"></div>
+
+      <!-- BUILD 73: THREE SEPARATE SYSTEM BUTTONS -->
+      <div class="start-group-73" id="start-group-73">
+        <!-- Button 1: System / Window Mgmt / Programs / Shutdown -->
+        <button class="win-btn start-btn-73" id="btn-start-1" onclick="toggleStartMenu('menu-73-sys', this)" title="1. Системне меню: керування вікнами, програми та вимкнення">
+          <svg width="14" height="14" viewBox="0 0 16 16">
+            <rect x="1" y="1" width="6" height="6" fill="#ff3b30"/>
+            <rect x="9" y="1" width="6" height="6" fill="#4cd964"/>
+            <rect x="1" y="9" width="6" height="6" fill="#007aff"/>
+            <rect x="9" y="9" width="6" height="6" fill="#ffcc00"/>
+          </svg>
+          <span class="btn-label">System</span>
+        </button>
+
+        <!-- Button 2: Search & Settings -->
+        <button class="win-btn start-btn-73" id="btn-start-2" onclick="toggleStartMenu('menu-73-find', this)" title="2. Пошук файлів, персоналізація та Панель керування">
+          <svg width="14" height="14" viewBox="0 0 16 16">
+            <circle cx="6.5" cy="6.5" r="4.5" fill="#aef" stroke="#000" stroke-width="1.5"/>
+            <line x1="10" y1="10" x2="14.5" y2="14.5" stroke="#000" stroke-width="2"/>
+          </svg>
+          <span class="btn-label">Find/Set</span>
+        </button>
+
+        <!-- Button 3: Help & About -->
+        <button class="win-btn start-btn-73" id="btn-start-3" onclick="toggleStartMenu('menu-73-help', this)" title="3. Довідка, поради по бета-версії та Про систему">
+          <span style="display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;background:#000080;color:#fff;font-weight:bold;font-size:11px;">?</span>
+          <span class="btn-label">Help</span>
+        </button>
+      </div>
+
+      <!-- BUILD 122: SINGLE CLASSIC START BUTTON -->
+      <button class="win-btn start-btn-122" id="btn-start-122" onclick="toggleStartMenu('menu-122-start', this)" title="Класичне меню Пуск (Build 122)">
+        <svg width="15" height="15" viewBox="0 0 16 16">
+          <rect x="1" y="1" width="6" height="6" fill="#ff3b30"/>
+          <rect x="9" y="1" width="6" height="6" fill="#4cd964"/>
+          <rect x="1" y="9" width="6" height="6" fill="#007aff"/>
+          <rect x="9" y="9" width="6" height="6" fill="#ffcc00"/>
+        </svg>
+        <span>Start</span>
+      </button>
+
+      <!-- Active Tasks / Windows Strip -->
+      <div id="taskbar-tasks"></div>
+
+      <!-- Build 73 / Build 122 Switcher -->
+      <button class="win-btn build-switch-btn" id="build-toggle-btn" onclick="toggleBuildMode()" title="Перемкнути інтерфейс між Build 73 (3 кнопки Пуск) та Build 122 (1 кнопка Start)">
+        Build 73
+      </button>
+
+      <!-- System Tray -->
+      <div class="system-tray bevel-in-thin">
+        <span class="tray-sound-btn" id="tray-sound-btn" onclick="toggleSound()" title="Увімкнути / вимкнути ретро-звуки">🔊</span>
+        <span id="tray-clock">12:00 PM</span>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         START MENUS (BUILD 73 TRIPLE MENUS & BUILD 122 SINGLE MENU)
+         ===================================================================== -->
+    <!-- Menu 1 (Build 73): System / Window Management / Programs / Shutdown -->
+    <div id="menu-73-sys" class="start-menu-popup bevel-out">
+      <div class="menu-banner-side">
+        <div class="menu-vertical-strip">Chicago 73</div>
+        <div class="menu-items-list">
+          <div class="menu-item" onclick="openApp('mycomputer'); closeAllMenus();">
+            <span class="menu-item-left">💻 My Computer</span>
+          </div>
+          <div class="menu-item" onclick="openApp('dos'); closeAllMenus();">
+            <span class="menu-item-left">📟 MS-DOS Prompt</span>
+          </div>
+          <div class="menu-item" onclick="openApp('ai'); closeAllMenus();">
+            <span class="menu-item-left">🧠 Chicago AI Advisor</span>
+          </div>
+          <div class="menu-item" onclick="openApp('paint'); closeAllMenus();">
+            <span class="menu-item-left">🎨 Paint</span>
+          </div>
+          <div class="menu-item" onclick="openApp('notepad'); closeAllMenus();">
+            <span class="menu-item-left">📝 Notepad</span>
+          </div>
+          <div class="menu-item" onclick="openApp('solitaire'); closeAllMenus();">
+            <span class="menu-item-left">🃏 Solitaire</span>
+          </div>
+          <div class="menu-item" onclick="openApp('taskmgr'); closeAllMenus();">
+            <span class="menu-item-left">📊 Task Manager</span>
+          </div>
+          <div class="menu-sep"></div>
+          <div class="menu-item" onclick="cascadeWindows(); closeAllMenus();">
+            <span class="menu-item-left">🪟 Cascade Windows</span>
+          </div>
+          <div class="menu-item" onclick="minimizeAllWindows(); closeAllMenus();">
+            <span class="menu-item-left">📥 Minimize All to Icons</span>
+          </div>
+          <div class="menu-sep"></div>
+          <div class="menu-item" onclick="triggerShutdown(); closeAllMenus();">
+            <span class="menu-item-left">🔌 <b>Shutdown...</b></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Menu 2 (Build 73): Search & Settings -->
+    <div id="menu-73-find" class="start-menu-popup bevel-out">
+      <div class="menu-items-list">
+        <div class="menu-item" onclick="openFindDialog(); closeAllMenus();">
+          <span class="menu-item-left">🔍 Find Files or Folders...</span>
+        </div>
+        <div class="menu-sep"></div>
+        <div class="menu-item" onclick="openApp('controlpanel'); closeAllMenus();">
+          <span class="menu-item-left">🎛️ Control Panel (Win 3.1 Style)</span>
+        </div>
+        <div class="menu-item" onclick="openPersonalizationModal(); closeAllMenus();">
+          <span class="menu-item-left">🖼️ Desktop Wallpaper &amp; Colors...</span>
+        </div>
+        <div class="menu-item" onclick="cycleTaskbarEdge(); closeAllMenus();">
+          <span class="menu-item-left">↔️ Move Taskbar Edge</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Menu 3 (Build 73): Help & About -->
+    <div id="menu-73-help" class="start-menu-popup bevel-out">
+      <div class="menu-items-list">
+        <div class="menu-item" onclick="openBetaTipsModal(); closeAllMenus();">
+          <span class="menu-item-left">📘 Chicago Beta Tester Tips</span>
+        </div>
+        <div class="menu-item" onclick="openShortcutsModal(); closeAllMenus();">
+          <span class="menu-item-left">⌨️ Keyboard Shortcuts (Alt+F4)</span>
+        </div>
+        <div class="menu-sep"></div>
+        <div class="menu-item" onclick="openAboutModal(); closeAllMenus();">
+          <span class="menu-item-left">ℹ️ About Windows Chicago...</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Menu (Build 122): Unified Start Menu -->
+    <div id="menu-122-start" class="start-menu-popup bevel-out">
+      <div class="menu-banner-side">
+        <div class="menu-vertical-strip">Chicago 122</div>
+        <div class="menu-items-list">
+          <div class="menu-item has-sub">
+            <span class="menu-item-left">📁 <u>P</u>rograms</span>
+            <span>▶</span>
+            <div class="submenu-popup bevel-out">
+              <div class="menu-item" onclick="openApp('dos'); closeAllMenus();"><span class="menu-item-left">📟 MS-DOS Prompt</span></div>
+              <div class="menu-item" onclick="openApp('ai'); closeAllMenus();"><span class="menu-item-left">🧠 Chicago AI Advisor</span></div>
+              <div class="menu-item" onclick="openApp('paint'); closeAllMenus();"><span class="menu-item-left">🎨 Paint</span></div>
+              <div class="menu-item" onclick="openApp('notepad'); closeAllMenus();"><span class="menu-item-left">📝 Notepad</span></div>
+              <div class="menu-item" onclick="openApp('solitaire'); closeAllMenus();"><span class="menu-item-left">🃏 Solitaire</span></div>
+              <div class="menu-item" onclick="openApp('taskmgr'); closeAllMenus();"><span class="menu-item-left">📊 Task Manager</span></div>
+            </div>
+          </div>
+          <div class="menu-item has-sub">
+            <span class="menu-item-left">📄 <u>D</u>ocuments</span>
+            <span>▶</span>
+            <div class="submenu-popup bevel-out">
+              <div class="menu-item" onclick="openNotepadWithFile('README.TXT'); closeAllMenus();"><span class="menu-item-left">📄 README.TXT</span></div>
+              <div class="menu-item" onclick="openNotepadWithFile('CHICAGO.LOG'); closeAllMenus();"><span class="menu-item-left">📄 CHICAGO.LOG</span></div>
+            </div>
+          </div>
+          <div class="menu-item has-sub">
+            <span class="menu-item-left">⚙️ <u>S</u>ettings</span>
+            <span>▶</span>
+            <div class="submenu-popup bevel-out">
+              <div class="menu-item" onclick="openApp('controlpanel'); closeAllMenus();"><span class="menu-item-left">🎛️ Control Panel</span></div>
+              <div class="menu-item" onclick="openPersonalizationModal(); closeAllMenus();"><span class="menu-item-left">🖼️ Display Properties</span></div>
+              <div class="menu-item" onclick="cycleTaskbarEdge(); closeAllMenus();"><span class="menu-item-left">↔️ Rotate Taskbar Edge</span></div>
+            </div>
+          </div>
+          <div class="menu-item" onclick="openFindDialog(); closeAllMenus();">
+            <span class="menu-item-left">🔍 <u>F</u>ind</span>
+          </div>
+          <div class="menu-item" onclick="openBetaTipsModal(); closeAllMenus();">
+            <span class="menu-item-left">❓ <u>H</u>elp</span>
+          </div>
+          <div class="menu-sep"></div>
+          <div class="menu-item" onclick="triggerSuspend(); closeAllMenus();">
+            <span class="menu-item-left">🌙 S<u>u</u>spend (Sleep Mode)</span>
+          </div>
+          <div class="menu-item" onclick="triggerShutdown(); closeAllMenus();">
+            <span class="menu-item-left">🔌 Sh<u>u</u>t Down...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       4. MODAL OVERLAY FOR SYSTEM DIALOGS
+       ======================================================================= -->
+  <div id="modal-overlay">
+    <div class="retro-modal bevel-out" id="modal-box">
+      <div class="dialog-titlebar">
+        <span id="modal-title">Microsoft Windows Chicago</span>
+        <button class="win-btn win-ctrl-btn" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modal-body" style="padding: 14px; font-size: 12px;"></div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       5. SUSPEND (SLEEP) SCREEN (BUILD 122)
+       ======================================================================= -->
+  <div id="suspend-screen">
+    <div style="font-size: 22px; margin-bottom: 10px;">[ APM POWER MANAGEMENT: SYSTEM SUSPENDED ]</div>
+    <div style="font-size: 14px; color: #88cc88; margin-bottom: 20px;">
+      Windows Chicago Build 122 перебуває у сплячому режимі.<br />
+      Натисніть клавішу <b>ESC</b> або кнопку нижче, щоб вийти зі сну.
+    </div>
+    <button class="win-btn" onclick="wakeFromSuspend()">Wake Up (ESC)</button>
+  </div>
+
+  <!-- =======================================================================
+       6. SHUTDOWN SCREEN
+       ======================================================================= -->
+  <div id="shutdown-screen">
+    <div class="shutdown-msg">It is now safe to turn off your computer.</div>
+    <div class="shutdown-sub">Тепер живлення комп'ютера можна вимкнути. (Microsoft Windows Chicago Beta)</div>
+    <button class="win-btn" onclick="restartSystem()">🔄 Restart Windows Chicago</button>
+  </div>
+
+  <script>
+    /* =========================================================================
+       A. WEB AUDIO API RETRO SOUND SYNTHESIZER (NO EXTERNAL DEPENDENCIES)
+       ========================================================================= */
+    const SoundEngine = {
+      ctx: null,
+      enabled: true,
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+
+      playTone(freq, type, duration, delay = 0, gainVal = 0.08) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(gainVal, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) {}
+      },
+
+      click() {
+        this.playTone(950, 'square', 0.035, 0, 0.04);
+      },
+
+      menuOpen() {
+        this.playTone(520, 'triangle', 0.05, 0, 0.05);
+        this.playTone(780, 'triangle', 0.06, 0.03, 0.05);
+      },
+
+      startupChime() {
+        // 1994 Chicago / Win95 inspired lush synth chord arpeggio
+        const notes = [
+          { f: 261.63, d: 0.00, len: 0.8 }, // C4
+          { f: 329.63, d: 0.14, len: 0.8 }, // E4
+          { f: 392.00, d: 0.28, len: 0.9 }, // G4
+          { f: 523.25, d: 0.42, len: 1.1 }, // C5
+          { f: 659.25, d: 0.56, len: 1.3 }, // E5
+          { f: 783.99, d: 0.72, len: 1.5 }  // G5
+        ];
+        notes.forEach(n => {
+          this.playTone(n.f, 'sine', n.len, n.d, 0.065);
+          this.playTone(n.f * 1.004, 'triangle', n.len, n.d, 0.03);
+        });
+      },
+
+      errorChord() {
+        // Classic Windows Chord.wav style dissonance
+        this.playTone(220, 'sawtooth', 0.28, 0, 0.07);
+        this.playTone(277.18, 'sawtooth', 0.28, 0, 0.06);
+        this.playTone(311.13, 'sawtooth', 0.32, 0.02, 0.07);
+      },
+
+      minimize() {
+        this.playTone(600, 'triangle', 0.07, 0, 0.05);
+        this.playTone(340, 'triangle', 0.09, 0.05, 0.05);
+      },
+
+      maximize() {
+        this.playTone(340, 'triangle', 0.07, 0, 0.05);
+        this.playTone(640, 'triangle', 0.09, 0.05, 0.05);
+      }
+    };
+
+    function toggleSound() {
+      SoundEngine.enabled = !SoundEngine.enabled;
+      const btn = document.getElementById('tray-sound-btn');
+      btn.textContent = SoundEngine.enabled ? '🔊' : '🔇';
+      if (SoundEngine.enabled) SoundEngine.click();
+    }
+
+    /* =========================================================================
+       B. GLOBAL OS STATE & VIRTUAL FILE SYSTEM (C:\)
+       ========================================================================= */
+    const OS = {
+      buildMode: '73', // '73' or '122'
+      taskbarEdge: 'bottom', // 'bottom', 'top', 'left', 'right'
+      userName: 'BETA_TESTER',
+      zCounter: 120,
+      windows: [], // { id, appId, title, icon, minimized, maximized, prevRect }
+      focusedWinId: null,
+      desktopColor: '#008080',
+      desktopPattern: 'none',
+
+      // Virtual File System for My Computer, Find, Notepad & MS-DOS
+      vfs: {
+        'README.TXT':
+          "MICROSOFT WINDOWS CHICAGO — PRELIMINARY BETA RELEASE (BUILD 73g)\r\n" +
+          "================================================================\r\n" +
+          "Ласкаво просимо до тестування ранньої бета-версії Windows 95!\r\n\r\n" +
+          "ОСОБЛИВОСТІ BUILD 73:\r\n" +
+          "1. Три окремі кнопки на панелі завдань замість єдиної кнопки 'Пуск'.\r\n" +
+          "2. У заголовках вікон відсутній хрестик [X] — закриття виконується\r\n" +
+          "   через системну кнопку в лівому верхньому куті або Alt+F4.\r\n" +
+          "3. Згорнуті вікна перетворюються на компактні іконки на робочому столі.\r\n" +
+          "4. Панель завдань можна перетягнути до будь-якого краю екрана.\r\n",
+        'CHICAGO.LOG':
+          "[08:00:01] VMM32: Chicago Protected Mode Kernel initialized.\r\n" +
+          "[08:00:02] SHELL: Triple-button taskbar subsystem loaded (Build 73g).\r\n" +
+          "[08:00:03] AI_ADVISOR: 1994 Redmond Engineering Assistant ready.\r\n",
+        'AUTOEXEC.BAT':
+          "@ECHO OFF\r\nPROMPT $P$G\r\nSET PATH=C:\\WINDOWS;C:\\WINDOWS\\COMMAND;C:\\DOS\r\nECHO Windows Chicago Beta Environment Ready.\r\n",
+        'CONFIG.SYS':
+          "DEVICE=C:\\WINDOWS\\HIMEM.SYS\r\nDEVICE=C:\\WINDOWS\\EMM386.EXE NOEMS\r\nDOS=HIGH,UMB\r\nFILES=60\r\n",
+        'WIN.INI':
+          "[windows]\r\nload=\r\nrun=\r\nNullPort=None\r\n\r\n[Desktop]\r\nWallpaper=(None)\r\nBuild=Chicago 73g\r\n"
+      }
+    };
+
+    /* =========================================================================
+       C. BOOT SEQUENCE & LOGIN LOGIC
+       ========================================================================= */
+    let bootTimer = null;
+    const bootMessages = [
+      "Loading HIMEM.SYS & Extended Memory Manager...",
+      "Initializing 32-bit Protected Mode File System (VFAT)...",
+      "Starting Chicago Shell & Triple-Button Taskbar...",
+      "Loading Microsoft Network Client (NetBEUI / IPX)...",
+      "Preparing Preliminary Beta Desktop..."
+    ];
+
+    function startBootSequence() {
+      let progress = 0;
+      const bar = document.getElementById('boot-bar');
+      const status = document.getElementById('boot-status');
+      bootTimer = setInterval(() => {
+        progress += Math.floor(Math.random() * 16) + 10;
+        if (progress > 100) progress = 100;
+        bar.style.width = progress + '%';
+        const msgIdx = Math.min(bootMessages.length - 1, Math.floor((progress / 101) * bootMessages.length));
+        status.textContent = bootMessages[msgIdx];
+        if (progress >= 100) {
+          clearInterval(bootTimer);
+          setTimeout(finishBoot, 350);
+        }
+      }, 260);
+    }
+
+    function finishBoot() {
+      if (bootTimer) clearInterval(bootTimer);
+      document.getElementById('boot-screen').style.display = 'none';
+      document.getElementById('login-screen').style.display = 'flex';
+      document.getElementById('login-user').focus();
+    }
+
+    function enterDesktop(withCredentials) {
+      SoundEngine.init();
+      const userVal = document.getElementById('login-user').value.trim();
+      OS.userName = (withCredentials && userVal) ? userVal.toUpperCase() : 'GUEST';
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('desktop').style.display = 'block';
+      SoundEngine.startupChime();
+      renderDesktopIcons();
+      updateClock();
+      setInterval(updateClock, 10000);
+      // Automatically open Chicago AI Advisor / Welcome Tip on first boot
+      setTimeout(() => {
+        openApp('ai');
+      }, 450);
+    }
+
+    function updateClock() {
+      const now = new Date();
+      let h = now.getHours();
+      const m = String(now.getMinutes()).padStart(2, '0');
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      document.getElementById('tray-clock').textContent = `${h}:${m} ${ampm}`;
+    }
+
+    /* =========================================================================
+       D. DESKTOP ICONS & APPS REGISTRY
+       ========================================================================= */
+    const APPS = {
+      mycomputer: {
+        title: 'My Computer',
+        icon: '💻',
+        w: 440,
+        h: 310,
+        svg: `<svg width="32" height="32" viewBox="0 0 32 32"><rect x="4" y="3" width="24" height="17" fill="#c0c0c0" stroke="#000" stroke-width="1.5"/><rect x="7" y="6" width="18" height="11" fill="#008080"/><rect x="11" y="20" width="10" height="3" fill="#808080" stroke="#000"/><rect x="6" y="23" width="20" height="5" fill="#c0c0c0" stroke="#000" stroke-width="1.5"/><circle cx="22" cy="25.5" r="1" fill="#00cc00"/></svg>`
+      },
+      dos: {
+        title: 'MS-DOS Prompt',
+        icon: '📟',
+        w: 520,
+        h: 330,
+        svg: `<svg width="32" height="32" viewBox="0 0 32 32"><rect x="2" y="4" width="28" height="24" fill="#c0c0c0" stroke="#000" stroke-width="1.5"/><rect x="4" y="4" width="24" height="4" fill="#000080"/><rect x="4" y="9" width="24" height="17" fill="#000"/><text x="6" y="18" fill="#fff" font-family="monospace" font-size="8" font-weight="bold">MS</text><text x="6" y="24" fill="#c0c0c0" font-family="monospace" font-size="7">DOS</text></svg>`
+      },
+      ai: {
+        title: 'Chicago AI Advisor',
+        icon: '🧠',
+        w: 490,
+        h: 360,
+        svg: `<svg width="32" height="32" viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="3" fill="#000080" stroke="#000" stroke-width="1.5"/><rect x="6" y="6" width="20" height="13" fill="#00ffcc"/><text x="9" y="16" fill="#000080" font-family="monospace" font-size="9" font-weight="bold">AI94</text><rect x="7" y="22" width="18" height="3" fill="#ffcc00"/></svg>`
+      },
+      paint: {
+        title: 'Paint',
+        icon: '🎨',
+        w: 520,
+        h: 370,
+        svg: `<svg width="32" height="32" viewBox="0 0 32 32"><ellipse cx="16" cy="17" rx="13" ry="10" fill="#f5deb3" stroke="#000" stroke-width="1.5"/><circle cx="11" cy="13" r="2.2" fill="#ff0000"/><circle cx="17" cy="11" r="2.2" fill="#00aa00"/><circle cx="22" cy="14" r="2.2" fill="#0000ff"/><circle cx="12" cy="20" r="2.2" fill="#ffcc00"/><path d="M20 22 L29 6" stroke="#8b4513" stroke-width="3"/></svg>`
+      },
+      notepad: {
+        title: 'Notepad',
+        icon: '📝',
+        w: 440,
+        h: 310,
+        svg: `<svg width="32" height="32" viewBox="0 0 32 32"><rect x="6" y="3" width="20" height="26" fill="#fff" stroke="#000" stroke-width="1.5"/><rect x="6" y="3" width="20" height="5" fill="#008080" stroke="#000"/><line x1="9" y1="12" x2="23" y2="12" stroke="#000"/><line x1="9" y1="16" x2="23" y2="16" stroke="#000"/><line x1="9" y1="20" x2="19" y2="20" stroke="#000"/></svg>`
+      },
+      solitaire: {
+        title: 'Solitaire',
+        icon: '🃏',
+        w: 540,
+        h: 390,
+        svg: `<svg width="32" height="32" viewBox="0 0 32 32"><rect x="4" y="4" width="16" height="22" rx="2" fill="#fff" stroke="#000" stroke-width="1.5"/><rect x="12" y="6" width="16" height="22" rx="2" fill="#fff" stroke="#000" stroke-width="1.5"/><text x="15" y="16" fill="#cc0000" font-size="10" font-weight="bold">A♥</text></svg>`
+      },
+      taskmgr: {
+        title: 'Task Manager',
+        icon: '📊',
+        w: 360,
+        h: 270,
+        svg: `<svg width="32" height="32" viewBox="0 0 32 32"><rect x="3" y="4" width="26" height="24" fill="#c0c0c0" stroke="#000" stroke-width="1.5"/><rect x="6" y="7" width="20" height="12" fill="#000"/><polyline points="7,15 11,15 13,10 16,17 19,12 24,12" fill="none" stroke="#00ff00" stroke-width="1.5"/></svg>`
+      },
+      controlpanel: {
+        title: 'Control Panel',
+        icon: '🎛️',
+        w: 420,
+        h: 280,
+        svg: `<svg width="32" height="32" viewBox="0 0 32 32"><rect x="3" y="4" width="26" height="24" fill="#c0c0c0" stroke="#000" stroke-width="1.5"/><rect x="7" y="8" width="7" height="7" fill="#000080"/><rect x="18" y="8" width="7" height="7" fill="#008080"/><rect x="7" y="18" width="7" height="7" fill="#800000"/><rect x="18" y="18" width="7" height="7" fill="#808000"/></svg>`
+      }
+    };
+
+    function renderDesktopIcons() {
+      const container = document.getElementById('desktop-icons');
+      const desktopList = ['mycomputer', 'dos', 'ai', 'paint', 'notepad', 'solitaire', 'taskmgr'];
+      container.innerHTML = '';
+      desktopList.forEach(appId => {
+        const app = APPS[appId];
+        const el = document.createElement('div');
+        el.className = 'desktop-icon';
+        el.innerHTML = `
+          <div class="icon-glyph">${app.svg}</div>
+          <div class="icon-label">${app.title}</div>
+        `;
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          document.querySelectorAll('.desktop-icon').forEach(i => i.classList.remove('selected'));
+          el.classList.add('selected');
+          SoundEngine.click();
+        });
+        el.addEventListener('dblclick', (e) => {
+          e.stopPropagation();
+          openApp(appId);
+        });
+        container.appendChild(el);
+      });
+    }
+
+    document.getElementById('desktop').addEventListener('click', () => {
+      document.querySelectorAll('.desktop-icon').forEach(i => i.classList.remove('selected'));
+      closeAllMenus();
+    });
+
+    /* =========================================================================
+       E. BUILD 73 VS BUILD 122 MODE SWITCHER & DOCKABLE TASKBAR
+       ========================================================================= */
+    function toggleBuildMode() {
+      SoundEngine.click();
+      closeAllMenus();
+      OS.buildMode = (OS.buildMode === '73') ? '122' : '73';
+
+      const grp73 = document.getElementById('start-group-73');
+      const btn122 = document.getElementById('btn-start-122');
+      const toggleBtn = document.getElementById('build-toggle-btn');
+      const wmSub = document.getElementById('watermark-sub-text');
+      const cornerTag = document.getElementById('corner-build-tag');
+
+      if (OS.buildMode === '73') {
+        grp73.style.display = 'flex';
+        btn122.style.display = 'none';
+        toggleBtn.textContent = 'Build 73';
+        wmSub.textContent = 'У стадії розробки • Preliminary Release Build 73g';
+        cornerTag.innerHTML = 'Windows Chicago<br />Preliminary Release — Build 73g';
+      } else {
+        grp73.style.display = 'none';
+        btn122.style.display = 'inline-flex';
+        toggleBtn.textContent = 'Build 122';
+        wmSub.textContent = 'Windows 95 Beta • Chicago Build 122';
+        cornerTag.innerHTML = 'Windows Chicago<br />Beta Release — Build 122';
+      }
+
+      // Re-render window headers & minimized state according to build rules
+      OS.windows.forEach(w => {
+        updateWindowTitleControls(w);
+        applyMinimizedPresentation(w);
+      });
+      renderTaskbarTabs();
+    }
+
+    // Taskbar Edge Dragging & Snapping
+    const taskbarEl = document.getElementById('taskbar');
+    const dragHandle = document.getElementById('taskbar-drag-handle');
+    const dockPreview = document.getElementById('dock-preview');
+    let isDraggingTaskbar = false;
+    let targetDockEdge = 'bottom';
+
+    function startTaskbarDrag(e) {
+      isDraggingTaskbar = true;
+      dockPreview.style.display = 'block';
+      updateDockPreview(e.clientX || (e.touches && e.touches[0].clientX), e.clientY || (e.touches && e.touches[0].clientY));
+    }
+
+    function updateDockPreview(x, y) {
+      if (!isDraggingTaskbar) return;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const distTop = y;
+      const distBottom = h - y;
+      const distLeft = x;
+      const distRight = w - x;
+      const minDist = Math.min(distTop, distBottom, distLeft, distRight);
+
+      if (minDist === distTop) {
+        targetDockEdge = 'top';
+        dockPreview.style.cssText = 'display:block; left:0; right:0; top:0; height:32px; width:auto; bottom:auto;';
+      } else if (minDist === distBottom) {
+        targetDockEdge = 'bottom';
+        dockPreview.style.cssText = 'display:block; left:0; right:0; bottom:0; height:32px; width:auto; top:auto;';
+      } else if (minDist === distLeft) {
+        targetDockEdge = 'left';
+        dockPreview.style.cssText = 'display:block; left:0; top:0; bottom:0; width:96px; height:auto; right:auto;';
+      } else {
+        targetDockEdge = 'right';
+        dockPreview.style.cssText = 'display:block; right:0; top:0; bottom:0; width:96px; height:auto; left:auto;';
+      }
+    }
+
+    function endTaskbarDrag() {
+      if (!isDraggingTaskbar) return;
+      isDraggingTaskbar = false;
+      dockPreview.style.display = 'none';
+      setTaskbarEdge(targetDockEdge);
+    }
+
+    function setTaskbarEdge(edge) {
+      OS.taskbarEdge = edge;
+      taskbarEl.className = `dock-${edge}`;
+      const minDock = document.getElementById('minimized-icons-dock');
+      const cornerTag = document.getElementById('corner-build-tag');
+      const deskIcons = document.getElementById('desktop-icons');
+
+      // Adjust desktop layout offsets so nothing overlaps taskbar
+      deskIcons.style.top = (edge === 'top') ? '42px' : '12px';
+      deskIcons.style.left = (edge === 'left') ? '106px' : '12px';
+      minDock.style.bottom = (edge === 'bottom') ? '42px' : '12px';
+      minDock.style.left = (edge === 'left') ? '106px' : '12px';
+      cornerTag.style.bottom = (edge === 'bottom') ? '42px' : '12px';
+      cornerTag.style.right = (edge === 'right') ? '106px' : '12px';
+      SoundEngine.click();
+    }
+
+    function cycleTaskbarEdge() {
+      const order = ['bottom', 'right', 'top', 'left'];
+      const next = order[(order.indexOf(OS.taskbarEdge) + 1) % order.length];
+      setTaskbarEdge(next);
+    }
+
+    dragHandle.addEventListener('mousedown', startTaskbarDrag);
+    dragHandle.addEventListener('touchstart', startTaskbarDrag, { passive: true });
+    window.addEventListener('mousemove', (e) => updateDockPreview(e.clientX, e.clientY));
+    window.addEventListener('touchmove', (e) => {
+      if (e.touches[0]) updateDockPreview(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    window.addEventListener('mouseup', endTaskbarDrag);
+    window.addEventListener('touchend', endTaskbarDrag);
+
+    /* =========================================================================
+       F. START MENUS POSITIONING & TOGGLING
+       ========================================================================= */
+    function toggleStartMenu(menuId, triggerBtn) {
+      const menu = document.getElementById(menuId);
+      const isVisible = menu.style.display === 'block';
+      closeAllMenus();
+      if (!isVisible) {
+        SoundEngine.menuOpen();
+        triggerBtn.classList.add('pressed');
+        menu.style.display = 'block';
+        const rect = triggerBtn.getBoundingClientRect();
+        const menuRect = menu.getBoundingClientRect();
+
+        if (OS.taskbarEdge === 'bottom') {
+          menu.style.left = Math.min(rect.left, window.innerWidth - menuRect.width - 6) + 'px';
+          menu.style.top = (rect.top - menuRect.height - 2) + 'px';
+        } else if (OS.taskbarEdge === 'top') {
+          menu.style.left = Math.min(rect.left, window.innerWidth - menuRect.width - 6) + 'px';
+          menu.style.top = (rect.bottom + 2) + 'px';
+        } else if (OS.taskbarEdge === 'left') {
+          menu.style.left = (rect.right + 2) + 'px';
+          menu.style.top = Math.min(rect.top, window.innerHeight - menuRect.height - 6) + 'px';
+        } else {
+          menu.style.left = (rect.left - menuRect.width - 2) + 'px';
+          menu.style.top = Math.min(rect.top, window.innerHeight - menuRect.height - 6) + 'px';
+        }
+      }
+    }
+
+    function closeAllMenus() {
+      document.querySelectorAll('.start-menu-popup').forEach(m => m.style.display = 'none');
+      document.querySelectorAll('.start-btn-73, .start-btn-122').forEach(b => b.classList.remove('pressed'));
+      document.querySelectorAll('.win-sys-dropdown').forEach(d => d.style.display = 'none');
+    }
+
+    /* =========================================================================
+       G. WINDOW MANAGER (DRAG, RESIZE, BUILD 73 MINIMIZE-TO-ICON & NO-X CLOSE)
+       ========================================================================= */
+    let winIdSeq = 1;
+
+    function openApp(appId, customData = null) {
+      SoundEngine.click();
+      const spec = APPS[appId];
+      if (!spec) return;
+
+      const id = 'win-' + (winIdSeq++);
+      const offset = (OS.windows.length % 7) * 24;
+      const startLeft = Math.min(window.innerWidth - 260, (OS.taskbarEdge === 'left' ? 120 : 105) + offset);
+      const startTop = Math.min(window.innerHeight - 200, (OS.taskbarEdge === 'top' ? 50 : 28) + offset);
+      const width = Math.min(spec.w, window.innerWidth - 24);
+      const height = Math.min(spec.h, window.innerHeight - 54);
+
+      const winEl = document.createElement('div');
+      winEl.className = 'chicago-window bevel-out focused';
+      winEl.id = id;
+      winEl.style.left = startLeft + 'px';
+      winEl.style.top = startTop + 'px';
+      winEl.style.width = width + 'px';
+      winEl.style.height = height + 'px';
+      winEl.style.zIndex = ++OS.zCounter;
+
+      winEl.innerHTML = `
+        <div class="win-titlebar" id="${id}-titlebar">
+          <button class="win-sys-box" id="${id}-sysbtn" title="System Menu (Натисніть для закриття вікна)">▪</button>
+          <div class="win-title-text">${spec.title}</div>
+          <div class="win-controls-right" id="${id}-ctrls"></div>
+        </div>
+        <div class="win-sys-dropdown bevel-out" id="${id}-sysmenu">
+          <div class="menu-item" onclick="restoreWindow('${id}')"><span>Restore</span></div>
+          <div class="menu-item" onclick="minimizeWindow('${id}')"><span>Minimize</span></div>
+          <div class="menu-item" onclick="toggleMaximizeWindow('${id}')"><span>Maximize</span></div>
+          <div class="menu-sep"></div>
+          <div class="menu-item" onclick="closeWindow('${id}')"><span><b>Close</b></span><span style="font-size:10px;">Alt+F4</span></div>
+        </div>
+        <div class="win-content" id="${id}-body"></div>
+        <div class="win-resize-handle" id="${id}-resize"></div>
+      `;
+
+      document.getElementById('desktop').appendChild(winEl);
+
+      const winObj = {
+        id,
+        appId,
+        title: spec.title,
+        icon: spec.icon,
+        svg: spec.svg,
+        minimized: false,
+        maximized: false,
+        el: winEl
+      };
+      OS.windows.push(winObj);
+
+      updateWindowTitleControls(winObj);
+      setupWindowInteractions(winObj);
+      renderAppContent(winObj, customData);
+      focusWindow(id);
+      renderTaskbarTabs();
+      refreshTaskManagerIfOpen();
+      return winObj;
+    }
+
+    function updateWindowTitleControls(winObj) {
+      const ctrls = document.getElementById(`${winObj.id}-ctrls`);
+      if (!ctrls) return;
+      if (OS.buildMode === '73') {
+        // AUTHENTIC BUILD 73: ONLY Minimize (▼) and Maximize (▲), NO Close 'X'!
+        ctrls.innerHTML = `
+          <button class="win-btn win-ctrl-btn" onclick="minimizeWindow('${winObj.id}')" title="Minimize to Desktop Icon (Згорнути)">▼</button>
+          <button class="win-btn win-ctrl-btn" onclick="toggleMaximizeWindow('${winObj.id}')" title="Maximize / Restore (Розгорнути)">▲</button>
+        `;
+      } else {
+        // BUILD 122: Adds standard Close 'X' button
+        ctrls.innerHTML = `
+          <button class="win-btn win-ctrl-btn" onclick="minimizeWindow('${winObj.id}')" title="Minimize">_</button>
+          <button class="win-btn win-ctrl-btn" onclick="toggleMaximizeWindow('${winObj.id}')" title="Maximize">□</button>
+          <button class="win-btn win-ctrl-btn" onclick="closeWindow('${winObj.id}')" title="Close">✕</button>
+        `;
+      }
+    }
+
+    function setupWindowInteractions(winObj) {
+      const el = winObj.el;
+      const titlebar = document.getElementById(`${winObj.id}-titlebar`);
+      const sysBtn = document.getElementById(`${winObj.id}-sysbtn`);
+      const sysMenu = document.getElementById(`${winObj.id}-sysmenu`);
+      const resizeHandle = document.getElementById(`${winObj.id}-resize`);
+
+      el.addEventListener('mousedown', () => focusWindow(winObj.id));
+      el.addEventListener('touchstart', () => focusWindow(winObj.id), { passive: true });
+
+      // Top-Left System Menu Toggle
+      sysBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        focusWindow(winObj.id);
+        SoundEngine.menuOpen();
+        const isOpen = sysMenu.style.display === 'block';
+        closeAllMenus();
+        sysMenu.style.display = isOpen ? 'none' : 'block';
+      });
+
+      // Double-click titlebar to maximize
+      titlebar.addEventListener('dblclick', (e) => {
+        if (e.target.closest('button')) return;
+        toggleMaximizeWindow(winObj.id);
+      });
+
+      // Drag Window
+      let dragging = false, startX = 0, startY = 0, origL = 0, origT = 0;
+      const onStartDrag = (clientX, clientY) => {
+        if (winObj.maximized) return;
+        dragging = true;
+        startX = clientX;
+        startY = clientY;
+        origL = el.offsetLeft;
+        origT = el.offsetTop;
+      };
+      const onMoveDrag = (clientX, clientY) => {
+        if (!dragging) return;
+        const nx = Math.max(-el.offsetWidth + 60, Math.min(window.innerWidth - 60, origL + (clientX - startX)));
+        const ny = Math.max(0, Math.min(window.innerHeight - 40, origT + (clientY - startY)));
+        el.style.left = nx + 'px';
+        el.style.top = ny + 'px';
+      };
+      const onEndDrag = () => { dragging = false; };
+
+      titlebar.addEventListener('mousedown', (e) => {
+        if (e.target.closest('button')) return;
+        onStartDrag(e.clientX, e.clientY);
+      });
+      titlebar.addEventListener('touchstart', (e) => {
+        if (e.target.closest('button')) return;
+        if (e.touches[0]) onStartDrag(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+
+      window.addEventListener('mousemove', (e) => onMoveDrag(e.clientX, e.clientY));
+      window.addEventListener('touchmove', (e) => {
+        if (dragging && e.touches[0]) onMoveDrag(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      window.addEventListener('mouseup', onEndDrag);
+      window.addEventListener('touchend', onEndDrag);
+
+      // Resize Window
+      let resizing = false, rStartX = 0, rStartY = 0, rOrigW = 0, rOrigH = 0;
+      resizeHandle.addEventListener('mousedown', (e) => {
+        e.stopPropagation();
+        if (winObj.maximized) return;
+        resizing = true;
+        rStartX = e.clientX;
+        rStartY = e.clientY;
+        rOrigW = el.offsetWidth;
+        rOrigH = el.offsetHeight;
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!resizing) return;
+        el.style.width = Math.max(240, rOrigW + (e.clientX - rStartX)) + 'px';
+        el.style.height = Math.max(150, rOrigH + (e.clientY - rStartY)) + 'px';
+      });
+      window.addEventListener('mouseup', () => { resizing = false; });
+    }
+
+    function focusWindow(id) {
+      OS.focusedWinId = id;
+      OS.windows.forEach(w => {
+        if (w.id === id) {
+          w.el.classList.add('focused');
+          w.el.style.zIndex = ++OS.zCounter;
+        } else {
+          w.el.classList.remove('focused');
+        }
+      });
+      renderTaskbarTabs();
+    }
+
+    function minimizeWindow(id) {
+      const winObj = OS.windows.find(w => w.id === id);
+      if (!winObj) return;
+      SoundEngine.minimize();
+      winObj.minimized = true;
+      if (OS.focusedWinId === id) OS.focusedWinId = null;
+      applyMinimizedPresentation(winObj);
+      renderTaskbarTabs();
+    }
+
+    function applyMinimizedPresentation(winObj) {
+      const minDock = document.getElementById('minimized-icons-dock');
+      const existingIcon = document.getElementById(`min-icon-${winObj.id}`);
+
+      if (!winObj.minimized) {
+        winObj.el.style.display = 'flex';
+        if (existingIcon) existingIcon.remove();
+        return;
+      }
+
+      // Window is minimized
+      winObj.el.style.display = 'none';
+
+      if (OS.buildMode === '73') {
+        // BUILD 73: Collapse into Windows 3.1 style desktop icon on lower-left!
+        if (!existingIcon) {
+          const iconEl = document.createElement('div');
+          iconEl.className = 'min-win-icon';
+          iconEl.id = `min-icon-${winObj.id}`;
+          iconEl.title = `Двічі клацніть, щоб відновити: ${winObj.title}`;
+          iconEl.innerHTML = `
+            <div class="min-win-box bevel-out-thin">${winObj.svg}</div>
+            <div class="min-win-label">${winObj.title}</div>
+          `;
+          iconEl.addEventListener('dblclick', () => restoreWindow(winObj.id));
+          iconEl.addEventListener('click', () => SoundEngine.click());
+          minDock.appendChild(iconEl);
+        }
+      } else {
+        // BUILD 122: Minimizes into taskbar tab only
+        if (existingIcon) existingIcon.remove();
+      }
+    }
+
+    function restoreWindow(id) {
+      const winObj = OS.windows.find(w => w.id === id);
+      if (!winObj) return;
+      SoundEngine.maximize();
+      winObj.minimized = false;
+      winObj.maximized = false;
+      winObj.el.classList.remove('maximized');
+      applyMinimizedPresentation(winObj);
+      focusWindow(id);
+    }
+
+    function toggleMaximizeWindow(id) {
+      const winObj = OS.windows.find(w => w.id === id);
+      if (!winObj) return;
+      SoundEngine.maximize();
+      winObj.minimized = false;
+      applyMinimizedPresentation(winObj);
+      winObj.maximized = !winObj.maximized;
+      winObj.el.classList.toggle('maximized', winObj.maximized);
+      focusWindow(id);
+    }
+
+    function closeWindow(id) {
+      const idx = OS.windows.findIndex(w => w.id === id);
+      if (idx === -1) return;
+      SoundEngine.click();
+      const winObj = OS.windows[idx];
+      winObj.el.remove();
+      const minIcon = document.getElementById(`min-icon-${id}`);
+      if (minIcon) minIcon.remove();
+      OS.windows.splice(idx, 1);
+      if (OS.focusedWinId === id) {
+        const topWin = OS.windows.filter(w => !w.minimized).pop();
+        OS.focusedWinId = topWin ? topWin.id : null;
+      }
+      renderTaskbarTabs();
+      refreshTaskManagerIfOpen();
+    }
+
+    function cascadeWindows() {
+      let i = 0;
+      OS.windows.forEach(w => {
+        if (w.minimized) restoreWindow(w.id);
+        w.maximized = false;
+        w.el.classList.remove('maximized');
+        w.el.style.left = (90 + i * 26) + 'px';
+        w.el.style.top = (28 + i * 26) + 'px';
+        w.el.style.zIndex = ++OS.zCounter;
+        i++;
+      });
+    }
+
+    function minimizeAllWindows() {
+      OS.windows.forEach(w => {
+        if (!w.minimized) minimizeWindow(w.id);
+      });
+    }
+
+    function renderTaskbarTabs() {
+      const strip = document.getElementById('taskbar-tasks');
+      strip.innerHTML = '';
+      // In Build 73, minimized windows live as desktop icons, while open windows show on taskbar;
+      // in Build 122, all windows appear on taskbar.
+      const list = (OS.buildMode === '73')
+        ? OS.windows.filter(w => !w.minimized)
+        : OS.windows;
+
+      list.forEach(w => {
+        const btn = document.createElement('button');
+        btn.className = 'win-btn task-tab-btn' + (w.id === OS.focusedWinId && !w.minimized ? ' active-tab pressed' : '');
+        btn.innerHTML = `<span>${w.icon}</span><span>${w.title}</span>`;
+        btn.onclick = () => {
+          if (w.minimized) {
+            restoreWindow(w.id);
+          } else if (OS.focusedWinId === w.id) {
+            minimizeWindow(w.id);
+          } else {
+            focusWindow(w.id);
+          }
+        };
+        strip.appendChild(btn);
+      });
+    }
+
+    // Alt+F4 Support (Essential for Build 73!)
+    window.addEventListener('keydown', (e) => {
+      if (e.altKey && e.key === 'F4') {
+        e.preventDefault();
+        if (OS.focusedWinId) {
+          closeWindow(OS.focusedWinId);
+        }
+      }
+      if (e.key === 'Escape') {
+        closeAllMenus();
+        closeModal();
+        if (document.getElementById('suspend-screen').style.display === 'flex') {
+          wakeFromSuspend();
+        }
+      }
+    });
+
+    /* =========================================================================
+       H. BUILT-IN APPLICATIONS IMPLEMENTATION
+       ========================================================================= */
+    function renderAppContent(winObj, customData) {
+      const body = document.getElementById(`${winObj.id}-body`);
+      switch (winObj.appId) {
+        case 'mycomputer':
+          buildMyComputerApp(winObj, body);
+          break;
+        case 'controlpanel':
+          buildControlPanelApp(winObj, body);
+          break;
+        case 'dos':
+          buildDosPromptApp(winObj, body);
+          break;
+        case 'ai':
+          buildAiAdvisorApp(winObj, body);
+          break;
+        case 'paint':
+          buildPaintApp(winObj, body);
+          break;
+        case 'notepad':
+          buildNotepadApp(winObj, body, customData);
+          break;
+        case 'solitaire':
+          buildSolitaireApp(winObj, body);
+          break;
+        case 'taskmgr':
+          buildTaskManagerApp(winObj, body);
+          break;
+      }
+    }
+
+    /* 1. MY COMPUTER */
+    function buildMyComputerApp(winObj, body) {
+      let currentView = 'root'; // 'root' or 'C:'
+
+      function render() {
+        if (currentView === 'root') {
+          body.innerHTML = `
+            <div class="win-menubar">
+              <div class="win-menubar-item" onclick="handleSystemProperties()"><u>F</u>ile → System Properties</div>
+              <div class="win-menubar-item" onclick="openApp('controlpanel')"><u>V</u>iew → Control Panel</div>
+            </div>
+            <div class="bevel-in" style="flex:1; margin:4px; padding:12px; display:flex; flex-wrap:wrap; gap:20px; align-content:flex-start;">
+              <div class="desktop-icon" style="color:#000;" ondblclick="showRetroError('3½ Floppy (A:) is not accessible.\\nThe device is not ready.')">
+                <div class="icon-glyph" style="font-size:26px;">💾</div>
+                <div class="icon-label" style="color:#000; text-shadow:none;">3½ Floppy (A:)</div>
+              </div>
+              <div class="desktop-icon" id="${winObj.id}-drivec" style="color:#000;">
+                <div class="icon-glyph" style="font-size:26px;">💽</div>
+                <div class="icon-label" style="color:#000; text-shadow:none;">Hard Disk (C:)</div>
+              </div>
+              <div class="desktop-icon" style="color:#000;" ondblclick="openApp('controlpanel')">
+                <div class="icon-glyph" style="font-size:26px;">🎛️</div>
+                <div class="icon-label" style="color:#000; text-shadow:none;">Control Panel</div>
+              </div>
+              <div class="desktop-icon" style="color:#000;" ondblclick="handleSystemProperties()">
+                <div class="icon-glyph" style="font-size:26px;">🖥️</div>
+                <div class="icon-label" style="color:#000; text-shadow:none;">System Properties</div>
+              </div>
+            </div>
+            <div class="win-statusbar bevel-in-thin">
+              <span>4 object(s)</span>
+              <span>Free space on C: 412 MB</span>
+            </div>
+          `;
+          document.getElementById(`${winObj.id}-drivec`).ondblclick = () => {
+            SoundEngine.click();
+            currentView = 'C:';
+            render();
+          };
+        } else {
+          const files = Object.keys(OS.vfs);
+          body.innerHTML = `
+            <div class="win-menubar">
+              <div class="win-menubar-item" id="${winObj.id}-up">⬆ Up to My Computer</div>
+              <div class="win-menubar-item" onclick="handleSystemProperties()">⚙️ System Properties</div>
+            </div>
+            <div class="bevel-in" style="flex:1; margin:4px; padding:10px; display:flex; flex-wrap:wrap; gap:14px; align-content:flex-start;">
+              <div class="desktop-icon" ondblclick="showRetroInfo('C:\\\\WINDOWS', 'System directory for Windows Chicago Build ${OS.buildMode}.')">
+                <div class="icon-glyph" style="font-size:24px;">📁</div>
+                <div class="icon-label" style="color:#000; text-shadow:none;">WINDOWS</div>
+              </div>
+              <div class="desktop-icon" ondblclick="showRetroInfo('C:\\\\DOS', 'MS-DOS 6.22 Compatibility Sub-system.')">
+                <div class="icon-glyph" style="font-size:24px;">📁</div>
+                <div class="icon-label" style="color:#000; text-shadow:none;">DOS</div>
+              </div>
+              ${files.map(fn => `
+                <div class="desktop-icon" onclick="openNotepadWithFile('${fn}')">
+                  <div class="icon-glyph" style="font-size:24px;">📄</div>
+                  <div class="icon-label" style="color:#000; text-shadow:none;">${fn}</div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="win-statusbar bevel-in-thin">
+              <span>C:\\ (${files.length + 2} objects)</span>
+              <span>Click file to open in Notepad</span>
+            </div>
+          `;
+          document.getElementById(`${winObj.id}-up`).onclick = () => {
+            SoundEngine.click();
+            currentView = 'root';
+            render();
+          };
+        }
+      }
+      render();
+    }
+
+    function handleSystemProperties() {
+      if (OS.buildMode === '122') {
+        // Explicit requirement: Build 122 error dialog
+        showRetroError('This feature is not yet implemented');
+      } else {
+        showRetroInfo(
+          'System Properties — Chicago Build 73g',
+          'Operating System: Microsoft Windows Chicago (Build 73g)\n' +
+          'Processor: Intel 80486DX2-66 MHz\n' +
+          'Memory (RAM): 8,192 KB (8 MB)\n' +
+          'Registered User: ' + OS.userName
+        );
+      }
+    }
+
+    /* 2. CONTROL PANEL (WINDOWS 3.1 STYLE) */
+    function buildControlPanelApp(winObj, body) {
+      body.innerHTML = `
+        <div class="bevel-in" style="flex:1; margin:4px; padding:14px; display:flex; flex-wrap:wrap; gap:20px; align-content:flex-start;">
+          <div class="desktop-icon" onclick="openPersonalizationModal()">
+            <div class="icon-glyph" style="font-size:26px;">🖼️</div>
+            <div class="icon-label" style="color:#000; text-shadow:none;">Desktop</div>
+          </div>
+          <div class="desktop-icon" onclick="toggleSound(); showRetroInfo('Sound Settings', 'Web Audio Synthesizer is now ' + (SoundEngine.enabled ? 'ENABLED' : 'MUTED') + '.');">
+            <div class="icon-glyph" style="font-size:26px;">🔊</div>
+            <div class="icon-label" style="color:#000; text-shadow:none;">Sound</div>
+          </div>
+          <div class="desktop-icon" onclick="cycleTaskbarEdge()">
+            <div class="icon-glyph" style="font-size:26px;">↔️</div>
+            <div class="icon-label" style="color:#000; text-shadow:none;">Taskbar Dock</div>
+          </div>
+          <div class="desktop-icon" onclick="handleSystemProperties()">
+            <div class="icon-glyph" style="font-size:26px;">🖥️</div>
+            <div class="icon-label" style="color:#000; text-shadow:none;">System</div>
+          </div>
+          <div class="desktop-icon" onclick="showRetroInfo('Date/Time', 'Current System Time:\\n' + new Date().toString())">
+            <div class="icon-glyph" style="font-size:26px;">🕒</div>
+            <div class="icon-label" style="color:#000; text-shadow:none;">Date/Time</div>
+          </div>
+        </div>
+        <div class="win-statusbar bevel-in-thin">
+          <span>Control Panel (Windows 3.1 Compatibility Mode)</span>
+        </div>
+      `;
+    }
+
+    /* 3. MS-DOS PROMPT + INTEGRATED AI COMMAND */
+    function buildDosPromptApp(winObj, body) {
+      body.innerHTML = `
+        <div class="dos-terminal" id="${winObj.id}-term">
+          <div>Microsoft(R) Windows Chicago DOS Subsystem</div>
+          <div>(C)Copyright Microsoft Corp 1981-1994. Build ${OS.buildMode}.</div>
+          <div style="color:#00ffcc; margin-top:4px;">Type <b>HELP</b> for commands, or <b>AI [ваш запит]</b> to ask Chicago AI Engineer!</div>
+          <br />
+          <div id="${winObj.id}-out"></div>
+          <div class="dos-input-line">
+            <span id="${winObj.id}-prompt">C:\\WINDOWS&gt;</span>
+            <input class="dos-cmd-input" id="${winObj.id}-in" type="text" autocomplete="off" spellcheck="false" />
+          </div>
+        </div>
+      `;
+
+      const term = document.getElementById(`${winObj.id}-term`);
+      const out = document.getElementById(`${winObj.id}-out`);
+      const input = document.getElementById(`${winObj.id}-in`);
+
+      term.addEventListener('click', () => input.focus());
+      setTimeout(() => input.focus(), 50);
+
+      function printDos(text, color = '#c0c0c0') {
+        const div = document.createElement('div');
+        div.style.color = color;
+        div.style.whiteSpace = 'pre-wrap';
+        div.textContent = text;
+        out.appendChild(div);
+        term.scrollTop = term.scrollHeight;
+      }
+
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          const raw = input.value.trim();
+          printDos(`C:\\WINDOWS> ${raw}`, '#ffffff');
+          input.value = '';
+          if (!raw) return;
+
+          const parts = raw.split(/\s+/);
+          const cmd = parts[0].toLowerCase();
+          const arg = raw.slice(parts[0].length).trim();
+
+          if (cmd === 'help') {
+            printDos(
+              "Available MS-DOS / Chicago Commands:\n" +
+              "  DIR          - List files on C:\\\n" +
+              "  TYPE [file]  - Display file contents (e.g. TYPE README.TXT)\n" +
+              "  VER          - Display Windows Chicago build version\n" +
+              "  CLS          - Clear screen\n" +
+              "  TIME / DATE  - Display current date and time\n" +
+              "  AI [query]   - Ask 1994 Chicago AI Engineer (UA/EN)\n" +
+              "  WIN          - Launch Chicago AI Advisor GUI\n" +
+              "  EXIT         - Close MS-DOS Prompt"
+            );
+          } else if (cmd === 'dir') {
+            let listing = " Volume in drive C is CHICAGO_BETA\n Directory of C:\\\n\n";
+            Object.keys(OS.vfs).forEach(f => {
+              const sz = String(OS.vfs[f].length).padStart(8, ' ');
+              listing += `${f.padEnd(15, ' ')} ${sz}  05-18-94  12:00p\n`;
+            });
+            printDos(listing);
+          } else if (cmd === 'type') {
+            const fname = arg.toUpperCase();
+            if (OS.vfs[fname]) {
+              printDos(OS.vfs[fname]);
+            } else {
+              printDos(`File not found - ${arg || '(none)'}`, '#ff6666');
+            }
+          } else if (cmd === 'ver') {
+            printDos(`Microsoft Windows Chicago [Version 4.00.${OS.buildMode === '73' ? '73g' : '122'}]`);
+          } else if (cmd === 'cls') {
+            out.innerHTML = '';
+          } else if (cmd === 'time' || cmd === 'date') {
+            printDos("Current system timestamp: " + new Date().toLocaleString());
+          } else if (cmd === 'win') {
+            printDos("Launching Chicago AI Advisor GUI...", '#00ff00');
+            openApp('ai');
+          } else if (cmd === 'exit') {
+            closeWindow(winObj.id);
+          } else if (cmd === 'ai') {
+            const reply = generateChicagoAiResponse(arg || 'Розкажи про Windows Chicago Build 73');
+            printDos("\n[CHICAGO AI ENGINEER 1994]:\n" + reply + "\n", '#00ffcc');
+          } else {
+            printDos(`Bad command or file name: '${parts[0]}'. Type HELP for commands.`, '#ff8888');
+          }
+        }
+      });
+    }
+
+    /* 4. CHICAGO AI ADVISOR (1994 MICROSOFT ENGINEER ENGINE) */
+    function generateChicagoAiResponse(prompt) {
+      const q = (prompt || '').toLowerCase();
+      if (q.includes('73') || q.includes('три') || q.includes('кнопк') || q.includes('start') || q.includes('пуск')) {
+        return (
+          "Вітаю з лабораторії Redmond (травень 1994)! У Build 73g ми експериментуємо з новою оболонкою Chicago.\n" +
+          "Замість однієї кнопки 'Start' тут три окремі кнопки зліва:\n" +
+          "1) Системна кнопка (вікна, запуск програм та Shutdown);\n" +
+          "2) Пошук і налаштування (Find, Control Panel, шпалери);\n" +
+          "3) Довідка (Help та About).\n" +
+          "Також у вікнах немає хрестика [X] — натисніть квадратик у лівому верхньому куті вікна або Alt+F4!"
+        );
+      }
+      if (q.includes('122') || q.includes('suspend') || q.includes('сон') || q.includes('спляч')) {
+        return (
+          "У пізнішому білді Chicago Build 122 (літо 1994) за результатами тестів юзабіліті ми об'єднали три кнопки в єдину кнопку 'Start', додали хрестик закриття [X] у вікна та пункт 'Suspend' (сплячий режим APM). Ви можете перемкнутися на Build 122 кнопкою на панелі завдань!"
+        );
+      }
+      if (q.includes('код') || q.includes('code') || q.includes('batch') || q.includes('basic') || q.includes('c++')) {
+        return (
+          "Ось автентичний ретро-скрипт для MS-DOS 6.22 / Windows Chicago:\n\n" +
+          "@ECHO OFF\n" +
+          "CLS\n" +
+          "ECHO ==========================================\n" +
+          "ECHO   WINDOWS CHICAGO BETA DIAGNOSTIC TOOL\n" +
+          "ECHO ==========================================\n" +
+          "MEM /C /P\n" +
+          "VER\n"
+        );
+      }
+      if (q.includes('хто') || q.includes('who') || q.includes('привіт') || q.includes('hello')) {
+        return (
+          `Привіт, ${OS.userName}! Я — Chicago AI Advisor, експериментальний інженерний модуль 1994 року всередині Windows Chicago Build ${OS.buildMode}. Запитай мене про архітектуру Build 73, керування вікнами, MS-DOS команди або попроси згенерувати ретро-код!`
+        );
+      }
+      return (
+        `[Аналіз інженера Microsoft 1994 щодо "${prompt}"]:\n` +
+        `• Поточна збірка: Windows Chicago Build ${OS.buildMode}.\n` +
+        `• Порада: Ви можете перетягнути панель завдань за ліву риску до верхнього, лівого або правого краю екрана.\n` +
+        `• Також спробуйте відкрити MS-DOS Prompt або згорнути вікно в Build 73 — воно перетвориться на іконку внизу робочого столу!`
+      );
+    }
+
+    function buildAiAdvisorApp(winObj, body) {
+      body.innerHTML = `
+        <div style="padding:8px; background:#000080; color:#fff; display:flex; align-items:center; justify-content:space-between;">
+          <div><b>🧠 Chicago AI Advisor (1994 Redmond Lab)</b></div>
+          <span style="font-family:var(--font-mono); font-size:10px; background:#008080; padding:2px 6px;">BUILD ${OS.buildMode}</span>
+        </div>
+        <div class="bevel-in" id="${winObj.id}-chat" style="flex:1; margin:4px; padding:8px; overflow-y:auto; font-size:12px; line-height:1.4; user-select:text;">
+          <div style="background:#e8f4ff; border:1px solid #808080; padding:6px; margin-bottom:8px;">
+            <b>Engineer_94:</b> Вітаю у Windows Chicago! Я допоможу розібратися з унікальним інтерфейсом Build 73 (три кнопки Пуск, відсутність хрестика [X], згортання в іконки) або згенерую ретро-код. Оберіть швидке питання або напишіть своє:
+          </div>
+        </div>
+        <div style="padding:2px 4px; display:flex; flex-wrap:wrap; gap:4px;">
+          <button class="win-btn" style="font-size:11px; padding:2px 6px;" data-q="Навіщо в Build 73 три кнопки Пуск?">3 кнопки Пуск?</button>
+          <button class="win-btn" style="font-size:11px; padding:2px 6px;" data-q="Чим відрізняється Build 122?">Build 73 vs 122</button>
+          <button class="win-btn" style="font-size:11px; padding:2px 6px;" data-q="Напиши ретро batch код">Ретро Batch-код</button>
+        </div>
+        <div style="padding:4px; display:flex; gap:4px;">
+          <input class="win-input" id="${winObj.id}-inp" type="text" placeholder="Запитайте інженера Chicago (UA / EN)..." style="flex:1;" />
+          <button class="win-btn" id="${winObj.id}-send">Ask</button>
+        </div>
+      `;
+
+      const chat = document.getElementById(`${winObj.id}-chat`);
+      const inp = document.getElementById(`${winObj.id}-inp`);
+      const sendBtn = document.getElementById(`${winObj.id}-send`);
+
+      function ask(text) {
+        if (!text.trim()) return;
+        SoundEngine.click();
+        const uDiv = document.createElement('div');
+        uDiv.style.marginBottom = '6px';
+        uDiv.innerHTML = `<b>${OS.userName}:</b> ${text.replace(/</g, '&lt;')}`;
+        chat.appendChild(uDiv);
+
+        const ans = generateChicagoAiResponse(text);
+        const aDiv = document.createElement('div');
+        aDiv.style.cssText = 'background:#f4f4f0; border-left:3px solid #000080; padding:6px; margin-bottom:8px; white-space:pre-wrap;';
+        aDiv.innerHTML = `<b>Engineer_94:</b>\n${ans.replace(/</g, '&lt;')}`;
+        chat.appendChild(aDiv);
+        chat.scrollTop = chat.scrollHeight;
+      }
+
+      sendBtn.onclick = () => { ask(inp.value); inp.value = ''; };
+      inp.onkeydown = (e) => { if (e.key === 'Enter') { ask(inp.value); inp.value = ''; } };
+      body.querySelectorAll('[data-q]').forEach(btn => {
+        btn.onclick = () => ask(btn.getAttribute('data-q'));
+      });
+    }
+
+    /* 5. PAINT */
+    function buildPaintApp(winObj, body) {
+      const colors = ['#000000', '#808080', '#800000', '#808000', '#008000', '#008080', '#000080', '#800080',
+                      '#ffffff', '#c0c0c0', '#ff0000', '#ffff00', '#00ff00', '#00ffff', '#0000ff', '#ff00ff'];
+      let color = '#000000';
+      let size = 3;
+      let tool = 'brush';
+
+      body.innerHTML = `
+        <div class="win-menubar">
+          <div class="win-menubar-item" id="${winObj.id}-clear"><u>N</u>ew (Clear Canvas)</div>
+          <div class="win-menubar-item" id="${winObj.id}-size"><u>B</u>rush Size: <span id="${winObj.id}-szlbl">3px</span></div>
+        </div>
+        <div class="paint-workspace">
+          <div class="paint-tools">
+            <button class="win-btn pressed" id="${winObj.id}-t-brush" title="Brush" style="padding:4px;">🖌️</button>
+            <button class="win-btn" id="${winObj.id}-t-eraser" title="Eraser" style="padding:4px;">🧽</button>
+            <button class="win-btn" id="${winObj.id}-t-fill" title="Fill Background" style="padding:4px;">🪣</button>
+          </div>
+          <div class="paint-canvas-wrap">
+            <canvas id="${winObj.id}-canvas" width="420" height="240" style="background:#fff; border:1px solid #000; cursor:crosshair;"></canvas>
+          </div>
+        </div>
+        <div class="paint-palette" id="${winObj.id}-pal"></div>
+      `;
+
+      const canvas = document.getElementById(`${winObj.id}-canvas`);
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const pal = document.getElementById(`${winObj.id}-pal`);
+      colors.forEach((c, idx) => {
+        const sw = document.createElement('div');
+        sw.className = 'swatch' + (idx === 0 ? ' active' : '');
+        sw.style.background = c;
+        sw.onclick = () => {
+          color = c;
+          tool = 'brush';
+          pal.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+          sw.classList.add('active');
+          SoundEngine.click();
+        };
+        pal.appendChild(sw);
+      });
+
+      document.getElementById(`${winObj.id}-t-brush`).onclick = () => { tool = 'brush'; SoundEngine.click(); };
+      document.getElementById(`${winObj.id}-t-eraser`).onclick = () => { tool = 'eraser'; SoundEngine.click(); };
+      document.getElementById(`${winObj.id}-t-fill`).onclick = () => {
+        ctx.fillStyle = color;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        SoundEngine.click();
+      };
+      document.getElementById(`${winObj.id}-clear`).onclick = () => {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        SoundEngine.click();
+      };
+      document.getElementById(`${winObj.id}-size`).onclick = () => {
+        size = size === 3 ? 7 : (size === 7 ? 14 : 3);
+        document.getElementById(`${winObj.id}-szlbl`).textContent = size + 'px';
+        SoundEngine.click();
+      };
+
+      let drawing = false;
+      function getPos(e) {
+        const r = canvas.getBoundingClientRect();
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: cx - r.left, y: cy - r.top };
+      }
+      function startDraw(e) {
+        drawing = true;
+        const p = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      }
+      function moveDraw(e) {
+        if (!drawing) return;
+        const p = getPos(e);
+        ctx.lineWidth = tool === 'eraser' ? 14 : size;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = tool === 'eraser' ? '#ffffff' : color;
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      }
+      canvas.addEventListener('mousedown', startDraw);
+      canvas.addEventListener('mousemove', moveDraw);
+      window.addEventListener('mouseup', () => drawing = false);
+      canvas.addEventListener('touchstart', startDraw, { passive: true });
+      canvas.addEventListener('touchmove', moveDraw, { passive: true });
+      window.addEventListener('touchend', () => drawing = false);
+    }
+
+    /* 6. NOTEPAD */
+    function buildNotepadApp(winObj, body, initialFile = null) {
+      let currentFile = initialFile || 'UNTITLED.TXT';
+      const initialText = (initialFile && OS.vfs[initialFile]) ? OS.vfs[initialFile] : '';
+
+      body.innerHTML = `
+        <div class="win-menubar">
+          <div class="win-menubar-item" id="${winObj.id}-new"><u>N</u>ew</div>
+          <div class="win-menubar-item" id="${winObj.id}-save"><u>S</u>ave to C:\\</div>
+          <div class="win-menubar-item" id="${winObj.id}-time"><u>T</u>ime/Date</div>
+        </div>
+        <textarea class="bevel-in" id="${winObj.id}-ta" style="flex:1; margin:2px; resize:none; font-family:var(--font-mono); font-size:12px; padding:6px; outline:none; user-select:text;">${initialText}</textarea>
+        <div class="win-statusbar bevel-in-thin">
+          <span id="${winObj.id}-fstat">File: C:\\${currentFile}</span>
+          <span>Notepad 1994</span>
+        </div>
+      `;
+
+      const ta = document.getElementById(`${winObj.id}-ta`);
+      document.getElementById(`${winObj.id}-new`).onclick = () => {
+        ta.value = '';
+        currentFile = 'UNTITLED.TXT';
+        document.getElementById(`${winObj.id}-fstat`).textContent = 'File: C:\\' + currentFile;
+        SoundEngine.click();
+      };
+      document.getElementById(`${winObj.id}-save`).onclick = () => {
+        if (currentFile === 'UNTITLED.TXT') currentFile = 'NOTES_' + Math.floor(Math.random() * 90 + 10) + '.TXT';
+        OS.vfs[currentFile] = ta.value;
+        document.getElementById(`${winObj.id}-fstat`).textContent = 'Saved: C:\\' + currentFile;
+        SoundEngine.click();
+        showRetroInfo('Notepad', `Файл успішно збережено на віртуальний диск:\nC:\\${currentFile}`);
+      };
+      document.getElementById(`${winObj.id}-time`).onclick = () => {
+        ta.value += '\n' + new Date().toLocaleString();
+        SoundEngine.click();
+      };
+    }
+
+    function openNotepadWithFile(filename) {
+      openApp('notepad', filename);
+    }
+
+    /* 7. SOLITAIRE (PLAYABLE KLONDIKE MINI-GAME) */
+    function buildSolitaireApp(winObj, body) {
+      const suits = [
+        { sym: '♠', color: 'black' },
+        { sym: '♥', color: 'red' },
+        { sym: '♣', color: 'black' },
+        { sym: '♦', color: 'red' }
+      ];
+      const ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+
+      let stock = [], waste = [], foundations = [[], [], [], []], tableau = [[], [], [], [], [], [], []];
+      let selected = null; // { source: 'waste'|'tab', colIndex, cardIndex }
+
+      function newDeal() {
+        SoundEngine.click();
+        const deck = [];
+        suits.forEach((s, sIdx) => {
+          ranks.forEach((r, rIdx) => {
+            deck.push({ suit: s.sym, color: s.color, rank: r, val: rIdx + 1, faceUp: false, sIdx });
+          });
+        });
+        for (let i = deck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [deck[i], deck[j]] = [deck[j], deck[i]];
+        }
+        tableau = [[], [], [], [], [], [], []];
+        for (let c = 0; c < 7; c++) {
+          for (let r = 0; r <= c; r++) {
+            const card = deck.pop();
+            if (r === c) card.faceUp = true;
+            tableau[c].push(card);
+          }
+        }
+        stock = deck;
+        waste = [];
+        foundations = [[], [], [], []];
+        selected = null;
+        renderBoard();
+      }
+
+      function drawStock() {
+        SoundEngine.click();
+        selected = null;
+        if (stock.length > 0) {
+          const c = stock.pop();
+          c.faceUp = true;
+          waste.push(c);
+        } else {
+          while (waste.length > 0) {
+            const c = waste.pop();
+            c.faceUp = false;
+            stock.push(c);
+          }
+        }
+        renderBoard();
+      }
+
+      function getSelectedCard() {
+        if (!selected) return null;
+        if (selected.source === 'waste') return waste[waste.length - 1];
+        if (selected.source === 'tab') return tableau[selected.colIndex][selected.cardIndex];
+        return null;
+      }
+
+      function tryMoveToFoundation(fIdx) {
+        const card = getSelectedCard();
+        if (!card) return;
+        // Only top card can go to foundation
+        if (selected.source === 'tab' && selected.cardIndex !== tableau[selected.colIndex].length - 1) return;
+        const pile = foundations[fIdx];
+        const valid = (pile.length === 0 && card.val === 1) ||
+                      (pile.length > 0 && pile[pile.length - 1].suit === card.suit && pile[pile.length - 1].val + 1 === card.val);
+        if (valid) {
+          if (selected.source === 'waste') waste.pop();
+          else {
+            tableau[selected.colIndex].pop();
+            const col = tableau[selected.colIndex];
+            if (col.length > 0) col[col.length - 1].faceUp = true;
+          }
+          pile.push(card);
+          selected = null;
+          SoundEngine.maximize();
+          renderBoard();
+          if (foundations.every(f => f.length === 13)) {
+            showRetroInfo('Solitaire Victory!', 'Вітаємо! Ви успішно склали пасьянс Косинка у Windows Chicago!');
+          }
+        }
+      }
+
+      function tryMoveToTableau(targetCol) {
+        const card = getSelectedCard();
+        if (!card) return;
+        const destPile = tableau[targetCol];
+        const valid = (destPile.length === 0 && card.val === 13) ||
+                      (destPile.length > 0 && destPile[destPile.length - 1].faceUp &&
+                       destPile[destPile.length - 1].color !== card.color &&
+                       destPile[destPile.length - 1].val === card.val + 1);
+        if (valid) {
+          if (selected.source === 'waste') {
+            destPile.push(waste.pop());
+          } else if (selected.source === 'tab' && selected.colIndex !== targetCol) {
+            const movingStack = tableau[selected.colIndex].splice(selected.cardIndex);
+            destPile.push(...movingStack);
+            const srcCol = tableau[selected.colIndex];
+            if (srcCol.length > 0) srcCol[srcCol.length - 1].faceUp = true;
+          }
+          selected = null;
+          SoundEngine.click();
+          renderBoard();
+        }
+      }
+
+      function renderBoard() {
+        const wasteTop = waste[waste.length - 1];
+        body.innerHTML = `
+          <div class="win-menubar">
+            <div class="win-menubar-item" id="${winObj.id}-deal">🃏 <u>D</u>eal New Game</div>
+            <div style="margin-left:auto; font-size:11px; color:#333;">Клікніть карту, потім цільовий стовпець або туз-базу</div>
+          </div>
+          <div class="solitaire-board">
+            <div class="sol-top-row">
+              <div class="sol-group">
+                <div class="card-slot" id="${winObj.id}-stock" title="Draw from Stock">
+                  ${stock.length > 0 ? '<div class="playing-card face-down"></div>' : '↻'}
+                </div>
+                <div class="card-slot" id="${winObj.id}-waste">
+                  ${wasteTop ? `<div class="playing-card ${wasteTop.color} ${selected && selected.source === 'waste' ? 'selected-card' : ''}">
+                    <div>${wasteTop.rank}${wasteTop.suit}</div>
+                    <div style="align-self:center; font-size:18px;">${wasteTop.suit}</div>
+                    <div style="align-self:flex-end;">${wasteTop.rank}${wasteTop.suit}</div>
+                  </div>` : ''}
+                </div>
+              </div>
+              <div class="sol-group">
+                ${foundations.map((f, idx) => {
+                  const top = f[f.length - 1];
+                  return `<div class="card-slot" data-found="${idx}">
+                    ${top ? `<div class="playing-card ${top.color}">
+                      <div>${top.rank}${top.suit}</div>
+                      <div style="align-self:center; font-size:18px;">${top.suit}</div>
+                      <div style="align-self:flex-end;">${top.rank}${top.suit}</div>
+                    </div>` : 'A'}
+                  </div>`;
+                }).join('')}
+              </div>
+            </div>
+            <div class="sol-tableau">
+              ${tableau.map((col, cIdx) => `
+                <div style="display:flex; flex-direction:column; min-height:90px;" data-tcol="${cIdx}">
+                  ${col.length === 0 ? `<div class="card-slot" style="width:100%;">K</div>` : col.map((card, rIdx) => {
+                    const isSel = selected && selected.source === 'tab' && selected.colIndex === cIdx && selected.cardIndex === rIdx;
+                    const marginTop = rIdx === 0 ? '0px' : '-58px';
+                    if (!card.faceUp) {
+                      return `<div class="playing-card face-down" style="width:100%; margin-top:${marginTop};"></div>`;
+                    }
+                    return `<div class="playing-card ${card.color} ${isSel ? 'selected-card' : ''}" data-c="${cIdx}" data-r="${rIdx}" style="width:100%; margin-top:${marginTop};">
+                      <div>${card.rank}${card.suit}</div>
+                      <div style="align-self:center; font-size:16px;">${card.suit}</div>
+                    </div>`;
+                  }).join('')}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+
+        document.getElementById(`${winObj.id}-deal`).onclick = newDeal;
+        document.getElementById(`${winObj.id}-stock`).onclick = drawStock;
+
+        const wasteEl = document.getElementById(`${winObj.id}-waste`);
+        if (wasteTop) {
+          wasteEl.onclick = () => {
+            SoundEngine.click();
+            selected = (selected && selected.source === 'waste') ? null : { source: 'waste' };
+            renderBoard();
+          };
+        }
+
+        body.querySelectorAll('[data-found]').forEach(el => {
+          el.onclick = () => tryMoveToFoundation(Number(el.getAttribute('data-found')));
+        });
+
+        body.querySelectorAll('[data-tcol]').forEach(colEl => {
+          const cIdx = Number(colEl.getAttribute('data-tcol'));
+          colEl.onclick = (e) => {
+            const cardEl = e.target.closest('[data-r]');
+            if (cardEl) {
+              const rIdx = Number(cardEl.getAttribute('data-r'));
+              if (selected && !(selected.source === 'tab' && selected.colIndex === cIdx)) {
+                tryMoveToTableau(cIdx);
+              } else {
+                SoundEngine.click();
+                selected = (selected && selected.source === 'tab' && selected.colIndex === cIdx && selected.cardIndex === rIdx)
+                  ? null
+                  : { source: 'tab', colIndex: cIdx, cardIndex: rIdx };
+                renderBoard();
+              }
+            } else if (selected) {
+              tryMoveToTableau(cIdx);
+            }
+          };
+        });
+      }
+
+      newDeal();
+    }
+
+    /* 8. TASK MANAGER */
+    function buildTaskManagerApp(winObj, body) {
+      function renderTasks() {
+        body.innerHTML = `
+          <div style="padding:8px; display:flex; flex-direction:column; flex:1; gap:8px;">
+            <div style="font-size:11px;">Active Windows &amp; Tasks (Build ${OS.buildMode}):</div>
+            <div class="bevel-in" id="${winObj.id}-list" style="flex:1; overflow-y:auto; padding:2px;">
+              ${OS.windows.map(w => `
+                <div class="task-row" data-wid="${w.id}" style="padding:4px 6px; cursor:pointer; display:flex; justify-content:space-between;">
+                  <span>${w.icon} ${w.title} ${w.minimized ? '(Minimized)' : ''}</span>
+                  <span style="font-family:var(--font-mono); font-size:10px; color:#666;">PID:${w.id.replace('win-','10')}</span>
+                </div>
+              `).join('')}
+            </div>
+            <div style="display:flex; justify-content:space-between; gap:6px;">
+              <button class="win-btn" id="${winObj.id}-sw">Switch To</button>
+              <button class="win-btn" id="${winObj.id}-end">End Task</button>
+              <button class="win-btn" onclick="cascadeWindows()">Cascade</button>
+            </div>
+          </div>
+        `;
+
+        let pickedId = OS.windows.length ? OS.windows[OS.windows.length - 1].id : null;
+        const rows = body.querySelectorAll('.task-row');
+        rows.forEach(r => {
+          if (r.getAttribute('data-wid') === pickedId) {
+            r.style.background = '#000080';
+            r.style.color = '#fff';
+          }
+          r.onclick = () => {
+            pickedId = r.getAttribute('data-wid');
+            rows.forEach(x => { x.style.background = ''; x.style.color = ''; });
+            r.style.background = '#000080';
+            r.style.color = '#fff';
+            SoundEngine.click();
+          };
+        });
+
+        document.getElementById(`${winObj.id}-sw`).onclick = () => {
+          if (pickedId) restoreWindow(pickedId);
+        };
+        document.getElementById(`${winObj.id}-end`).onclick = () => {
+          if (pickedId) closeWindow(pickedId);
+        };
+      }
+      winObj.refreshTasks = renderTasks;
+      renderTasks();
+    }
+
+    function refreshTaskManagerIfOpen() {
+      OS.windows.forEach(w => {
+        if (w.appId === 'taskmgr' && typeof w.refreshTasks === 'function') {
+          w.refreshTasks();
+        }
+      });
+    }
+
+    /* =========================================================================
+       I. SYSTEM MODALS (PERSONALIZATION, FIND, HELP, ABOUT, ERROR, SHUTDOWN)
+       ========================================================================= */
+    function openModal(title, htmlContent) {
+      SoundEngine.click();
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = htmlContent;
+      document.getElementById('modal-overlay').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').style.display = 'none';
+    }
+
+    function showRetroError(msg) {
+      SoundEngine.errorChord();
+      openModal('Windows Chicago Error', `
+        <div style="display:flex; gap:14px; align-items:center; margin-bottom:14px;">
+          <div style="width:32px; height:32px; border-radius:50%; background:#cc0000; color:#fff; font-weight:bold; font-size:20px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">✕</div>
+          <div style="white-space:pre-wrap; line-height:1.4;">${msg}</div>
+        </div>
+        <div style="text-align:center;">
+          <button class="win-btn" style="width:76px;" onclick="closeModal()">OK</button>
+        </div>
+      `);
+    }
+
+    function showRetroInfo(title, msg) {
+      openModal(title, `
+        <div style="display:flex; gap:14px; align-items:flex-start; margin-bottom:14px;">
+          <div style="width:30px; height:30px; border-radius:50%; background:#000080; color:#fff; font-weight:bold; font-size:18px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">i</div>
+          <div style="white-space:pre-wrap; line-height:1.4;">${msg}</div>
+        </div>
+        <div style="text-align:center;">
+          <button class="win-btn" style="width:76px;" onclick="closeModal()">OK</button>
+        </div>
+      `);
+    }
+
+    function openPersonalizationModal() {
+      const presets = [
+        { name: 'Chicago Teal (Default)', c: '#008080' },
+        { name: 'Windows 3.1 Blue', c: '#004080' },
+        { name: 'Slate Grey-Blue', c: '#3a5a78' },
+        { name: 'Classic Forest', c: '#1e5c3a' },
+        { name: 'Burgundy Beta', c: '#661a33' }
+      ];
+      openModal('Desktop Personalization (Wallpaper & Color)', `
+        <div style="margin-bottom:8px;"><b>Background Color (Колір робочого столу):</b></div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">
+          ${presets.map(p => `
+            <button class="win-btn" onclick="applyDesktopStyle('${p.c}', OS.desktopPattern)">
+              <span style="width:12px; height:12px; background:${p.c}; border:1px solid #000; display:inline-block;"></span>
+              ${p.name}
+            </button>
+          `).join('')}
+        </div>
+        <div style="margin-bottom:8px;"><b>Desktop Pattern (Візерунок шпалер):</b></div>
+        <div style="display:flex; gap:6px; margin-bottom:14px;">
+          <button class="win-btn" onclick="applyDesktopStyle(OS.desktopColor, 'none')">None</button>
+          <button class="win-btn" onclick="applyDesktopStyle(OS.desktopColor, 'bricks')">Bricks</button>
+          <button class="win-btn" onclick="applyDesktopStyle(OS.desktopColor, 'grid')">Grid</button>
+          <button class="win-btn" onclick="applyDesktopStyle(OS.desktopColor, 'dots')">Dots</button>
+        </div>
+        <div style="text-align:right;">
+          <button class="win-btn" onclick="closeModal()">OK</button>
+        </div>
+      `);
+    }
+
+    function applyDesktopStyle(color, pattern) {
+      OS.desktopColor = color;
+      OS.desktopPattern = pattern;
+      const desk = document.getElementById('desktop');
+      const login = document.getElementById('login-screen');
+      desk.style.backgroundColor = color;
+      login.style.backgroundColor = color;
+      desk.classList.remove('pattern-bricks', 'pattern-grid', 'pattern-dots');
+      if (pattern !== 'none') desk.classList.add('pattern-' + pattern);
+      SoundEngine.click();
+    }
+
+    function openFindDialog() {
+      openModal('Find: All Files on C:\\', `
+        <div style="display:flex; gap:6px; margin-bottom:10px;">
+          <input class="win-input" id="find-query" type="text" placeholder="Введіть назву файлу (напр. README)..." style="flex:1;" />
+          <button class="win-btn" onclick="runFileSearch()">Find Now</button>
+        </div>
+        <div class="bevel-in" id="find-results" style="height:120px; overflow-y:auto; padding:6px; margin-bottom:10px;">
+          <div style="color:#666;">Натисніть "Find Now" для пошуку файлів у C:\\</div>
+        </div>
+        <div style="text-align:right;">
+          <button class="win-btn" onclick="closeModal()">Close</button>
+        </div>
+      `);
+    }
+
+    function runFileSearch() {
+      SoundEngine.click();
+      const q = document.getElementById('find-query').value.trim().toUpperCase();
+      const resBox = document.getElementById('find-results');
+      const matches = Object.keys(OS.vfs).filter(f => f.includes(q));
+      if (matches.length === 0) {
+        resBox.innerHTML = '<div>0 file(s) found.</div>';
+      } else {
+        resBox.innerHTML = matches.map(f => `
+          <div style="padding:3px; cursor:pointer; border-bottom:1px dotted #ccc;" onclick="closeModal(); openNotepadWithFile('${f}');">
+            📄 <b>C:\\${f}</b> (${OS.vfs[f].length} bytes) — <i>Click to open</i>
+          </div>
+        `).join('');
+      }
+    }
+
+    function openBetaTipsModal() {
+      showRetroInfo(
+        'Windows Chicago Beta Tester Guide',
+        '1. ТРИ КНОПКИ ПУСК (Build 73): Зліва на панелі завдань розміщено 3 окремі системні кнопки (System, Find/Set, Help).\n' +
+        '2. ЗАКРИТТЯ ВІКОН: У режимі Build 73 у вікон немає кнопки [X]. Натисніть квадратик у лівому верхньому куті вікна -> Close або Alt+F4.\n' +
+        '3. ЗГОРТАННЯ В ІКОНКИ: Згорнуті вікна з’являються у вигляді компактних іконок над панеллю завдань зліва.\n' +
+        '4. РУХОМА ПАНЕЛЬ ЗАВДАНЬ: Перетягніть ліву ручку панелі завдань до будь-якого краю екрана!'
+      );
+    }
+
+    function openShortcutsModal() {
+      showRetroInfo(
+        'Keyboard Shortcuts',
+        '• Alt + F4 — Закрити активне вікно (основний спосіб у Build 73)\n' +
+        '• Esc — Закрити відкриті меню / Вийти зі сплячого режиму (Build 122)\n' +
+        '• Подвійний клік по іконці — Запустити програму або відновити згорнуте вікно'
+      );
+    }
+
+    function openAboutModal() {
+      showRetroInfo(
+        'About Microsoft Windows Chicago',
+        `Microsoft(R) Windows Chicago\n` +
+        `Preliminary Beta Release — Build ${OS.buildMode === '73' ? '73g (May 1994)' : '122 (Summer 1994)'}\n` +
+        `Copyright (C) 1981-1994 Microsoft Corp.\n\n` +
+        `User: ${OS.userName}\n` +
+        `System Resources: 89% Free`
+      );
+    }
+
+    function triggerSuspend() {
+      SoundEngine.minimize();
+      document.getElementById('suspend-screen').style.display = 'flex';
+    }
+
+    function wakeFromSuspend() {
+      SoundEngine.maximize();
+      document.getElementById('suspend-screen').style.display = 'none';
+    }
+
+    function triggerShutdown() {
+      SoundEngine.minimize();
+      document.getElementById('shutdown-screen').style.display = 'flex';
+    }
+
+    function restartSystem() {
+      document.getElementById('shutdown-screen').style.display = 'none';
+      document.getElementById('desktop').style.display = 'none';
+      document.getElementById('boot-bar').style.width = '0%';
+      document.getElementById('boot-screen').style.display = 'flex';
+      startBootSequence();
+    }
+
+    /* =========================================================================
+       J. INITIALIZE ON WINDOW LOAD
+       ========================================================================= */
+    window.onload = function () {
+      startBootSequence();
+    };
+  </script>
+</body>
+</html>
