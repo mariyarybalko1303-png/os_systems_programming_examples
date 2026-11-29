@@ -1,0 +1,1862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Windows 8 Milestone 3 — Build 7989 Interactive Simulation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@300;400;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      font-family: 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+    }
+
+    /* Authentic Windows 8 Build 7989 Light-Wave Wallpaper */
+    .win8-wallpaper {
+      background:
+        radial-gradient(ellipse at 18% 82%, rgba(0, 174, 239, 0.72) 0%, transparent 52%),
+        radial-gradient(ellipse at 82% 24%, rgba(62, 198, 224, 0.58) 0%, transparent 50%),
+        radial-gradient(ellipse at 54% 58%, rgba(164, 229, 240, 0.45) 0%, transparent 55%),
+        linear-gradient(135deg, #1b5893 0%, #2d8bc9 36%, #59b6d8 68%, #2167a6 100%);
+    }
+
+    /* Flowing pastel light ribbons on wallpaper */
+    .light-wave {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .light-wave::before {
+      content: "";
+      position: absolute;
+      width: 160%;
+      height: 60%;
+      left: -30%;
+      top: 38%;
+      background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.22) 30%, rgba(186, 246, 255, 0.36) 55%, rgba(255, 228, 179, 0.25) 75%, transparent 100%);
+      transform: rotate(-14deg);
+      filter: blur(18px);
+    }
+    .light-wave::after {
+      content: "";
+      position: absolute;
+      width: 150%;
+      height: 36%;
+      left: -20%;
+      top: 52%;
+      background: linear-gradient(90deg, transparent 0%, rgba(114, 226, 255, 0.35) 40%, rgba(255, 255, 255, 0.28) 65%, transparent 100%);
+      transform: rotate(-9deg);
+      filter: blur(10px);
+    }
+
+    /* Aero Glass Window Frame */
+    .aero-window {
+      background: linear-gradient(180deg, rgba(212, 234, 252, 0.78) 0%, rgba(182, 214, 242, 0.68) 32px, rgba(235, 244, 252, 0.85) 100%);
+      backdrop-filter: blur(14px) saturate(145%);
+      -webkit-backdrop-filter: blur(14px) saturate(145%);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      box-shadow:
+        0 0 0 1px rgba(18, 52, 86, 0.55),
+        0 14px 36px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      border-radius: 7px;
+    }
+
+    .aero-window.inactive {
+      background: linear-gradient(180deg, rgba(226, 236, 245, 0.62) 0%, rgba(208, 222, 235, 0.55) 100%);
+      box-shadow:
+        0 0 0 1px rgba(40, 65, 90, 0.38),
+        0 8px 20px rgba(0, 0, 0, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    }
+
+    /* Aero Glass Caption Buttons */
+    .aero-btn-group {
+      display: flex;
+      border: 1px solid rgba(25, 55, 85, 0.55);
+      border-top: none;
+      border-radius: 0 0 5px 5px;
+      overflow: hidden;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+    }
+    .aero-cap-btn {
+      width: 28px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, rgba(255,255,255,0.55) 0%, rgba(215,232,248,0.35) 50%, rgba(175,205,235,0.45) 100%);
+      border-right: 1px solid rgba(25, 55, 85, 0.4);
+      color: #152b42;
+      font-size: 11px;
+      transition: all 0.12s;
+    }
+    .aero-cap-btn:hover {
+      background: linear-gradient(180deg, rgba(255,255,255,0.85) 0%, rgba(155,215,255,0.75) 50%, rgba(95,175,245,0.8) 100%);
+      box-shadow: inset 0 0 6px rgba(255, 255, 255, 0.9);
+    }
+    .aero-cap-btn.close-btn {
+      width: 44px;
+      border-right: none;
+      background: linear-gradient(180deg, rgba(242, 152, 145, 0.85) 0%, rgba(214, 72, 62, 0.85) 50%, rgba(182, 42, 34, 0.9) 100%);
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+    }
+    .aero-cap-btn.close-btn:hover {
+      background: linear-gradient(180deg, #ff9c94 0%, #f0463a 50%, #c92218 100%);
+      box-shadow: 0 0 10px rgba(240, 70, 58, 0.85);
+    }
+
+    /* Windows 7 / 8 M3 Aero Taskbar */
+    .aero-taskbar {
+      background: linear-gradient(180deg, rgba(34, 74, 114, 0.72) 0%, rgba(16, 42, 70, 0.82) 50%, rgba(10, 28, 48, 0.88) 100%);
+      backdrop-filter: blur(16px) saturate(150%);
+      -webkit-backdrop-filter: blur(16px) saturate(150%);
+      border-top: 1px solid rgba(255, 255, 255, 0.52);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    /* Taskbar Pinned/Active App Button */
+    .tb-item {
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: linear-gradient(180deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.06) 50%, rgba(255,255,255,0.12) 100%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.35);
+      border-radius: 3px;
+      transition: all 0.15s;
+    }
+    .tb-item:hover {
+      background: linear-gradient(180deg, rgba(255,255,255,0.34) 0%, rgba(130,205,255,0.22) 50%, rgba(255,255,255,0.24) 100%);
+      border-color: rgba(255, 255, 255, 0.65);
+    }
+    .tb-item.active {
+      background: linear-gradient(180deg, rgba(255,255,255,0.45) 0%, rgba(145,212,255,0.32) 50%, rgba(255,255,255,0.38) 100%);
+      border-color: rgba(255, 255, 255, 0.85);
+      box-shadow: inset 0 0 8px rgba(255, 255, 255, 0.55), 0 0 6px rgba(100, 195, 255, 0.4);
+    }
+
+    /* Desktop Shortcut Icon */
+    .desktop-icon {
+      border: 1px solid transparent;
+      border-radius: 3px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92), 0 0 6px rgba(0, 0, 0, 0.75);
+    }
+    .desktop-icon:hover {
+      background: rgba(165, 215, 255, 0.24);
+      border-color: rgba(210, 238, 255, 0.55);
+      box-shadow: inset 0 0 6px rgba(255, 255, 255, 0.35);
+    }
+    .desktop-icon.selected {
+      background: rgba(125, 195, 255, 0.38);
+      border-color: rgba(220, 244, 255, 0.85);
+    }
+
+    /* Wallpaper Interactive Puzzle Grid */
+    .puzzle-cell {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      backdrop-filter: blur(4px);
+      transition: transform 0.14s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+    .puzzle-cell:hover {
+      background: rgba(255, 255, 255, 0.28);
+      border-color: rgba(255, 255, 255, 0.72);
+    }
+    .puzzle-cell.filled {
+      background: rgba(25, 92, 152, 0.34);
+      text-shadow: 0 1px 4px rgba(0, 30, 60, 0.65);
+    }
+    .puzzle-cell.empty-slot {
+      background: rgba(8, 35, 65, 0.28);
+      border: 1px dashed rgba(255, 255, 255, 0.38);
+    }
+    .puzzle-cell.selected-cell {
+      background: rgba(255, 255, 255, 0.38);
+      border-color: #fff;
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.8);
+    }
+    .puzzle-cell.solved-glow {
+      background: rgba(56, 211, 159, 0.42);
+      border-color: #a7f3d0;
+      box-shadow: 0 0 14px rgba(52, 211, 153, 0.75);
+    }
+
+    /* Milestone 3 Start Screen (Teal Patterned Background) */
+    .m3-start-screen {
+      background:
+        radial-gradient(circle at 85% 15%, rgba(36, 148, 172, 0.45) 0%, transparent 45%),
+        radial-gradient(circle at 12% 85%, rgba(16, 112, 136, 0.55) 0%, transparent 50%),
+        linear-gradient(135deg, #0b4f64 0%, #116880 50%, #094558 100%);
+    }
+
+    .m3-tile {
+      transition: transform 0.12s ease, outline 0.1s ease, filter 0.15s ease;
+      position: relative;
+    }
+    .m3-tile:hover {
+      outline: 2px solid rgba(255, 255, 255, 0.72);
+      filter: brightness(1.06);
+    }
+    .m3-tile:active {
+      transform: scale(0.97);
+    }
+
+    /* Betta Fish Boot Animations */
+    @keyframes bubbleFloat {
+      0% { transform: translateY(0) scale(0.8); opacity: 0; }
+      25% { opacity: 0.85; }
+      100% { transform: translateY(-95px) scale(1.15); opacity: 0; }
+    }
+    @keyframes spinDots {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .boot-bubble {
+      animation: bubbleFloat 2.8s infinite ease-in;
+    }
+    .win8-spinner {
+      animation: spinDots 1.8s linear infinite;
+    }
+
+    /* Classic Win7/8 Button */
+    .win-classic-btn {
+      background: linear-gradient(180deg, #f2f2f2 0%, #ebebeb 49%, #dddddd 50%, #cfcfcf 100%);
+      border: 1px solid #707070;
+      border-radius: 3px;
+      color: #111;
+      font-size: 12px;
+      padding: 3px 14px;
+      box-shadow: inset 0 1px 0 #fff;
+    }
+    .win-classic-btn:hover {
+      background: linear-gradient(180deg, #eaf6fd 0%, #d9f0fc 49%, #bee6fd 50%, #a7d9f5 100%);
+      border-color: #3c7fb1;
+    }
+    .win-classic-btn:active {
+      background: linear-gradient(180deg, #c2e4f6 0%, #98d1ef 100%);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 12px; height: 12px; }
+    ::-webkit-scrollbar-track { background: #f1f1f1; }
+    ::-webkit-scrollbar-thumb { background: #c1c1c1; border: 2px solid #f1f1f1; border-radius: 6px; }
+    ::-webkit-scrollbar-thumb:hover { background: #9e9e9e; }
+  </style>
+</head>
+<body class="w-screen h-screen overflow-hidden">
+
+  <!-- ==================== 1. BETTA FISH BOOT / REBOOT SCREEN ==================== -->
+  <div id="boot-screen" class="fixed inset-0 z-[9999] bg-black flex flex-col items-center justify-center text-white transition-opacity duration-500">
+    <div class="relative w-72 h-64 flex items-center justify-center">
+      <!-- Rising Bubbles -->
+      <div class="boot-bubble absolute left-20 top-24 w-3 h-3 rounded-full border border-cyan-200/70 bg-cyan-100/20" style="animation-delay: 0.1s;"></div>
+      <div class="boot-bubble absolute left-16 top-28 w-2 h-2 rounded-full border border-cyan-200/80 bg-white/30" style="animation-delay: 0.8s;"></div>
+      <div class="boot-bubble absolute left-24 top-20 w-4 h-4 rounded-full border border-cyan-100/60 bg-cyan-300/15" style="animation-delay: 1.4s;"></div>
+      <div class="boot-bubble absolute left-14 top-22 w-2.5 h-2.5 rounded-full border border-white/60 bg-cyan-200/20" style="animation-delay: 2.0s;"></div>
+
+      <!-- Iconic Build 7989 Cyan-and-Magenta Siamese Fighting Fish (Betta) SVG -->
+      <svg viewBox="0 0 260 200" class="w-64 h-48 drop-shadow-[0_0_18px_rgba(34,211,238,0.35)]">
+        <defs>
+          <linearGradient id="bettaBody" x1="0%" y1="0%" x2="100%" y2="80%">
+            <stop offset="0%" stop-color="#38f2ff" />
+            <stop offset="45%" stop-color="#0ea5e9" />
+            <stop offset="85%" stop-color="#ec4899" />
+            <stop offset="100%" stop-color="#be185d" />
+          </linearGradient>
+          <linearGradient id="bettaFinTop" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.9" />
+            <stop offset="60%" stop-color="#e879f9" stop-opacity="0.85" />
+            <stop offset="100%" stop-color="#f43f5e" stop-opacity="0.7" />
+          </linearGradient>
+          <linearGradient id="bettaFinTail" x1="0%" y1="50%" x2="100%" y2="50%">
+            <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.92" />
+            <stop offset="55%" stop-color="#d946ef" stop-opacity="0.85" />
+            <stop offset="100%" stop-color="#fb7185" stop-opacity="0.65" />
+          </linearGradient>
+        </defs>
+        <!-- Dorsal Top Fin -->
+        <path d="M105,78 C115,35 162,22 192,42 C182,58 175,68 164,78 Z" fill="url(#bettaFinTop)" />
+        <!-- Flowing Tail Fin -->
+        <path d="M155,82 C192,52 238,54 245,88 C248,108 232,126 242,142 C215,152 178,136 152,110 Z" fill="url(#bettaFinTail)" />
+        <!-- Ventral / Anal Flowing Fin -->
+        <path d="M98,112 C112,155 156,174 188,158 C176,138 166,124 152,108 Z" fill="url(#bettaFinTop)" />
+        <!-- Pectoral Delicate Fin -->
+        <path d="M88,102 C104,114 114,132 96,138 C84,134 80,116 88,102 Z" fill="#67e8f9" opacity="0.75" />
+        <!-- Main Sleek Body -->
+        <path d="M52,96 C66,76 112,70 162,84 C168,94 166,104 156,112 C112,120 68,114 52,96 Z" fill="url(#bettaBody)" />
+        <!-- Gill & Eye Detail -->
+        <path d="M78,82 C84,92 84,102 77,110" stroke="#083344" stroke-width="2" fill="none" opacity="0.65" />
+        <circle cx="65" cy="92" r="3.6" fill="#090d16" />
+        <circle cx="64" cy="91" r="1.3" fill="#ffffff" />
+      </svg>
+    </div>
+
+    <!-- Spinning Dots + Status Text -->
+    <div class="flex flex-col items-center mt-2">
+      <div class="win8-spinner w-7 h-7 relative mb-4">
+        <span class="absolute top-0 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-white"></span>
+        <span class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-white/85"></span>
+        <span class="absolute top-1/2 right-0 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-white/65"></span>
+        <span class="absolute bottom-1 right-1 w-1.5 h-1.5 rounded-full bg-white/45"></span>
+        <span class="absolute bottom-0 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-white/25"></span>
+      </div>
+      <div id="boot-status-text" class="text-lg font-light tracking-wide text-white/95">Welcome</div>
+      <div id="boot-sub-text" class="text-xs text-cyan-300/75 mt-1">Build 7989.winmain.110421-1825</div>
+    </div>
+
+    <button onclick="finishBoot()" class="mt-8 px-4 py-1.5 text-xs bg-white/10 hover:bg-white/20 border border-white/25 rounded text-white/80 transition">
+      Skip Boot Animation
+    </button>
+  </div>
+
+  <!-- ==================== 2. MAIN DESKTOP ENVIRONMENT ==================== -->
+  <div id="desktop" class="relative w-full h-full win8-wallpaper overflow-hidden">
+    <div class="light-wave"></div>
+
+    <!-- Subtle Build State Status Pill (Top-Right for Easy Testing) -->
+    <div class="absolute top-2.5 right-3 z-30 flex items-center gap-2 bg-slate-900/55 backdrop-blur-md border border-white/25 px-3 py-1 rounded-full text-[11px] text-white shadow-lg">
+      <span id="state-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+      <span id="state-label">Build 7989: Locked (Default)</span>
+      <button onclick="openApp('metroUnlocker')" class="ml-1 px-2 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-cyan-200 font-medium transition">
+        Toggle Redpill
+      </button>
+    </div>
+
+    <!-- ==================== INTERACTIVE WALLPAPER PUZZLE ("shhh... let's not leak our hard work") ==================== -->
+    <div id="wallpaper-puzzle-wrapper" class="absolute top-5 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center">
+      <!-- Subtle Integrated Controls above grid -->
+      <div class="flex items-center gap-1.5 mb-1.5 px-2.5 py-0.5 rounded-full bg-sky-950/35 border border-white/20 backdrop-blur-sm text-[11px] text-white/90">
+        <button id="btn-mode-slide" onclick="setPuzzleMode('slide')" class="px-2 py-0.5 rounded-full bg-white/25 font-semibold text-white transition">Slide Tiles</button>
+        <button id="btn-mode-word" onclick="setPuzzleMode('word')" class="px-2 py-0.5 rounded-full hover:bg-white/15 text-white/80 transition">Word Grid</button>
+        <span class="text-white/30">|</span>
+        <span id="puzzle-stats" class="text-cyan-100/90 px-1">Moves: 0</span>
+        <button onclick="shufflePuzzle()" class="px-1.5 py-0.5 rounded hover:bg-white/20 text-white/90" title="Shuffle Tiles">Shuffle</button>
+        <button onclick="hintOrSolvePuzzle()" class="px-1.5 py-0.5 rounded hover:bg-white/20 text-amber-200" title="Show Hint / Solve">Hint</button>
+      </div>
+
+      <!-- Authentic 7x7 Translucent Blue/White Letter Grid -->
+      <div id="puzzle-grid" class="grid grid-cols-7 gap-[2px] p-1 bg-white/15 border border-white/40 shadow-[0_8px_32px_rgba(0,30,65,0.28)] backdrop-blur-xs">
+        <!-- Rendered dynamically by JS -->
+      </div>
+
+      <!-- Iconic Caption Directly Below Grid -->
+      <div id="puzzle-caption" class="mt-2 px-4 py-1 rounded text-[19px] sm:text-[22px] font-light tracking-wide text-white/95 drop-shadow-[0_2px_8px_rgba(0,35,75,0.75)] transition-all">
+        shhh... let's not leak our hard work
+      </div>
+      <div id="puzzle-feedback" class="h-4 text-[11px] text-cyan-100 font-medium drop-shadow"></div>
+    </div>
+
+    <!-- ==================== DESKTOP SHORTCUT ICONS (LEFT COLUMN) ==================== -->
+    <div id="desktop-icons" class="relative z-20 p-3 flex flex-col gap-2 w-24">
+      <!-- Computer (Shown prominently or accessible) -->
+      <div onclick="selectIcon(this)" ondblclick="openApp('explorer', 'Computer')" class="desktop-icon flex flex-col items-center p-1.5 cursor-pointer text-center">
+        <div class="w-10 h-10 flex items-center justify-center mb-1">
+          <svg viewBox="0 0 48 48" class="w-9 h-9 drop-shadow">
+            <rect x="6" y="8" width="36" height="24" rx="2" fill="#1e3a5f" stroke="#bae6fd" stroke-width="2"/>
+            <rect x="9" y="11" width="30" height="18" fill="url(#monGrad)"/>
+            <path d="M18,32 L30,32 L33,38 L15,38 Z" fill="#cbd5e1" stroke="#475569" stroke-width="1"/>
+            <defs>
+              <linearGradient id="monGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#38bdf8"/>
+                <stop offset="100%" stop-color="#1d4ed8"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <span class="text-[11px] text-white leading-tight">Computer</span>
+      </div>
+
+      <!-- Recycle Bin -->
+      <div onclick="selectIcon(this)" ondblclick="openApp('recycleBin')" class="desktop-icon flex flex-col items-center p-1.5 cursor-pointer text-center">
+        <div class="w-10 h-10 flex items-center justify-center mb-1">
+          <svg viewBox="0 0 48 48" class="w-9 h-9 drop-shadow">
+            <path d="M13,14 L35,14 L32,41 C32,42.5 30.5,43 29,43 L19,43 C17.5,43 16,42.5 16,41 Z" fill="rgba(224,242,254,0.85)" stroke="#7dd3fc" stroke-width="1.5"/>
+            <ellipse cx="24" cy="14" rx="11" ry="3" fill="#bae6fd" stroke="#0284c7" stroke-width="1.2"/>
+            <path d="M20,23 L24,19 L28,23 M24,19 L24,33" stroke="#0369a1" stroke-width="2" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span class="text-[11px] text-white leading-tight">Recycle Bin</span>
+      </div>
+
+      <!-- Metro Unlocker (Redpill Tool from Video) -->
+      <div onclick="selectIcon(this)" ondblclick="openApp('metroUnlocker')" class="desktop-icon flex flex-col items-center p-1.5 cursor-pointer text-center">
+        <div class="w-10 h-10 rounded bg-[#2d1657] border border-purple-300/70 shadow-md flex items-center justify-center mb-1 relative">
+          <svg viewBox="0 0 36 36" class="w-7 h-7">
+            <path d="M12,15 V11 A6,6 0 0 1 24,11" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="9" y="15" width="18" height="14" rx="2" fill="#ffffff"/>
+            <circle cx="18" cy="21" r="2" fill="#2d1657"/>
+            <path d="M18,22 V25" stroke="#2d1657" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <!-- Mini UAC Shield -->
+          <div class="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-xs border border-white overflow-hidden grid grid-cols-2">
+            <div class="bg-blue-600"></div><div class="bg-amber-400"></div>
+            <div class="bg-amber-400"></div><div class="bg-blue-600"></div>
+          </div>
+        </div>
+        <span class="text-[11px] text-white leading-tight break-words w-full">MetroUnlocker</span>
+      </div>
+
+      <!-- Notepad -->
+      <div onclick="selectIcon(this)" ondblclick="openApp('notepad')" class="desktop-icon flex flex-col items-center p-1.5 cursor-pointer text-center">
+        <div class="w-10 h-10 flex items-center justify-center mb-1">
+          <svg viewBox="0 0 48 48" class="w-9 h-9 drop-shadow">
+            <rect x="11" y="7" width="26" height="34" rx="2" fill="#f8fafc" stroke="#38bdf8" stroke-width="1.5"/>
+            <rect x="11" y="7" width="26" height="6" rx="1" fill="#0284c7"/>
+            <line x1="15" y1="19" x2="33" y2="19" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="15" y1="25" x2="33" y2="25" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="15" y1="31" x2="27" y2="31" stroke="#94a3b8" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <span class="text-[11px] text-white leading-tight">Notepad</span>
+      </div>
+
+      <!-- System Properties -->
+      <div onclick="selectIcon(this)" ondblclick="openApp('sysProps')" class="desktop-icon flex flex-col items-center p-1.5 cursor-pointer text-center">
+        <div class="w-10 h-10 flex items-center justify-center mb-1">
+          <svg viewBox="0 0 48 48" class="w-9 h-9 drop-shadow">
+            <rect x="8" y="10" width="32" height="28" rx="3" fill="#0369a1" stroke="#bae6fd" stroke-width="1.5"/>
+            <circle cx="24" cy="24" r="8" fill="#38bdf8" stroke="#fff" stroke-width="1.5"/>
+            <text x="24" y="28" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">i</text>
+          </svg>
+        </div>
+        <span class="text-[11px] text-white leading-tight">System Info</span>
+      </div>
+    </div>
+
+    <!-- ==================== AUTHENTIC RIGHT-SIDE CONFIDENTIAL WATERMARK ==================== -->
+    <div class="pointer-events-none absolute right-6 top-[43%] z-10 max-w-[335px] text-left text-white/90 drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]">
+      <div class="text-[14px] font-semibold tracking-tight mb-0.5">Microsoft Confidential</div>
+      <p class="text-[11px] leading-[1.35] text-white/85">
+        Unauthorized use or disclosure in any manner may result in disciplinary action up to and including termination of employment (in the case of employees), termination of an assignment or contract (in the case of contingent staff), and potential civil and criminal liability.
+      </p>
+    </div>
+
+    <!-- Bottom-Right Evaluation Build Watermark -->
+    <div class="pointer-events-none absolute right-3 bottom-12 z-10 text-right text-white/95 text-[11.5px] leading-snug drop-shadow-[0_1px_2px_rgba(0,0,0,0.75)]">
+      <div>Microsoft Pre-release Windows Operating System</div>
+      <div>Evaluation copy. Build 7989.winmain.110421-1825.615974c7346f7374</div>
+    </div>
+
+    <!-- ==================== LEFT-EDGE SLIDE-OUT TABLET INPUT TAB (AS SEEN IN VIDEO) ==================== -->
+    <div onclick="toggleTouchKeyboard()" title="Tablet PC Input Panel" class="fixed left-0 top-[44%] z-30 w-3.5 h-24 bg-slate-100/85 hover:w-6 hover:bg-white border border-l-0 border-slate-500/70 rounded-r shadow-lg cursor-pointer flex items-center justify-center transition-all group">
+      <div class="w-1 h-10 rounded-full bg-slate-500/70 group-hover:bg-sky-600"></div>
+    </div>
+
+    <!-- ==================== WINDOWS CONTAINER (DRAGGABLE AERO WINDOWS) ==================== -->
+    <div id="windows-layer" class="absolute inset-0 bottom-10 pointer-events-none z-20">
+      <!-- Dynamic Windows Injected Here -->
+    </div>
+
+    <!-- ==================== FLOATING TABLET PC INPUT PANEL (BLACK IN LOCKED / WHITE IN REDPILL) ==================== -->
+    <div id="touch-keyboard" class="hidden fixed bottom-12 left-1/2 -translate-x-1/2 z-40 w-[94vw] max-w-[740px] rounded-md shadow-2xl border transition-colors duration-300">
+      <!-- Keyboard Title/Drag Bar -->
+      <div id="kb-header" class="flex items-center justify-between px-3 py-1.5 text-xs border-b cursor-move">
+        <div class="flex items-center gap-2">
+          <span id="kb-title" class="font-medium">Tablet PC Input Panel</span>
+          <span id="kb-badge" class="px-1.5 py-0.2 rounded text-[10px] bg-sky-500/20 text-sky-300">Touch Mode</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="kb-split-btn" onclick="toggleSplitKeyboard()" class="px-2 py-0.5 rounded text-[11px] border border-current/25 hover:opacity-80">Split</button>
+          <button onclick="toggleTouchKeyboard()" class="px-2 py-0.5 rounded text-xs font-bold bg-red-600 text-white hover:bg-red-500">✕</button>
+        </div>
+      </div>
+      <!-- Keyboard Keys Container -->
+      <div id="kb-keys" class="p-2.5 flex flex-col gap-1.5"></div>
+    </div>
+
+    <!-- ==================== CLASSIC WINDOWS 7 START MENU (LOCKED STATE) ==================== -->
+    <div id="classic-start-menu" class="hidden fixed bottom-10 left-0 z-50 w-[395px] max-w-[95vw] rounded-tr-lg overflow-hidden aero-window shadow-2xl border border-white/80">
+      <div class="flex h-[410px]">
+        <!-- Left White Programs List -->
+        <div class="w-[62%] bg-white m-1.5 mr-0 rounded border border-slate-300 flex flex-col justify-between p-1.5 text-xs text-slate-800">
+          <div id="classic-programs-list" class="flex flex-col gap-0.5 overflow-y-auto">
+            <button onclick="openApp('metroUnlocker'); closeAllMenus();" class="flex items-center gap-2.5 p-1.5 rounded hover:bg-sky-100 text-left font-medium text-purple-950">
+              <span class="w-6 h-6 rounded bg-[#2d1657] text-white flex items-center justify-center text-xs">🔓</span>
+              <span>Metro Unlocker (Redpill)</span>
+            </button>
+            <button onclick="openApp('explorer', 'Libraries'); closeAllMenus();" class="flex items-center gap-2.5 p-1.5 rounded hover:bg-sky-100 text-left">
+              <span class="w-6 h-6 flex items-center justify-center text-base">📁</span>
+              <span>Windows Explorer</span>
+            </button>
+            <button onclick="openApp('ie'); closeAllMenus();" class="flex items-center gap-2.5 p-1.5 rounded hover:bg-sky-100 text-left">
+              <span class="w-6 h-6 flex items-center justify-center text-base text-sky-600 font-bold">e</span>
+              <span>Internet Explorer</span>
+            </button>
+            <button onclick="openApp('notepad'); closeAllMenus();" class="flex items-center gap-2.5 p-1.5 rounded hover:bg-sky-100 text-left">
+              <span class="w-6 h-6 flex items-center justify-center text-base">📝</span>
+              <span>Notepad</span>
+            </button>
+            <button onclick="toggleTouchKeyboard(); closeAllMenus();" class="flex items-center gap-2.5 p-1.5 rounded hover:bg-sky-100 text-left">
+              <span class="w-6 h-6 flex items-center justify-center text-base">⌨️</span>
+              <span>Tablet PC Input Panel</span>
+            </button>
+            <button onclick="openApp('gimmefish'); closeAllMenus();" class="flex items-center gap-2.5 p-1.5 rounded hover:bg-sky-100 text-left">
+              <span class="w-6 h-6 flex items-center justify-center text-base">🐟</span>
+              <span>C:\Temp\gimmefish.jpg</span>
+            </button>
+          </div>
+
+          <div class="border-t border-slate-200 pt-1.5">
+            <div class="text-[11px] text-slate-600 px-2 py-1 hover:bg-sky-100 rounded cursor-pointer flex items-center justify-between" onclick="openApp('explorer', 'Computer'); closeAllMenus();">
+              <span>▸ All Programs</span>
+            </div>
+            <div class="mt-1 relative">
+              <input id="classic-search" type="text" placeholder="Search programs and files" onkeydown="if(event.key==='Enter'){openApp('explorer','Computer');closeAllMenus();}" class="w-full px-2.5 py-1 text-xs italic border border-slate-300 rounded bg-slate-50 focus:outline-none focus:border-sky-500 focus:not-italic"/>
+              <span class="absolute right-2 top-1 text-slate-400 text-xs">🔍</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Translucent Aero Links Column -->
+        <div class="w-[38%] p-2.5 flex flex-col justify-between text-xs text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]">
+          <div class="flex flex-col gap-1">
+            <!-- User Avatar Box -->
+            <div class="flex justify-center mb-2">
+              <div class="w-12 h-12 rounded border-2 border-white/80 bg-gradient-to-br from-sky-200 to-blue-600 shadow-md flex items-center justify-center text-2xl" id="classic-menu-avatar">
+                👤
+              </div>
+            </div>
+            <div class="font-semibold text-center mb-1 text-white">user</div>
+            <button onclick="openApp('explorer', 'Documents'); closeAllMenus();" class="text-left px-2 py-1 rounded hover:bg-white/20">Documents</button>
+            <button onclick="openApp('explorer', 'Pictures'); closeAllMenus();" class="text-left px-2 py-1 rounded hover:bg-white/20">Pictures</button>
+            <button onclick="openApp('explorer', 'Computer'); closeAllMenus();" class="text-left px-2 py-1 rounded hover:bg-white/20">Computer</button>
+            <div class="border-t border-white/25 my-1"></div>
+            <button onclick="openApp('controlPanel'); closeAllMenus();" class="text-left px-2 py-1 rounded hover:bg-white/20">Control Panel</button>
+            <button onclick="openApp('sysProps'); closeAllMenus();" class="text-left px-2 py-1 rounded hover:bg-white/20">System Properties</button>
+          </div>
+
+          <div class="flex items-center gap-1">
+            <button onclick="triggerReboot('Shutting down...')" class="flex-1 py-1 px-2 rounded bg-white/20 hover:bg-white/35 border border-white/40 text-center font-medium">
+              Shut down
+            </button>
+            <button onclick="triggerReboot('Restarting...')" title="Restart" class="py-1 px-2 rounded bg-white/20 hover:bg-white/35 border border-white/40">
+              ↻
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MILESTONE 3 FULL-SCREEN START SCREEN (UNLOCKED REDPILL STATE) ==================== -->
+    <div id="m3-start-screen" class="hidden fixed inset-0 z-50 m3-start-screen text-white flex flex-col justify-between p-8 sm:p-14 transition-all duration-300">
+      <!-- Top Header ("Start" + User Tile) -->
+      <div class="flex items-center justify-between">
+        <h1 class="text-4xl sm:text-5xl font-light tracking-tight text-white/95">Start</h1>
+        <div onclick="toggleM3StartScreen(false); toggleUserTrayMenu();" class="flex items-center gap-3 cursor-pointer hover:bg-white/10 p-2 rounded transition">
+          <span class="text-lg font-light">user</span>
+          <div id="m3-start-avatar" class="w-10 h-10 bg-sky-200/30 border border-white/50 flex items-center justify-center text-xl">
+            👤
+          </div>
+        </div>
+      </div>
+
+      <!-- Tiles Grid -->
+      <div class="my-auto py-6 overflow-x-auto">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 max-w-[760px]">
+          <!-- Windows Explorer Tile -->
+          <div oncontextmenu="showTileContext(event, 'Windows Explorer')" onclick="toggleM3StartScreen(false); openApp('explorer', 'Libraries');" class="m3-tile h-28 bg-[#257489] p-3.5 flex flex-col justify-between cursor-pointer shadow-md">
+            <span class="text-sm font-normal">Windows Explorer</span>
+            <div class="text-3xl">📁</div>
+          </div>
+
+          <!-- Computer Tile -->
+          <div oncontextmenu="showTileContext(event, 'Computer')" onclick="toggleM3StartScreen(false); openApp('explorer', 'Computer');" class="m3-tile h-28 bg-[#257489] p-3.5 flex flex-col justify-between cursor-pointer shadow-md">
+            <span class="text-sm font-normal">Computer</span>
+            <div class="text-3xl">🖥️</div>
+          </div>
+
+          <!-- Internet Explorer Tile -->
+          <div oncontextmenu="showTileContext(event, 'Internet Explorer')" onclick="toggleM3StartScreen(false); openApp('ie');" class="m3-tile h-28 bg-[#1d6fa5] p-3.5 flex flex-col justify-between cursor-pointer shadow-md">
+            <span class="text-sm font-normal">Internet Explorer</span>
+            <div class="text-3xl font-bold text-cyan-200">e</div>
+          </div>
+
+          <!-- Metro Unlocker Tile -->
+          <div oncontextmenu="showTileContext(event, 'Metro Unlocker')" onclick="toggleM3StartScreen(false); openApp('metroUnlocker');" class="m3-tile h-28 bg-[#4a2574] p-3.5 flex flex-col justify-between cursor-pointer shadow-md">
+            <span class="text-sm font-normal">Metro Unlocker</span>
+            <div class="text-3xl">🔓</div>
+          </div>
+
+          <!-- Control Panel Tile -->
+          <div oncontextmenu="showTileContext(event, 'Control Panel')" onclick="toggleM3StartScreen(false); openApp('controlPanel');" class="m3-tile h-28 bg-[#257489] p-3.5 flex flex-col justify-between cursor-pointer shadow-md">
+            <span class="text-sm font-normal">Control Panel</span>
+            <div class="text-3xl">⚙️</div>
+          </div>
+
+          <!-- Notepad Tile -->
+          <div oncontextmenu="showTileContext(event, 'Notepad')" onclick="toggleM3StartScreen(false); openApp('notepad');" class="m3-tile h-28 bg-[#1e6a7d] p-3.5 flex flex-col justify-between cursor-pointer shadow-md">
+            <span class="text-sm font-normal">Notepad</span>
+            <div class="text-3xl">📝</div>
+          </div>
+
+          <!-- Wide Live-Preview Desktop Tile (Exact Build 7989 style!) -->
+          <div oncontextmenu="showTileContext(event, 'Desktop')" onclick="toggleM3StartScreen(false)" class="m3-tile col-span-2 h-28 win8-wallpaper border border-white/30 p-3 flex flex-col justify-between cursor-pointer shadow-md overflow-hidden relative">
+            <div class="mx-auto w-14 h-10 grid grid-cols-4 gap-[1px] opacity-80">
+              <div class="bg-white/30"></div><div class="bg-sky-900/50"></div><div class="bg-white/30"></div><div class="bg-sky-900/50"></div>
+              <div class="bg-sky-900/50"></div><div class="bg-white/40"></div><div class="bg-sky-900/50"></div><div class="bg-white/30"></div>
+              <div class="bg-white/30"></div><div class="bg-sky-900/50"></div><div class="bg-white/40"></div><div class="bg-sky-900/50"></div>
+            </div>
+            <span class="text-xs font-medium drop-shadow">Desktop</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Bar ("Windows is not activated" notice + Share/Easter Egg trigger) -->
+      <div class="flex flex-wrap items-center justify-between gap-4 text-xs text-white/85">
+        <div class="flex items-center gap-2">
+          <button onclick="toggleM3StartScreen(false); openApp('gimmefish');" class="px-3 py-1.5 bg-white/15 hover:bg-white/25 border border-white/30 rounded text-white flex items-center gap-1.5 transition">
+            <span>🔗</span>
+            <span>Share (Test Anti-Leak)</span>
+          </button>
+          <span class="text-white/60 hidden sm:inline">Tip: Right-click any tile for Milestone 3 options</span>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <span class="text-amber-300 text-lg">🔑</span>
+          <div>
+            <div class="font-semibold text-sm text-white">Windows is not activated</div>
+            <div class="text-white/75">Search for Action Center in Control Panel to learn how to activate Windows.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Milestone 3 Right-Click Tile Context Popup -->
+      <div id="m3-tile-context" class="hidden fixed z-[60] w-56 bg-white text-slate-900 shadow-2xl border border-slate-300 py-1.5 text-sm">
+        <div id="m3-ctx-title" class="px-4 py-1 text-xs font-semibold text-slate-400 border-b border-slate-100 mb-1">Tile Options</div>
+        <button onclick="hideTileContext(); showToast('Tile resized in Milestone 3 Start Screen.');" class="w-full text-left px-4 py-1.5 hover:bg-sky-100">Smaller</button>
+        <button onclick="hideTileContext(); showToast('Unpinned from Start.');" class="w-full text-left px-4 py-1.5 hover:bg-sky-100">Unpin from Start</button>
+        <button onclick="hideTileContext(); toggleM3StartScreen(false); openApp('gimmefish');" class="w-full text-left px-4 py-1.5 hover:bg-sky-100 font-medium text-sky-800">Share this application link</button>
+        <button onclick="hideTileContext(); showToast('System component cannot be uninstalled in Build 7989.');" class="w-full text-left px-4 py-1.5 hover:bg-sky-100 text-red-700">Uninstall</button>
+      </div>
+    </div>
+
+    <!-- ==================== MILESTONE 3 USER TILE POPUP (BOTTOM-RIGHT TRAY) ==================== -->
+    <div id="user-tray-popup" class="hidden fixed bottom-11 right-2 z-50 w-64 aero-window p-3 text-xs text-slate-900 shadow-2xl">
+      <div class="flex justify-between items-start gap-3">
+        <div class="flex flex-col gap-1.5 flex-1">
+          <div class="font-semibold text-sm text-slate-900 pb-1 border-b border-slate-400/40">ramtech1</div>
+          <button onclick="closeAllMenus(); openApp('controlPanel');" class="text-left px-2 py-1 rounded hover:bg-sky-500/20 text-sky-950 font-medium">My Settings</button>
+          <button onclick="closeAllMenus(); openApp('myLook');" class="text-left px-2 py-1 rounded hover:bg-sky-500/20 text-sky-950 font-medium">My Look</button>
+          <div class="border-t border-slate-400/40 my-0.5"></div>
+          <button onclick="closeAllMenus(); triggerReboot('Switching user...');" class="text-left px-2 py-1 rounded hover:bg-sky-500/20">Switch user</button>
+          <button onclick="closeAllMenus(); triggerReboot('Logging off...');" class="text-left px-2 py-1 rounded hover:bg-sky-500/20">Log off</button>
+          <button onclick="closeAllMenus(); triggerReboot('Locking PC...');" class="text-left px-2 py-1 rounded hover:bg-sky-500/20">Lock PC</button>
+        </div>
+        <div id="tray-popup-avatar" class="w-16 h-16 rounded border-2 border-white bg-gradient-to-br from-sky-100 to-sky-400 shadow flex items-center justify-center text-3xl">
+          👤
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 3. WINDOWS 7 / 8 M3 TASKBAR ==================== -->
+    <div class="aero-taskbar fixed bottom-0 left-0 right-0 h-10 z-40 flex items-center justify-between px-1.5">
+      <!-- Left: Start Orb + Pinned & Running Windows -->
+      <div class="flex items-center gap-1.5 h-full">
+        <!-- Windows Start Orb -->
+        <button id="start-orb-btn" onclick="handleStartButtonClick(event)" title="Start" class="w-9 h-9 rounded-full flex items-center justify-center relative group focus:outline-none">
+          <div class="w-8 h-8 rounded-full bg-gradient-to-b from-sky-300 via-sky-600 to-blue-950 border border-white/80 shadow-[0_0_10px_rgba(56,189,248,0.75)] group-hover:shadow-[0_0_15px_rgba(125,211,252,1)] flex items-center justify-center transition">
+            <!-- 4-Pane Windows Flag -->
+            <div class="grid grid-cols-2 gap-[1.5px] w-4 h-4 -skew-x-6">
+              <span class="bg-[#f25022] rounded-tl-[1px]"></span>
+              <span class="bg-[#7fba00] rounded-tr-[1px]"></span>
+              <span class="bg-[#00a4ef] rounded-bl-[1px]"></span>
+              <span class="bg-[#ffb900] rounded-br-[1px]"></span>
+            </div>
+          </div>
+        </button>
+
+        <!-- Pinned Quick Launch Icons -->
+        <button onclick="openApp('ie')" title="Internet Explorer" class="tb-item w-9 h-8 flex items-center justify-center text-sky-200 font-bold text-lg">
+          e
+        </button>
+        <button onclick="openApp('explorer', 'Libraries')" title="Windows Explorer" class="tb-item w-9 h-8 flex items-center justify-center text-base">
+          📁
+        </button>
+        <button onclick="openApp('metroUnlocker')" title="Metro Unlocker" class="tb-item w-9 h-8 flex items-center justify-center text-sm">
+          🔓
+        </button>
+
+        <div class="h-6 w-[1px] bg-white/25 mx-0.5"></div>
+
+        <!-- Active Open Window Buttons -->
+        <div id="taskbar-windows" class="flex items-center gap-1 overflow-x-auto max-w-[46vw] sm:max-w-[58vw]"></div>
+      </div>
+
+      <!-- Right: System Tray (Tablet PC Input Panel, Network, Sound, Clock, User Tile) -->
+      <div class="flex items-center gap-2 h-full pr-1 text-white text-xs">
+        <!-- Tablet PC Input Panel Icon (Highlighted in Video!) -->
+        <button onclick="toggleTouchKeyboard()" title="Tablet PC Input Panel" class="px-1.5 py-1 rounded hover:bg-white/20 flex items-center justify-center border border-transparent hover:border-white/30">
+          <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current text-cyan-100">
+            <rect x="2" y="5" width="20" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M5,9 h2 M9,9 h2 M13,9 h2 M17,9 h2 M5,12 h2 M9,12 h2 M13,12 h2 M17,12 h2 M7,15 h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <!-- Action Center Flag -->
+        <button onclick="showToast('Action Center: Windows is not activated (Build 7989 Evaluation).')" title="Action Center" class="hidden sm:flex px-1 py-1 rounded hover:bg-white/20">
+          🏳️
+        </button>
+
+        <!-- Network & Volume -->
+        <span title="Internet access" class="hidden sm:inline opacity-90">🖥️</span>
+        <span title="Speakers: 100%" class="hidden sm:inline opacity-90">🔊</span>
+
+        <!-- Clock & Build Date (9/12/2022 from video or live time) -->
+        <div class="text-right leading-tight px-1 cursor-default" title="Build 7989 System Clock">
+          <div id="tray-time" class="text-[11px]">6:05 AM</div>
+          <div id="tray-date" class="text-[10.5px] text-white/90">9/12/2022</div>
+        </div>
+
+        <!-- Milestone 3 User Account Tile in System Tray -->
+        <button id="tray-user-btn" onclick="handleTrayUserClick(event)" title="ramtech1 (User Account Tile)" class="w-7 h-7 rounded-xs border border-white/50 bg-sky-200/25 hover:bg-sky-200/45 flex items-center justify-center text-sm transition">
+          <span id="tray-avatar-icon">👤</span>
+        </button>
+
+        <!-- Show Desktop Sliver -->
+        <button onclick="minimizeAllWindows()" title="Show desktop" class="w-2.5 h-full border-l border-white/40 bg-white/10 hover:bg-white/30 ml-0.5"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Banner -->
+  <div id="os-toast" class="hidden fixed bottom-14 right-4 z-[70] aero-window px-4 py-2.5 text-xs text-slate-900 shadow-xl max-w-xs border-l-4 border-l-sky-600">
+    <div class="font-semibold text-sky-950 mb-0.5">Windows 8 Build 7989</div>
+    <div id="os-toast-msg" class="text-slate-800"></div>
+  </div>
+
+  <script>
+    // ==================== GLOBAL OS STATE ====================
+    const osState = {
+      redpillUnlocked: false, // false = Default Build 7989 Locked; true = Unlocked Milestone 3
+      avatar: '👤',
+      windows: [],
+      activeWindowId: null,
+      zCounter: 100,
+      kbVisible: false,
+      kbSplit: false,
+      activeInputId: null,
+      explorerPath: 'Libraries',
+      explorerRibbonTab: 'Home',
+      explorerFileMenuOpen: false,
+      recycleBinEmpty: false
+    };
+
+    // ==================== 1. BOOT SEQUENCE ====================
+    function finishBoot() {
+      const bootEl = document.getElementById('boot-screen');
+      bootEl.style.opacity = '0';
+      setTimeout(() => {
+        bootEl.classList.add('hidden');
+      }, 450);
+    }
+
+    function triggerReboot(statusMsg = 'Restarting...') {
+      const bootEl = document.getElementById('boot-screen');
+      document.getElementById('boot-status-text').textContent = statusMsg;
+      bootEl.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        bootEl.style.opacity = '1';
+      });
+      setTimeout(() => {
+        document.getElementById('boot-status-text').textContent = 'Welcome';
+      }, 950);
+      setTimeout(() => {
+        finishBoot();
+      }, 1900);
+    }
+
+    window.addEventListener('load', () => {
+      initPuzzle();
+      renderKeyboard();
+      updateClock();
+      setInterval(updateClock, 15000);
+      // Auto-finish boot after 2.4s (or user can click Skip)
+      setTimeout(finishBoot, 2400);
+    });
+
+    function updateClock() {
+      const now = new Date();
+      let h = now.getHours();
+      const m = String(now.getMinutes()).padStart(2, '0');
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      document.getElementById('tray-time').textContent = `${h}:${m} ${ampm}`;
+    }
+
+    // ==================== 2. INTERACTIVE WALLPAPER PUZZLE ====================
+    // Authentic 7x7 Build 7989 letter distribution
+    const INITIAL_PUZZLE_GRID = [
+      '',  '',  '',  'D', '',  'T', 'Z',
+      '',  '',  'D', '',  'O', 'S', '',
+      'Z', '',  'O', '',  'Q', 'S', '',
+      '',  'O', '',  'T', '',  'S', '',
+      '',  '',  'S', 'R', 'T', '',  '',
+      '',  'S', 'Q', '',  'L', '',  '',
+      'D', '',  '',  'L', '',  'R', 'L'
+    ];
+
+    // Hidden Windows 8 / Redpill codenames for Word Grid mode
+    const CODENAME_WORDS = ['WINDOWS', 'METRO', 'REDPILL', 'BETTA', 'LEAK', 'SECRET', 'WINMAIN'];
+
+    let puzzleMode = 'slide'; // 'slide' | 'word'
+    let puzzleCells = [...INITIAL_PUZZLE_GRID];
+    let puzzleMoves = 0;
+    let selectedWordCell = null;
+    let solvedRows = new Set();
+
+    function initPuzzle() {
+      renderPuzzle();
+    }
+
+    function setPuzzleMode(mode) {
+      puzzleMode = mode;
+      selectedWordCell = null;
+      solvedRows.clear();
+      document.getElementById('btn-mode-slide').className = mode === 'slide'
+        ? 'px-2 py-0.5 rounded-full bg-white/25 font-semibold text-white transition'
+        : 'px-2 py-0.5 rounded-full hover:bg-white/15 text-white/80 transition';
+      document.getElementById('btn-mode-word').className = mode === 'word'
+        ? 'px-2 py-0.5 rounded-full bg-white/25 font-semibold text-white transition'
+        : 'px-2 py-0.5 rounded-full hover:bg-white/15 text-white/80 transition';
+
+      document.getElementById('puzzle-feedback').textContent = mode === 'word'
+        ? 'Click a cell & type a codename (METRO, REDPILL, BETTA, WINDOWS, LEAK)'
+        : 'Click any tile adjacent to an empty slot to slide it';
+      renderPuzzle();
+    }
+
+    function renderPuzzle() {
+      const gridEl = document.getElementById('puzzle-grid');
+      gridEl.innerHTML = '';
+
+      puzzleCells.forEach((char, idx) => {
+        const row = Math.floor(idx / 7);
+        const cell = document.createElement('button');
+        const isEmpty = char === '';
+        const isSelected = puzzleMode === 'word' && selectedWordCell === idx;
+        const isSolvedRow = solvedRows.has(row);
+
+        cell.className = [
+          'puzzle-cell w-9 h-9 sm:w-11 sm:h-11 flex items-center justify-center text-white text-lg sm:text-xl font-light focus:outline-none',
+          isEmpty ? 'empty-slot' : 'filled',
+          isSelected ? 'selected-cell' : '',
+          isSolvedRow ? 'solved-glow' : ''
+        ].join(' ');
+
+        cell.textContent = char;
+        cell.onclick = () => handlePuzzleCellClick(idx);
+        gridEl.appendChild(cell);
+      });
+
+      document.getElementById('puzzle-stats').textContent = puzzleMode === 'slide'
+        ? `Moves: ${puzzleMoves}`
+        : `Solved: ${solvedRows.size}`;
+    }
+
+    function handlePuzzleCellClick(idx) {
+      if (puzzleMode === 'slide') {
+        if (puzzleCells[idx] === '') return;
+        const r = Math.floor(idx / 7);
+        const c = idx % 7;
+        const neighbors = [];
+        if (r > 0) neighbors.push(idx - 7);
+        if (r < 6) neighbors.push(idx + 7);
+        if (c > 0) neighbors.push(idx - 1);
+        if (c < 6) neighbors.push(idx + 1);
+
+        const emptyNeighbor = neighbors.find(n => puzzleCells[n] === '');
+        if (emptyNeighbor !== undefined) {
+          puzzleCells[emptyNeighbor] = puzzleCells[idx];
+          puzzleCells[idx] = '';
+          puzzleMoves++;
+          renderPuzzle();
+        } else {
+          document.getElementById('puzzle-feedback').textContent = 'Select a letter tile next to an empty square!';
+        }
+      } else {
+        // Word Grid mode: select cell so user can type or click to cycle letters
+        if (selectedWordCell === idx) {
+          const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ ';
+          const cur = puzzleCells[idx] || ' ';
+          const next = alphabet[(alphabet.indexOf(cur) + 1) % alphabet.length];
+          puzzleCells[idx] = next === ' ' ? '' : next;
+        } else {
+          selectedWordCell = idx;
+        }
+        checkWordGridMatches();
+        renderPuzzle();
+      }
+    }
+
+    // Allow physical keyboard typing into the Word Grid when a cell is selected
+    window.addEventListener('keydown', (e) => {
+      if (puzzleMode === 'word' && selectedWordCell !== null && !osState.activeInputId) {
+        if (/^[a-zA-Z]$/.test(e.key)) {
+          puzzleCells[selectedWordCell] = e.key.toUpperCase();
+          if (selectedWordCell < 48) selectedWordCell++;
+          checkWordGridMatches();
+          renderPuzzle();
+        } else if (e.key === 'Backspace' || e.key === 'Delete') {
+          puzzleCells[selectedWordCell] = '';
+          if (e.key === 'Backspace' && selectedWordCell > 0) selectedWordCell--;
+          checkWordGridMatches();
+          renderPuzzle();
+        } else if (e.key === 'ArrowRight' && selectedWordCell % 7 < 6) {
+          selectedWordCell++; renderPuzzle();
+        } else if (e.key === 'ArrowLeft' && selectedWordCell % 7 > 0) {
+          selectedWordCell--; renderPuzzle();
+        } else if (e.key === 'ArrowDown' && selectedWordCell < 42) {
+          selectedWordCell += 7; renderPuzzle();
+        } else if (e.key === 'ArrowUp' && selectedWordCell >= 7) {
+          selectedWordCell -= 7; renderPuzzle();
+        }
+      }
+    });
+
+    function checkWordGridMatches() {
+      solvedRows.clear();
+      let foundWord = null;
+      for (let r = 0; r < 7; r++) {
+        const rowStr = puzzleCells.slice(r * 7, r * 7 + 7).join('');
+        for (const word of CODENAME_WORDS) {
+          if (rowStr.includes(word)) {
+            solvedRows.add(r);
+            foundWord = word;
+          }
+        }
+      }
+      if (foundWord) {
+        document.getElementById('puzzle-feedback').textContent = `✨ Codename "${foundWord}" unlocked in wallpaper grid!`;
+      }
+    }
+
+    function shufflePuzzle() {
+      puzzleMoves = 0;
+      solvedRows.clear();
+      for (let i = puzzleCells.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [puzzleCells[i], puzzleCells[j]] = [puzzleCells[j], puzzleCells[i]];
+      }
+      document.getElementById('puzzle-feedback').textContent = 'Tiles shuffled.';
+      renderPuzzle();
+    }
+
+    function hintOrSolvePuzzle() {
+      if (puzzleMode === 'slide') {
+        puzzleCells = [...INITIAL_PUZZLE_GRID];
+        puzzleMoves = 0;
+        document.getElementById('puzzle-feedback').textContent = 'Restored original Build 7989 pattern.';
+        renderPuzzle();
+      } else {
+        // Place "REDPILL" on row 3 as a fun hint
+        const word = 'REDPILL';
+        for (let c = 0; c < 7; c++) {
+          puzzleCells[3 * 7 + c] = word[c];
+        }
+        checkWordGridMatches();
+        renderPuzzle();
+      }
+    }
+
+    // ==================== 3. LOCKED VS. UNLOCKED ("METRO UNLOCKER" / REDPILL) ====================
+    function toggleRedpillState(targetUnlocked) {
+      const nextState = typeof targetUnlocked === 'boolean' ? targetUnlocked : !osState.redpillUnlocked;
+      closeAllMenus();
+
+      triggerReboot(nextState ? 'Applying Redpill registry keys...' : 'Reverting Build 7989 features...');
+
+      setTimeout(() => {
+        osState.redpillUnlocked = nextState;
+
+        // Update Top Status Pill
+        const dot = document.getElementById('state-dot');
+        const label = document.getElementById('state-label');
+        if (osState.redpillUnlocked) {
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+          label.textContent = 'Build 7989: Redpill Unlocked';
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+          label.textContent = 'Build 7989: Locked (Default)';
+        }
+
+        // Re-render Touch Keyboard (Black in Locked vs White in Unlocked)
+        renderKeyboard();
+
+        // Re-render any open Metro Unlocker or Explorer windows to reflect new mode
+        osState.windows.forEach(w => {
+          if (w.type === 'metroUnlocker' || w.type === 'explorer') {
+            refreshWindowContent(w.id);
+          }
+        });
+
+        // Show Milestone 3 Start Screen immediately upon unlock (just like in the video!)
+        if (osState.redpillUnlocked) {
+          toggleM3StartScreen(true);
+        }
+      }, 950);
+    }
+
+    function handleStartButtonClick(e) {
+      e.stopPropagation();
+      document.getElementById('user-tray-popup').classList.add('hidden');
+      if (osState.redpillUnlocked) {
+        const m3 = document.getElementById('m3-start-screen');
+        toggleM3StartScreen(m3.classList.contains('hidden'));
+      } else {
+        const classic = document.getElementById('classic-start-menu');
+        classic.classList.toggle('hidden');
+      }
+    }
+
+    function toggleM3StartScreen(show) {
+      const m3 = document.getElementById('m3-start-screen');
+      if (show) {
+        m3.classList.remove('hidden');
+      } else {
+        m3.classList.add('hidden');
+        hideTileContext();
+      }
+    }
+
+    function handleTrayUserClick(e) {
+      e.stopPropagation();
+      if (!osState.redpillUnlocked) {
+        showToast('User Account Tile is locked in default Build 7989. Run Metro Unlocker to enable!');
+        return;
+      }
+      document.getElementById('classic-start-menu').classList.add('hidden');
+      document.getElementById('user-tray-popup').classList.toggle('hidden');
+    }
+
+    function toggleUserTrayMenu() {
+      document.getElementById('user-tray-popup').classList.toggle('hidden');
+    }
+
+    function closeAllMenus() {
+      document.getElementById('classic-start-menu').classList.add('hidden');
+      document.getElementById('user-tray-popup').classList.add('hidden');
+      hideTileContext();
+    }
+
+    // Close menus on desktop click
+    document.getElementById('desktop').addEventListener('click', (e) => {
+      if (!e.target.closest('#classic-start-menu') && !e.target.closest('#start-orb-btn')) {
+        document.getElementById('classic-start-menu').classList.add('hidden');
+      }
+      if (!e.target.closest('#user-tray-popup') && !e.target.closest('#tray-user-btn')) {
+        document.getElementById('user-tray-popup').classList.add('hidden');
+      }
+      if (!e.target.closest('.desktop-icon')) {
+        document.querySelectorAll('.desktop-icon').forEach(el => el.classList.remove('selected'));
+      }
+    });
+
+    // Windows Key shortcut to toggle Start
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Meta' || (e.ctrlKey && e.key === 'Escape')) {
+        e.preventDefault();
+        handleStartButtonClick(e);
+      }
+    });
+
+    function selectIcon(el) {
+      document.querySelectorAll('.desktop-icon').forEach(i => i.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+
+    function showTileContext(e, tileName) {
+      e.preventDefault();
+      e.stopPropagation();
+      const ctx = document.getElementById('m3-tile-context');
+      document.getElementById('m3-ctx-title').textContent = tileName;
+      ctx.style.left = Math.min(e.clientX, window.innerWidth - 230) + 'px';
+      ctx.style.top = Math.min(e.clientY, window.innerHeight - 170) + 'px';
+      ctx.classList.remove('hidden');
+    }
+
+    function hideTileContext() {
+      document.getElementById('m3-tile-context').classList.add('hidden');
+    }
+
+    // ==================== 4. FLOATING TABLET PC INPUT PANEL (BLACK VS. WHITE) ====================
+    const KB_ROWS = [
+      ['q','w','e','r','t','y','u','i','o','p','⌫'],
+      ['a','s','d','f','g','h','j','k','l','enter'],
+      ['⇧','z','x','c','v','b','n','m',',','.','?'],
+      ['ctrl','&123','SPACE','←','→']
+    ];
+
+    function toggleTouchKeyboard() {
+      osState.kbVisible = !osState.kbVisible;
+      const kb = document.getElementById('touch-keyboard');
+      kb.classList.toggle('hidden', !osState.kbVisible);
+      renderKeyboard();
+    }
+
+    function toggleSplitKeyboard() {
+      osState.kbSplit = !osState.kbSplit;
+      renderKeyboard();
+    }
+
+    function renderKeyboard() {
+      const kb = document.getElementById('touch-keyboard');
+      const header = document.getElementById('kb-header');
+      const badge = document.getElementById('kb-badge');
+      const keysContainer = document.getElementById('kb-keys');
+
+      const isWhite = osState.redpillUnlocked;
+
+      // Authentic Black theme in Locked Build 7989 vs White Milestone 3 Touch Keyboard when unlocked!
+      if (isWhite) {
+        kb.className = `${osState.kbVisible ? '' : 'hidden'} fixed bottom-12 left-1/2 -translate-x-1/2 z-40 w-[94vw] max-w-[740px] rounded-md shadow-2xl border border-slate-300 bg-[#f2f4f7] text-slate-900`;
+        header.className = 'flex items-center justify-between px-3 py-1.5 text-xs border-b border-slate-300 bg-white rounded-t-md cursor-move';
+        badge.className = 'px-1.5 py-0.5 rounded text-[10px] bg-sky-100 text-sky-800 font-medium';
+        badge.textContent = 'M3 White Touch Keyboard';
+      } else {
+        kb.className = `${osState.kbVisible ? '' : 'hidden'} fixed bottom-12 left-1/2 -translate-x-1/2 z-40 w-[94vw] max-w-[740px] rounded-md shadow-2xl border border-slate-700 bg-[#14171c] text-white`;
+        header.className = 'flex items-center justify-between px-3 py-1.5 text-xs border-b border-slate-700 bg-[#1f242c] rounded-t-md cursor-move';
+        badge.className = 'px-1.5 py-0.5 rounded text-[10px] bg-amber-500/20 text-amber-200';
+        badge.textContent = 'Legacy Black Panel';
+      }
+
+      keysContainer.innerHTML = '';
+      KB_ROWS.forEach((row, rIdx) => {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'flex items-center justify-center gap-1';
+
+        row.forEach((key, kIdx) => {
+          // Insert gap in center if split keyboard is enabled
+          if (osState.kbSplit && kIdx === Math.floor(row.length / 2)) {
+            const spacer = document.createElement('div');
+            spacer.className = 'w-14 sm:w-24 shrink-0';
+            rowDiv.appendChild(spacer);
+          }
+
+          const btn = document.createElement('button');
+          const isSpace = key === 'SPACE';
+          const isWide = key === 'enter' || key === 'ctrl' || key === '&123';
+          btn.textContent = isSpace ? 'space' : key;
+          btn.className = [
+            'h-8 sm:h-9 rounded text-xs sm:text-sm font-normal transition active:scale-95 flex items-center justify-center shadow-xs',
+            isSpace ? 'flex-1 max-w-[260px]' : isWide ? 'px-3' : 'flex-1 max-w-[54px]',
+            isWhite
+              ? 'bg-white hover:bg-sky-50 border border-slate-300 text-slate-900'
+              : 'bg-[#2a2f38] hover:bg-[#3a414d] border border-slate-600 text-white'
+          ].join(' ');
+
+          btn.onclick = () => handleVirtualKeyPress(key);
+          rowDiv.appendChild(btn);
+        });
+
+        keysContainer.appendChild(rowDiv);
+      });
+    }
+
+    function handleVirtualKeyPress(key) {
+      // Type into Notepad if open, or into the Desktop Wallpaper Puzzle!
+      const notepadArea = document.getElementById('notepad-textarea');
+      if (notepadArea) {
+        notepadArea.focus();
+        if (key === '⌫') {
+          notepadArea.value = notepadArea.value.slice(0, -1);
+        } else if (key === 'enter') {
+          notepadArea.value += '\n';
+        } else if (key === 'SPACE') {
+          notepadArea.value += ' ';
+        } else if (key.length === 1) {
+          notepadArea.value += key;
+        }
+        return;
+      }
+
+      // Otherwise type directly into the Desktop Puzzle if a cell is selected
+      if (puzzleMode !== 'word') {
+        setPuzzleMode('word');
+        selectedWordCell = 0;
+      }
+      if (selectedWordCell === null) selectedWordCell = 0;
+
+      if (key === '⌫') {
+        puzzleCells[selectedWordCell] = '';
+        if (selectedWordCell > 0) selectedWordCell--;
+      } else if (key === '←' && selectedWordCell > 0) {
+        selectedWordCell--;
+      } else if (key === '→' && selectedWordCell < 48) {
+        selectedWordCell++;
+      } else if (key.length === 1 && /^[a-zA-Z]$/.test(key)) {
+        puzzleCells[selectedWordCell] = key.toUpperCase();
+        if (selectedWordCell < 48) selectedWordCell++;
+      }
+      checkWordGridMatches();
+      renderPuzzle();
+    }
+
+    // ==================== 5. WINDOW MANAGER & APPLICATIONS ====================
+    function openApp(type, param = null) {
+      if (type === 'explorer' && param) {
+        osState.explorerPath = param;
+      }
+
+      // Reuse existing window of same type if already open
+      const existing = osState.windows.find(w => w.type === type);
+      if (existing) {
+        existing.minimized = false;
+        focusWindow(existing.id);
+        refreshWindowContent(existing.id);
+        return;
+      }
+
+      const id = 'win-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+      const offset = (osState.windows.length % 5) * 26;
+
+      const configs = {
+        metroUnlocker: { title: 'Metro Unlocker', icon: '🔓', w: 500, h: 310, x: 160 + offset, y: 95 + offset },
+        explorer: { title: 'Windows Explorer', icon: '📁', w: 680, h: 430, x: 110 + offset, y: 65 + offset },
+        controlPanel: { title: 'Control Panel', icon: '⚙️', w: 640, h: 410, x: 130 + offset, y: 75 + offset },
+        sysProps: { title: 'System', icon: '💻', w: 620, h: 410, x: 145 + offset, y: 80 + offset },
+        notepad: { title: 'Untitled - Notepad', icon: '📝', w: 480, h: 320, x: 185 + offset, y: 105 + offset },
+        recycleBin: { title: 'Recycle Bin', icon: '🗑️', w: 520, h: 330, x: 165 + offset, y: 95 + offset },
+        ie: { title: 'Windows Internet Explorer', icon: '🌐', w: 660, h: 420, x: 120 + offset, y: 70 + offset },
+        gimmefish: { title: 'gimmefish.jpg - Windows Photo Viewer', icon: '🐱', w: 520, h: 400, x: 170 + offset, y: 65 + offset },
+        myLook: { title: 'Your Look — User Accounts', icon: '🖼️', w: 470, h: 340, x: 190 + offset, y: 95 + offset }
+      };
+
+      const cfg = configs[type] || { title: 'Window', icon: '🪟', w: 480, h: 320, x: 140, y: 80 };
+      const winObj = {
+        id,
+        type,
+        title: cfg.title,
+        icon: cfg.icon,
+        x: Math.min(cfg.x, Math.max(10, window.innerWidth - cfg.w - 15)),
+        y: Math.min(cfg.y, Math.max(10, window.innerHeight - cfg.h - 55)),
+        w: Math.min(cfg.w, window.innerWidth - 20),
+        h: Math.min(cfg.h, window.innerHeight - 60),
+        maximized: false,
+        minimized: false,
+        zIndex: ++osState.zCounter
+      };
+
+      osState.windows.push(winObj);
+      renderWindows();
+      focusWindow(id);
+    }
+
+    function focusWindow(id) {
+      osState.activeWindowId = id;
+      const win = osState.windows.find(w => w.id === id);
+      if (win) {
+        win.zIndex = ++osState.zCounter;
+        win.minimized = false;
+      }
+      renderWindows();
+    }
+
+    function closeWindow(id) {
+      osState.windows = osState.windows.filter(w => w.id !== id);
+      if (osState.activeWindowId === id) {
+        osState.activeWindowId = osState.windows.length ? osState.windows[osState.windows.length - 1].id : null;
+      }
+      renderWindows();
+    }
+
+    function minimizeWindow(id) {
+      const win = osState.windows.find(w => w.id === id);
+      if (win) win.minimized = true;
+      if (osState.activeWindowId === id) osState.activeWindowId = null;
+      renderWindows();
+    }
+
+    function minimizeAllWindows() {
+      osState.windows.forEach(w => w.minimized = true);
+      osState.activeWindowId = null;
+      renderWindows();
+    }
+
+    function toggleMaximizeWindow(id) {
+      const win = osState.windows.find(w => w.id === id);
+      if (win) win.maximized = !win.maximized;
+      renderWindows();
+    }
+
+    function refreshWindowContent(id) {
+      const bodyEl = document.getElementById(`body-${id}`);
+      const win = osState.windows.find(w => w.id === id);
+      if (bodyEl && win) {
+        bodyEl.innerHTML = getWindowBodyHTML(win);
+      }
+    }
+
+    function renderWindows() {
+      const layer = document.getElementById('windows-layer');
+      const tbList = document.getElementById('taskbar-windows');
+
+      // Render Taskbar Items
+      tbList.innerHTML = osState.windows.map(w => `
+        <button onclick="focusWindow('${w.id}')" class="tb-item ${osState.activeWindowId === w.id && !w.minimized ? 'active' : ''} h-8 px-2.5 flex items-center gap-1.5 text-white text-xs max-w-[165px] truncate">
+          <span>${w.icon}</span>
+          <span class="truncate">${w.title}</span>
+        </button>
+      `).join('');
+
+      // Sync Window DOM nodes cleanly
+      const existingIds = new Set(osState.windows.map(w => w.id));
+      Array.from(layer.children).forEach(el => {
+        if (!existingIds.has(el.id)) el.remove();
+      });
+
+      osState.windows.forEach(win => {
+        let el = document.getElementById(win.id);
+        const isActive = osState.activeWindowId === win.id;
+
+        if (!el) {
+          el = document.createElement('div');
+          el.id = win.id;
+          el.className = 'aero-window absolute pointer-events-auto flex flex-col overflow-hidden';
+          el.onmousedown = () => {
+            if (osState.activeWindowId !== win.id) focusWindow(win.id);
+          };
+
+          el.innerHTML = `
+            <!-- Aero Title Bar -->
+            <div class="win-titlebar h-7 px-2.5 flex items-center justify-between cursor-move shrink-0" ondblclick="toggleMaximizeWindow('${win.id}')">
+              <div class="flex items-center gap-1.5 text-xs font-medium text-slate-900 drop-shadow-[0_1px_0_rgba(255,255,255,0.85)] truncate">
+                <span>${win.icon}</span>
+                <span class="truncate">${win.title}</span>
+              </div>
+              <div class="aero-btn-group -mt-1.5" onmousedown="event.stopPropagation()">
+                <button onclick="minimizeWindow('${win.id}')" class="aero-cap-btn" title="Minimize">_</button>
+                <button onclick="toggleMaximizeWindow('${win.id}')" class="aero-cap-btn" title="Maximize">□</button>
+                <button onclick="closeWindow('${win.id}')" class="aero-cap-btn close-btn" title="Close">✕</button>
+              </div>
+            </div>
+            <!-- Inner Content Area -->
+            <div id="body-${win.id}" class="flex-1 m-1.5 mt-0.5 bg-white border border-slate-400/70 overflow-auto flex flex-col text-slate-900">
+              ${getWindowBodyHTML(win)}
+            </div>
+          `;
+
+          makeDraggable(el, win);
+          layer.appendChild(el);
+        }
+
+        el.style.zIndex = win.zIndex;
+        el.style.display = win.minimized ? 'none' : 'flex';
+        el.classList.toggle('inactive', !isActive);
+
+        if (win.maximized) {
+          el.style.left = '0px';
+          el.style.top = '0px';
+          el.style.width = '100%';
+          el.style.height = '100%';
+          el.style.borderRadius = '0px';
+        } else {
+          el.style.left = win.x + 'px';
+          el.style.top = win.y + 'px';
+          el.style.width = win.w + 'px';
+          el.style.height = win.h + 'px';
+          el.style.borderRadius = '7px';
+        }
+      });
+    }
+
+    function makeDraggable(el, win) {
+      const bar = el.querySelector('.win-titlebar');
+      let dragging = false, startX = 0, startY = 0, origX = 0, origY = 0;
+
+      const onDown = (clientX, clientY) => {
+        if (win.maximized) return;
+        dragging = true;
+        startX = clientX;
+        startY = clientY;
+        origX = win.x;
+        origY = win.y;
+      };
+
+      const onMove = (clientX, clientY) => {
+        if (!dragging) return;
+        win.x = Math.max(-win.w + 80, Math.min(window.innerWidth - 80, origX + (clientX - startX)));
+        win.y = Math.max(0, Math.min(window.innerHeight - 68, origY + (clientY - startY)));
+        el.style.left = win.x + 'px';
+        el.style.top = win.y + 'px';
+      };
+
+      const onUp = () => { dragging = false; };
+
+      bar.addEventListener('mousedown', (e) => {
+        if (e.target.closest('button')) return;
+        onDown(e.clientX, e.clientY);
+      });
+      window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', onUp);
+
+      bar.addEventListener('touchstart', (e) => {
+        if (e.target.closest('button')) return;
+        const t = e.touches[0];
+        onDown(t.clientX, t.clientY);
+      }, { passive: true });
+      window.addEventListener('touchmove', (e) => {
+        if (!dragging) return;
+        const t = e.touches[0];
+        onMove(t.clientX, t.clientY);
+      }, { passive: true });
+      window.addEventListener('touchend', onUp);
+    }
+
+    // ==================== 6. APPLICATION CONTENTS ====================
+    function getWindowBodyHTML(win) {
+      switch (win.type) {
+        // ---------- METRO UNLOCKER (REDPILL TOOL) ----------
+        case 'metroUnlocker': {
+          const unlocked = osState.redpillUnlocked;
+          return `
+            <div class="flex flex-col h-full bg-[#f0f0f0]">
+              <!-- Iconic Purple Metro Header -->
+              <div class="bg-gradient-to-r from-[#28114d] via-[#411d7a] to-[#55269c] px-5 py-3.5 text-white flex items-center gap-3.5">
+                <div class="w-10 h-10 rounded-full border-2 border-white/80 flex items-center justify-center text-xl">🔓</div>
+                <div>
+                  <div class="text-lg font-light tracking-wide">Metro Unlocker</div>
+                  <div class="text-[11px] text-purple-200">Redpill Feature Enabler for Windows 8 Build 7989</div>
+                </div>
+              </div>
+
+              <!-- Body Description -->
+              <div class="p-4 flex-1 flex flex-col justify-between text-xs text-slate-800 leading-relaxed">
+                <div class="space-y-2.5">
+                  <p>With Metro Unlocker you can unlock previously locked features in Windows 8 pre-release builds (Milestone 3 Start Screen, Ribbon Explorer, White Touch Keyboard & User Tile).</p>
+                  <p class="font-medium text-slate-900">
+                    Current Status:
+                    <span class="${unlocked ? 'text-emerald-700 font-semibold' : 'text-amber-700 font-semibold'}">
+                      ${unlocked ? 'UNLOCKED (Redpill Tier 5 Active)' : 'LOCKED (Default Build 7989 Installation)'}
+                    </span>
+                  </p>
+                  <p class="text-slate-600">Right now, we are treating this build (currently Build 7989) as <strong>Build 7989</strong>. The Internet Explorer Immersive Browser app unlock is ${unlocked ? 'on' : 'off'}.</p>
+                </div>
+
+                <div class="flex items-center justify-between pt-3 border-t border-slate-300">
+                  <span class="text-[11px] text-sky-700 underline cursor-pointer" onclick="openApp('gimmefish')">About this build leak</span>
+                  <div class="flex gap-2">
+                    <button onclick="toggleRedpillState(${!unlocked})" class="win-classic-btn font-semibold px-4 py-1 border-sky-600">
+                      ${unlocked ? 'Re-Lock this PC' : 'Unlock this PC'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        // ---------- WINDOWS EXPLORER (CLASSIC IN LOCKED / RIBBON UI WITH ORANGE DOTS IN UNLOCKED) ----------
+        case 'explorer': {
+          const isRibbon = osState.redpillUnlocked;
+          const folders = {
+            Libraries: [
+              { name: 'Documents', icon: '📄', type: 'Library', action: "navigateExplorer('Documents')" },
+              { name: 'Music', icon: '🎵', type: 'Library', action: "navigateExplorer('Documents')" },
+              { name: 'Pictures', icon: '🖼️', type: 'Library', action: "navigateExplorer('Pictures')" },
+              { name: 'Videos', icon: '🎬', type: 'Library', action: "navigateExplorer('Pictures')" }
+            ],
+            Computer: [
+              { name: 'Local Disk (C:)', icon: '💾', type: '216 GB free of 238 GB', action: "navigateExplorer('C:')" },
+              { name: 'USB Drive (H:)', icon: '🔌', type: 'GB1CENVOL_E (105 GB free)', action: "navigateExplorer('Temp')" }
+            ],
+            'C:': [
+              { name: 'Program Files', icon: '📁', type: 'File folder', action: "navigateExplorer('Temp')" },
+              { name: 'Temp', icon: '📁', type: 'File folder', action: "navigateExplorer('Temp')" },
+              { name: 'Users', icon: '📁', type: 'File folder', action: "navigateExplorer('Documents')" },
+              { name: 'Windows', icon: '📁', type: 'File folder', action: "navigateExplorer('Temp')" }
+            ],
+            Temp: [
+              { name: 'gimmefish.jpg', icon: '🐱', type: 'JPEG Image (182 KB)', action: "openApp('gimmefish')" },
+              { name: 'MetroUnlockerV4.exe', icon: '🔓', type: 'Application', action: "openApp('metroUnlocker')" },
+              { name: 'build7989_notes.txt', icon: '📝', type: 'Text Document', action: "openApp('notepad')" }
+            ],
+            Documents: [
+              { name: 'Build_7989_Changelog.txt', icon: '📝', type: 'Text Document', action: "openApp('notepad')" },
+              { name: 'Redpill_Registry_Keys.reg', icon: '🔑', type: 'Registration Entries', action: "openApp('metroUnlocker')" }
+            ],
+            Pictures: [
+              { name: 'gimmefish.jpg', icon: '🐱', type: 'Anti-leak placeholder', action: "openApp('gimmefish')" },
+              { name: 'Betta_Fish_Boot.png', icon: '🐟', type: 'PNG Image', action: "triggerReboot('Previewing Boot Screen...')" }
+            ]
+          };
+
+          const items = folders[osState.explorerPath] || folders.Libraries;
+
+          return `
+            <div class="flex flex-col h-full text-xs select-none relative">
+              <!-- Address Bar -->
+              <div class="flex items-center gap-1.5 px-2 py-1.5 bg-[#f4f7fc] border-b border-slate-300">
+                <button onclick="navigateExplorer('Computer')" class="px-1.5 py-0.5 rounded hover:bg-sky-100 border border-slate-300 bg-white">◀</button>
+                <div class="flex-1 flex items-center gap-1.5 px-2 py-0.5 bg-white border border-slate-300 rounded-xs">
+                  <span>📁</span>
+                  <span class="text-slate-600">Computer ▸ ${osState.explorerPath}</span>
+                </div>
+                <div class="w-36 px-2 py-0.5 bg-white border border-slate-300 rounded-xs text-slate-400 italic">Search ${osState.explorerPath}</div>
+              </div>
+
+              ${isRibbon ? `
+                <!-- UNLOCKED MILESTONE 3 RIBBON UI -->
+                <div class="bg-[#f5f6f7] border-b border-slate-300">
+                  <div class="flex items-center gap-1 px-2 pt-1 border-b border-slate-300 text-[11px]">
+                    <button onclick="toggleExplorerFileMenu()" class="px-3 py-0.5 bg-[#1b6cb5] text-white font-medium rounded-t-xs">File</button>
+                    <button class="px-3 py-0.5 bg-white border border-b-0 border-slate-300 font-medium text-slate-900 rounded-t-xs">Home</button>
+                    <button onclick="openApp('gimmefish')" class="px-3 py-0.5 hover:bg-white/70 text-slate-700">Share</button>
+                    <button onclick="showToast('Ribbon View options active')" class="px-3 py-0.5 hover:bg-white/70 text-slate-700">View</button>
+                  </div>
+                  <div class="flex items-center gap-3 px-3 py-1.5 bg-white text-[11px] text-slate-700">
+                    <button onclick="openApp('notepad')" class="flex flex-col items-center px-2 py-0.5 hover:bg-sky-50 rounded">
+                      <span class="text-base">📄</span><span>New item</span>
+                    </button>
+                    <button onclick="openApp('sysProps')" class="flex flex-col items-center px-2 py-0.5 hover:bg-sky-50 rounded">
+                      <span class="text-base">📋</span><span>Properties</span>
+                    </button>
+                    <button onclick="navigateExplorer('Temp')" class="flex flex-col items-center px-2 py-0.5 hover:bg-sky-50 rounded">
+                      <span class="text-base">📂</span><span>C:\\Temp</span>
+                    </button>
+                  </div>
+                </div>
+                ${osState.explorerFileMenuOpen ? `
+                  <!-- Authentic Build 7989 File Menu with Orange Dots! -->
+                  <div class="absolute left-0 top-[54px] z-30 w-56 bg-white border border-slate-400 shadow-xl py-1 text-xs">
+                    <div onclick="toggleExplorerFileMenu(); openApp('explorer', 'Computer')" class="px-3 py-1.5 hover:bg-amber-100/80 flex items-center gap-2 cursor-pointer">
+                      <span class="w-2 h-2 rounded-full bg-orange-500"></span><span>Open new window</span>
+                    </div>
+                    <div onclick="toggleExplorerFileMenu(); openApp('notepad')" class="px-3 py-1.5 hover:bg-amber-100/80 flex items-center gap-2 cursor-pointer">
+                      <span class="w-2 h-2 rounded-full bg-orange-500"></span><span>Open command prompt</span>
+                    </div>
+                    <div onclick="toggleExplorerFileMenu(); showToast('History cleared.')" class="px-3 py-1.5 hover:bg-amber-100/80 flex items-center gap-2 cursor-pointer">
+                      <span class="w-2 h-2 rounded-full bg-orange-500"></span><span>Clear history</span>
+                    </div>
+                    <div class="border-t my-1"></div>
+                    <div onclick="toggleExplorerFileMenu()" class="px-3 py-1.5 hover:bg-amber-100/80 flex items-center gap-2 cursor-pointer">
+                      <span class="w-2 h-2 rounded-full bg-orange-500"></span><span>Close menu</span>
+                    </div>
+                  </div>
+                ` : ''}
+              ` : `
+                <!-- LOCKED CLASSIC WINDOWS 7 COMMAND BAR -->
+                <div class="flex items-center gap-3 px-3 py-1 bg-gradient-to-b from-[#f8fbff] to-[#e4eef9] border-b border-slate-300 text-slate-700">
+                  <button onclick="openApp('sysProps')" class="hover:underline">Organize ▾</button>
+                  <button onclick="openApp('sysProps')" class="hover:underline">System properties</button>
+                  <button onclick="openApp('controlPanel')" class="hover:underline">Open Control Panel</button>
+                </div>
+              `}
+
+              <!-- Main Explorer Split View -->
+              <div class="flex flex-1 overflow-hidden">
+                <!-- Left Navigation Tree -->
+                <div class="w-40 bg-[#f7f9fc] border-r border-slate-200 p-2 flex flex-col gap-1 text-slate-700 shrink-0">
+                  <div class="text-[11px] font-semibold text-sky-900 mt-1">Favorites</div>
+                  <button onclick="navigateExplorer('Temp')" class="text-left px-2 py-0.5 rounded hover:bg-sky-100">⭐ C:\\Temp</button>
+                  <div class="text-[11px] font-semibold text-sky-900 mt-2">Libraries</div>
+                  <button onclick="navigateExplorer('Libraries')" class="text-left px-2 py-0.5 rounded hover:bg-sky-100">📚 Libraries</button>
+                  <button onclick="navigateExplorer('Documents')" class="text-left px-2 py-0.5 rounded hover:bg-sky-100">📄 Documents</button>
+                  <button onclick="navigateExplorer('Pictures')" class="text-left px-2 py-0.5 rounded hover:bg-sky-100">🖼️ Pictures</button>
+                  <div class="text-[11px] font-semibold text-sky-900 mt-2">Computer</div>
+                  <button onclick="navigateExplorer('Computer')" class="text-left px-2 py-0.5 rounded hover:bg-sky-100">💻 Computer</button>
+                  <button onclick="navigateExplorer('C:')" class="text-left px-2 py-0.5 rounded hover:bg-sky-100">💾 Local Disk (C:)</button>
+                </div>
+
+                <!-- Right Items Grid -->
+                <div class="flex-1 p-3 bg-white overflow-y-auto">
+                  <div class="text-sm font-medium text-sky-900 mb-2.5">${osState.explorerPath}</div>
+                  <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    ${items.map(item => `
+                      <div onclick="${item.action}" class="flex items-center gap-2.5 p-2 rounded border border-transparent hover:border-sky-300 hover:bg-sky-50 cursor-pointer">
+                        <span class="text-2xl">${item.icon}</span>
+                        <div class="overflow-hidden">
+                          <div class="font-medium text-slate-900 truncate">${item.name}</div>
+                          <div class="text-[10.5px] text-slate-500 truncate">${item.type}</div>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        // ---------- SYSTEM PROPERTIES (XEON E5450 + WEI 2.7 FROM VIDEO) ----------
+        case 'sysProps': {
+          return `
+            <div class="p-4 text-xs text-slate-800 space-y-3 bg-white h-full overflow-y-auto">
+              <div class="flex items-center justify-between border-b pb-3">
+                <div>
+                  <div class="text-base font-semibold text-sky-900">View basic information about your computer</div>
+                  <div class="text-slate-500 mt-0.5">Windows edition</div>
+                  <div class="mt-1 font-medium">Windows 8 Pre-Release (Build 7989.winmain)</div>
+                  <div class="text-slate-500">Copyright © 2011 Microsoft Corporation. All rights reserved.</div>
+                </div>
+                <div class="w-14 h-14 rounded-lg bg-gradient-to-br from-sky-400 to-blue-700 flex items-center justify-center shadow">
+                  <div class="grid grid-cols-2 gap-0.5 w-7 h-7 -skew-x-6">
+                    <span class="bg-[#f25022]"></span><span class="bg-[#7fba00]"></span>
+                    <span class="bg-[#00a4ef]"></span><span class="bg-[#ffb900]"></span>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div class="font-semibold text-sky-900 mb-1.5">System</div>
+                <div class="grid grid-cols-[145px_1fr] gap-y-1.5 pl-2">
+                  <span class="text-slate-500">Rating:</span>
+                  <span class="flex items-center gap-1.5">
+                    <span class="px-1.5 py-0.2 bg-[#3b73b9] text-white font-bold rounded-xs">2.7</span>
+                    <span class="text-sky-700">Windows Experience Index</span>
+                  </span>
+                  <span class="text-slate-500">Processor:</span>
+                  <span>Intel(R) Xeon(R) CPU E5450 @ 3.00GHz 3.00 GHz</span>
+                  <span class="text-slate-500">Installed memory (RAM):</span>
+                  <span>6.00 GB</span>
+                  <span class="text-slate-500">System type:</span>
+                  <span>64-bit Operating System</span>
+                  <span class="text-slate-500">Pen and Touch:</span>
+                  <span>${osState.redpillUnlocked ? 'Touch Input Available (Milestone 3 Enabled)' : 'No Pen or Touch Input is available for this Display'}</span>
+                </div>
+              </div>
+
+              <div class="border-t pt-2.5">
+                <div class="font-semibold text-sky-900 mb-1">Computer name, domain, and workgroup settings</div>
+                <div class="grid grid-cols-[145px_1fr] gap-y-1 pl-2">
+                  <span class="text-slate-500">Computer name:</span><span>ramtech</span>
+                  <span class="text-slate-500">Workgroup:</span><span>WORKGROUP</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        // ---------- "GIMME FISH" ANTI-LEAK EASTER EGG ----------
+        case 'gimmefish': {
+          return `
+            <div class="h-full bg-[#1a1a1a] flex flex-col items-center justify-center p-3 text-white relative">
+              <div class="relative w-full max-w-[430px] aspect-[4/3] rounded overflow-hidden border border-white/25 shadow-2xl bg-gradient-to-br from-amber-900 via-stone-800 to-neutral-900 flex flex-col justify-between p-4">
+                <!-- Top Meme Caption -->
+                <div class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">
+                  U can has no pix.
+                </div>
+
+                <!-- Center Cat Illustration SVG -->
+                <div class="my-auto flex flex-col items-center">
+                  <svg viewBox="0 0 180 130" class="w-44 h-32 drop-shadow-lg">
+                    <!-- Cat Ears -->
+                    <polygon points="45,45 35,10 72,30" fill="#a88b73" stroke="#5c4938" stroke-width="2"/>
+                    <polygon points="135,45 145,10 108,30" fill="#a88b73" stroke="#5c4938" stroke-width="2"/>
+                    <!-- Cat Head -->
+                    <ellipse cx="90" cy="68" rx="52" ry="44" fill="#b89b82" stroke="#5c4938" stroke-width="2"/>
+                    <!-- Tabby Stripes -->
+                    <path d="M82,28 L82,42 M90,26 L90,44 M98,28 L98,42" stroke="#5c4938" stroke-width="2.5" stroke-linecap="round"/>
+                    <!-- Big Curious Eyes -->
+                    <circle cx="70" cy="60" r="10" fill="#bef264"/>
+                    <circle cx="70" cy="60" r="5" fill="#090d16"/>
+                    <circle cx="68" cy="58" r="2" fill="#fff"/>
+                    <circle cx="110" cy="60" r="10" fill="#bef264"/>
+                    <circle cx="110" cy="60" r="5" fill="#090d16"/>
+                    <circle cx="108" cy="58" r="2" fill="#fff"/>
+                    <!-- Pink Nose & Open Mouth Asking For Fish -->
+                    <polygon points="85,74 95,74 90,80" fill="#f472b6"/>
+                    <ellipse cx="90" cy="91" rx="11" ry="9" fill="#881337"/>
+                    <polygon points="83,84 86,89 89,84" fill="#fff"/>
+                    <polygon points="91,84 94,89 97,84" fill="#fff"/>
+                  </svg>
+                </div>
+
+                <!-- Bottom Meme Caption (Exact Build 7989 Text!) -->
+                <div class="text-xl sm:text-2xl font-extrabold tracking-wide text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)] leading-tight">
+                  <div>GIMME FISH</div>
+                  <div>182580</div>
+                </div>
+              </div>
+              <div class="mt-2 text-[11px] text-slate-300">
+                C:\\Temp\\gimmefish.jpg — Hidden Microsoft Build 7989 anti-leak placeholder asset
+              </div>
+            </div>
+          `;
+        }
+
+        // ---------- MY LOOK (AVATAR PICKER FROM VIDEO) ----------
+        case 'myLook': {
+          const avatars = ['👤', '🌸', '🐱', '🐟', '🚀', '⚽', '🎸', '🦊', '🐼', '🌊', '🔮', '🎮'];
+          return `
+            <div class="p-4 text-xs flex flex-col h-full justify-between">
+              <div>
+                <div class="text-sm font-semibold text-sky-900 mb-1">Choose from available tiles</div>
+                <p class="text-slate-600 mb-3">The picture you choose will appear on your taskbar and represent you throughout Windows.</p>
+                <div class="flex gap-4 items-start">
+                  <div class="grid grid-cols-4 gap-2 flex-1">
+                    ${avatars.map(av => `
+                      <button onclick="setUserAvatar('${av}')" class="h-12 rounded border ${osState.avatar === av ? 'border-sky-600 bg-sky-100 ring-2 ring-sky-400' : 'border-slate-300 hover:bg-slate-100'} text-2xl flex items-center justify-center">
+                        ${av}
+                      </button>
+                    `).join('')}
+                  </div>
+                  <div class="w-24 flex flex-col items-center">
+                    <div class="w-20 h-20 rounded border-2 border-sky-500 bg-sky-100 flex items-center justify-center text-4xl shadow">
+                      ${osState.avatar}
+                    </div>
+                    <span class="mt-1.5 text-slate-600 font-medium">Current Look</span>
+                  </div>
+                </div>
+              </div>
+              <div class="flex justify-end gap-2 pt-2 border-t">
+                <button onclick="closeWindow('${win.id}')" class="win-classic-btn">OK</button>
+              </div>
+            </div>
+          `;
+        }
+
+        // ---------- CONTROL PANEL ----------
+        case 'controlPanel': {
+          return `
+            <div class="p-4 text-xs bg-white h-full overflow-y-auto">
+              <div class="text-sm font-semibold text-sky-900 mb-3">Adjust your computer's settings</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div onclick="openApp('sysProps')" class="flex items-start gap-2.5 p-2 rounded hover:bg-sky-50 cursor-pointer">
+                  <span class="text-2xl">🛡️</span>
+                  <div>
+                    <div class="font-semibold text-sky-800">System and Security</div>
+                    <div class="text-slate-600">View processor speed (Xeon E5450) & WEI score</div>
+                  </div>
+                </div>
+                <div onclick="openApp('myLook')" class="flex items-start gap-2.5 p-2 rounded hover:bg-sky-50 cursor-pointer">
+                  <span class="text-2xl">👤</span>
+                  <div>
+                    <div class="font-semibold text-sky-800">User Accounts and Family Safety</div>
+                    <div class="text-slate-600">Change your account tile ("My Look")</div>
+                  </div>
+                </div>
+                <div onclick="openApp('metroUnlocker')" class="flex items-start gap-2.5 p-2 rounded hover:bg-sky-50 cursor-pointer">
+                  <span class="text-2xl">🔓</span>
+                  <div>
+                    <div class="font-semibold text-purple-900">Redpill / Metro Unlocker</div>
+                    <div class="text-slate-600">Toggle Milestone 3 Start Screen & Ribbon UI</div>
+                  </div>
+                </div>
+                <div onclick="toggleTouchKeyboard()" class="flex items-start gap-2.5 p-2 rounded hover:bg-sky-50 cursor-pointer">
+                  <span class="text-2xl">⌨️</span>
+                  <div>
+                    <div class="font-semibold text-sky-800">Ease of Access / Touch Input</div>
+                    <div class="text-slate-600">Open Tablet PC Input Panel keyboard</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        // ---------- NOTEPAD ----------
+        case 'notepad': {
+          return `
+            <div class="flex flex-col h-full">
+              <div class="flex items-center gap-3 px-2.5 py-1 bg-slate-100 border-b text-[11px] text-slate-700">
+                <span>File</span><span>Edit</span><span>Format</span><span>View</span><span>Help</span>
+                <span class="ml-auto text-sky-700">Tip: Open Touch Keyboard to type here!</span>
+              </div>
+              <textarea id="notepad-textarea" onfocus="osState.activeInputId='notepad-textarea'" onblur="osState.activeInputId=null" class="flex-1 p-2.5 text-xs font-mono text-slate-900 focus:outline-none resize-none" placeholder="Type notes here or use the floating Tablet PC Input Panel...">Windows 8 Pre-Release Build 7989.winmain.110421-1825
+Secret Wallpaper Codename Hints:
+- WINDOWS
+- METRO
+- REDPILL
+- BETTA
+- LEAK</textarea>
+            </div>
+          `;
+        }
+
+        // ---------- RECYCLE BIN ----------
+        case 'recycleBin': {
+          return `
+            <div class="flex flex-col h-full text-xs">
+              <div class="px-3 py-1.5 bg-slate-100 border-b flex items-center justify-between">
+                <button onclick="osState.recycleBinEmpty=true; refreshWindowContent('${win.id}')" class="win-classic-btn">Empty the Recycle Bin</button>
+                <span class="text-slate-500">${osState.recycleBinEmpty ? '0 items' : '1 item'}</span>
+              </div>
+              <div class="p-3 flex-1 bg-white">
+                ${osState.recycleBinEmpty
+                  ? '<div class="text-slate-400 italic mt-6 text-center">This folder is empty.</div>'
+                  : `<div onclick="openApp('gimmefish')" class="inline-flex items-center gap-2 p-2 rounded hover:bg-sky-50 cursor-pointer">
+                      <span class="text-2xl">🐱</span>
+                      <div>
+                        <div class="font-medium">leaked_screenshot_draft.jpg</div>
+                        <div class="text-slate-500 text-[10.5px]">Deleted from Desktop</div>
+                      </div>
+                    </div>`
+                }
+              </div>
+            </div>
+          `;
+        }
+
+        // ---------- INTERNET EXPLORER ----------
+        case 'ie': {
+          return `
+            <div class="flex flex-col h-full text-xs">
+              <div class="flex items-center gap-2 px-2.5 py-1.5 bg-[#e6f0fa] border-b border-slate-300">
+                <span class="text-sky-700 font-bold">e</span>
+                <input type="text" value="http://windows.microsoft.com/en-US/windows-8/preview" readonly class="flex-1 px-2 py-0.5 bg-white border border-slate-300 rounded-xs text-slate-700"/>
+              </div>
+              <div class="flex-1 p-6 bg-gradient-to-b from-sky-50 to-white flex flex-col items-center justify-center text-center">
+                <div class="text-4xl mb-2">🐟</div>
+                <div class="text-lg font-light text-sky-950">Windows 8 Milestone 3 — Build 7989</div>
+                <p class="max-w-md text-slate-600 mt-1.5 leading-relaxed">
+                  Compiled on April 21, 2011 (110421-1825). This early pre-release build bridges Windows 7 Aero Glass with the early "Metro" Start Screen and Ribbon Explorer hidden behind Redpill locks.
+                </p>
+                <div class="mt-4 flex gap-2">
+                  <button onclick="openApp('metroUnlocker')" class="win-classic-btn font-medium">Open Metro Unlocker</button>
+                  <button onclick="openApp('gimmefish')" class="win-classic-btn">Inspect C:\\Temp</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      }
+    }
+
+    // ==================== HELPER ACTIONS ====================
+    function navigateExplorer(folder) {
+      osState.explorerPath = folder;
+      osState.explorerFileMenuOpen = false;
+      const win = osState.windows.find(w => w.type === 'explorer');
+      if (win) refreshWindowContent(win.id);
+    }
+
+    function toggleExplorerFileMenu() {
+      osState.explorerFileMenuOpen = !osState.explorerFileMenuOpen;
+      const win = osState.windows.find(w => w.type === 'explorer');
+      if (win) refreshWindowContent(win.id);
+    }
+
+    function setUserAvatar(av) {
+      osState.avatar = av;
+      document.getElementById('tray-avatar-icon').textContent = av;
+      document.getElementById('tray-popup-avatar').textContent = av;
+      document.getElementById('classic-menu-avatar').textContent = av;
+      document.getElementById('m3-start-avatar').textContent = av;
+      const win = osState.windows.find(w => w.type === 'myLook');
+      if (win) refreshWindowContent(win.id);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('os-toast');
+      document.getElementById('os-toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 3600);
+    }
+  </script>
+</body>
+</html>
